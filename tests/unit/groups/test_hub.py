@@ -10,13 +10,13 @@ from types import SimpleNamespace
 
 import pytest
 
-from agentctl_core.agents import records
-from agentctl_core.groups import hub, store
-from agentctl_core.hosts import node
-from agentctl_core.kernel.clock import FakeClock, iso
-from agentctl_core.kernel.errors import NotFound, Refused
-from agentctl_core.model.types import Actor, Agent
-from agentctl_core.testing.agents import make_context
+from orberad.agents import records
+from orberad.groups import hub, store
+from orberad.hosts import node
+from orberad.kernel.clock import FakeClock, iso
+from orberad.kernel.errors import NotFound, Refused
+from orberad.model.types import Actor, Agent
+from orberad.testing.agents import make_context
 
 PERSON = Actor("web", human=True, via="click")
 ONE, TWO = "box1/claude-one", "box1/claude-two"
@@ -28,7 +28,7 @@ def _find(ref: str) -> Agent:
 
 
 def _context(directory: Path, clock: FakeClock, host: str, hub_name: str | None):
-    home = directory / "actl" / "config"
+    home = directory / "orberad" / "config"
     home.mkdir(parents=True)
     if hub_name is not None:
         (home / "config.toml").write_text(f"[fleet]\nhub = {json.dumps(hub_name)}\n")

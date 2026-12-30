@@ -10,14 +10,14 @@ from pathlib import Path
 
 import pytest
 
-from agentctl_core.testing import plugins as helpers
-from agentctl_core.testing.web import PERSON
+from orberad.testing import plugins as helpers
+from orberad.testing.web import PERSON
 
 HANG = "import time\ntime.sleep(600)\n"
 EXIT = "import os\nos._exit(9)\n"
 
 
-def actl(home: Path, *args: str, env: dict | None = None) -> subprocess.CompletedProcess:
+def orberad(home: Path, *args: str, env: dict | None = None) -> subprocess.CompletedProcess:
     """Run the program as a person would, whoever runs the tests."""
     return subprocess.run(
         [sys.executable, "-c", PERSON, *args],
@@ -30,16 +30,17 @@ def actl(home: Path, *args: str, env: dict | None = None) -> subprocess.Complete
 
 
 def _environment(home: Path) -> dict:
-    return dict(os.environ) | {"ACTL_HOME": str(home)}
+    return dict(os.environ) | {"ORBERAD_HOME": str(home)}
 
 
 def install(tmp_path: Path, trees: dict[str, str]) -> Path:
-    """An ACTL_HOME with linked plugins; a value is code that runs when the plugin is imported."""
+    """An ORBERAD_HOME with linked plugins; a value is code that runs when the plugin is
+    imported."""
     home = tmp_path / "home-of-plugins"
     made = []
     for plugin_id, code in trees.items():
         tree = helpers.make_tree(tmp_path / plugin_id, plugin_id)
-        package = tree / "src" / f"actl_{plugin_id}"
+        package = tree / "src" / f"orberad_{plugin_id}"
         init = package / "__init__.py"
         init.write_text(code + init.read_text())
         made.append(tree)
@@ -52,7 +53,7 @@ def install(tmp_path: Path, trees: dict[str, str]) -> Path:
 
 
 def states(home: Path) -> dict[str, str]:
-    done = actl(home, "--json", "plugin", "ls")
+    done = orberad(home, "--json", "plugin", "ls")
     assert done.returncode == 0, done.stderr
     return {row["id"]: row["state"] for row in json.loads(done.stdout)["plugins"]}
 
@@ -61,10 +62,10 @@ def states(home: Path) -> dict[str, str]:
 def test_a_plugin_that_takes_the_process_can_be_switched_off(tmp_path: Path, code: str) -> None:
     home = install(tmp_path, {"bad": code})
     assert states(home) == {"bad": "ok"}  # listing imports nothing
-    done = actl(home, "plugin", "disable", "bad")
+    done = orberad(home, "plugin", "disable", "bad")
     assert done.returncode == 0, done.stderr
     assert states(home) == {"bad": "disabled"}
-    assert actl(home, "plugin", "remove", "bad", "--yes").returncode == 0
+    assert orberad(home, "plugin", "remove", "bad", "--yes").returncode == 0
 
 
 @pytest.mark.parametrize(
@@ -74,11 +75,11 @@ def test_a_plugin_that_takes_the_process_can_be_switched_off(tmp_path: Path, cod
 )
 def test_enabling_another_names_the_plugin_at_fault(tmp_path: Path, code: str, what: str) -> None:
     home = install(tmp_path, {"bad": code, "good": ""})
-    assert actl(home, "plugin", "disable", "good").returncode == 0
-    done = actl(home, "plugin", "enable", "good")
+    assert orberad(home, "plugin", "disable", "good").returncode == 0
+    done = orberad(home, "plugin", "enable", "good")
     assert done.returncode == 3, done.stderr
     assert f"plugin bad {what}" in done.stderr
-    assert "actl plugin disable bad" in done.stderr
+    assert "orberad plugin disable bad" in done.stderr
     assert states(home)["good"] == "disabled"
 
 
@@ -90,15 +91,15 @@ def test_enabling_another_names_the_plugin_at_fault(tmp_path: Path, code: str, w
 )  # fmt: skip
 def test_a_broken_plugin_stops_nothing_else(tmp_path: Path, code: str) -> None:
     home = install(tmp_path, {"bad": code, "good": ""})
-    done = actl(home, "--json", "doctor")
+    done = orberad(home, "--json", "doctor")
     report = {e["id"]: e["status"] for e in json.loads(done.stdout)["boot"]}
     assert (report["bad"], report["good"]) == ("failed", "ok")
     # What is broken already does not block a change of another plugin.
-    assert actl(home, "plugin", "disable", "good").returncode == 0
-    enabled = actl(home, "plugin", "enable", "good")
+    assert orberad(home, "plugin", "disable", "good").returncode == 0
+    enabled = orberad(home, "plugin", "enable", "good")
     assert enabled.returncode == 0, enabled.stderr
-    assert actl(home, "plugin", "disable", "bad").returncode == 0
-    again = actl(home, "plugin", "enable", "bad")
+    assert orberad(home, "plugin", "disable", "bad").returncode == 0
+    again = orberad(home, "plugin", "enable", "bad")
     assert again.returncode == 3 and "bad failed" in again.stderr
 
 
@@ -119,25 +120,25 @@ def test_a_broken_plugin_stops_nothing_else(tmp_path: Path, code: str) -> None:
 def test_no_plugin_code_is_imported(tmp_path: Path, argv: list[str]) -> None:
     proof = tmp_path / "imported"
     home = install(tmp_path, {"mark": f"open({str(proof)!r}, 'w').close()\n"})
-    done = actl(home, *argv)
+    done = orberad(home, *argv)
     assert done.returncode in (0, 1), done.stderr  # doctor may find something to say
     assert not proof.exists()
     if argv[0] != "hook":
-        actl(home, "ls")
+        orberad(home, "ls")
         assert proof.exists()  # the plugin would have left its mark
 
 
-def test_actl_safe_in_the_environment(tmp_path: Path) -> None:
+def test_orberad_safe_in_the_environment(tmp_path: Path) -> None:
     proof = tmp_path / "imported"
     home = install(tmp_path, {"mark": f"open({str(proof)!r}, 'w').close()\n"})
-    done = actl(home, "doctor", env={"ACTL_SAFE": "1"})
-    assert "safe mode: ACTL_SAFE=1" in done.stdout
+    done = orberad(home, "doctor", env={"ORBERAD_SAFE": "1"})
+    assert "safe mode: ORBERAD_SAFE=1" in done.stdout
     assert not proof.exists()
 
 
 def test_the_trial_prints_both_reports(tmp_path: Path) -> None:
     home = install(tmp_path, {"good": "print('noise', end='')\n"})
-    done = actl(home, "plugin", "_trial", "--json")
+    done = orberad(home, "plugin", "_trial", "--json")
     assert done.returncode == 0, done.stderr
     answer = json.loads(done.stdout.splitlines()[-1])
     for name in ("report", "light"):
@@ -148,12 +149,12 @@ def test_without_plugins_the_loader_is_not_even_imported(tmp_path: Path) -> None
     """The base alone boots as fast as before the framework."""
     code = (
         "import sys\n"
-        "from agentctl_core import builtin\n"
-        "from agentctl_core.kernel import config\n"
-        "from agentctl_core.kernel.paths import Paths\n"
-        "env = {'ACTL_HOME': sys.argv[1]}\n"
+        "from orberad import builtin\n"
+        "from orberad.kernel import config\n"
+        "from orberad.kernel.paths import Paths\n"
+        "env = {'ORBERAD_HOME': sys.argv[1]}\n"
         "builtin.contributors(config=config.load(Paths.from_env(env)), env=env)\n"
-        "print('agentctl_core.plugins.loader' in sys.modules)\n"
+        "print('orberad.plugins.loader' in sys.modules)\n"
     )
     run = [sys.executable, "-c", code]
     alone = subprocess.run(

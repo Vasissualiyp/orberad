@@ -1,4 +1,4 @@
-"""`actl plugin add|update --expect NOTICE_ID`: what a look without a terminal showed, and only
+"""`orberad plugin add|update --expect NOTICE_ID`: what a look without a terminal showed, and only
 that, is installed; the source may move between the look and the command."""
 
 from __future__ import annotations
@@ -10,8 +10,8 @@ import sys
 import pytest
 from tests.unit.plugins.test_install import Env, args, env, refused
 
-from agentctl_core.kernel.errors import Refused
-from agentctl_core.plugins import installcmd
+from orberad.kernel.errors import Refused
+from orberad.plugins import installcmd
 
 __all__ = ["env"]  # the fixture
 
@@ -37,7 +37,7 @@ def test_the_look_names_the_notice_and_the_command(env: Env) -> None:
     source = f"file://{env.remote()}"
     seen = look(env, installcmd.cmd_add, source=source)
     notice_id = seen.extra["notice"]["notice_id"]
-    command = f"actl plugin add {source} --yes --expect {notice_id}"
+    command = f"orberad plugin add {source} --yes --expect {notice_id}"
     assert (seen.extra["notice_id"], seen.extra["command"]) == (notice_id, command)
     assert command in seen.text
 
@@ -85,7 +85,7 @@ def test_an_update_installs_only_the_notice_that_was_shown(env: Env) -> None:
     first = env.add()
     env.publish(version="0.2.0")
     seen = look(env, installcmd.cmd_update, ids=["demo"])
-    assert "actl plugin update demo --yes --expect n-" in seen.extra["command"]
+    assert "orberad plugin update demo --yes --expect n-" in seen.extra["command"]
     third = env.publish(version="0.3.0")
     stale = args(env, ids=["demo"], expect=seen.extra["notice_id"])
     refused("notice_changed", installcmd.cmd_update, stale, io.StringIO())

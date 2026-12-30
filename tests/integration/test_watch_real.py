@@ -5,12 +5,12 @@ from pathlib import Path
 
 import pytest
 
-from agentctl_core import agents
-from agentctl_core.agents import records, watch
-from agentctl_core.harness.screen import read_menu
-from agentctl_core.model.types import Actor, StartSpec
-from agentctl_core.testing.tmux import wait_for
-from agentctl_core.tmux.server import TmuxServer
+from orberad import agents
+from orberad.agents import records, watch
+from orberad.harness.screen import read_menu
+from orberad.model.types import Actor, StartSpec
+from orberad.testing.tmux import wait_for
+from orberad.tmux.server import TmuxServer
 
 PERSON = Actor("cli", human=True)
 

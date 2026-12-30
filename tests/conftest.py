@@ -1,4 +1,4 @@
-"""Test isolation for every test of the repository: `agentctl_core.testing.isolation`, the same
+"""Test isolation for every test of the repository: `orberad.testing.isolation`, the same
 pytest plugin that plugins' tests use, plus the markers of this repository's test folders."""
 
 from __future__ import annotations
@@ -10,7 +10,7 @@ import pytest
 ROOT = Path(__file__).resolve().parent.parent
 
 # homeguard is opt-in (a plugin names it beside isolation); this repository has it on
-pytest_plugins = ["agentctl_core.testing.isolation", "agentctl_core.testing.homeguard"]
+pytest_plugins = ["orberad.testing.isolation", "orberad.testing.homeguard"]
 
 
 def pytest_collection_modifyitems(config, items):

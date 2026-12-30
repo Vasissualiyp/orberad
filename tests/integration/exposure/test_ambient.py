@@ -12,18 +12,18 @@ from pathlib import Path
 
 import pytest
 
-from agentctl_core.auth import csrf, totp
-from agentctl_core.auth.contrib import Auth
-from agentctl_core.auth.exposure import TAILNET_V4, Plan
-from agentctl_core.auth.sessions import cookie_name, marker_name
-from agentctl_core.auth.types import Identity
-from agentctl_core.kernel.config import Config
-from agentctl_core.testing import web
-from agentctl_core.web import bodies
-from agentctl_core.web.app import RouteTable
-from agentctl_core.web.pipeline import run
-from agentctl_core.web.routes import devices, login
-from agentctl_core.web.routes.contrib import ApiRoutes
+from orberad.auth import csrf, totp
+from orberad.auth.contrib import Auth
+from orberad.auth.exposure import TAILNET_V4, Plan
+from orberad.auth.sessions import cookie_name, marker_name
+from orberad.auth.types import Identity
+from orberad.kernel.config import Config
+from orberad.testing import web
+from orberad.web import bodies
+from orberad.web.app import RouteTable
+from orberad.web.pipeline import run
+from orberad.web.routes import devices, login
+from orberad.web.routes.contrib import ApiRoutes
 
 HOST = "box1.example.com"
 PUBLIC = f"https://{HOST}"

@@ -1,4 +1,4 @@
-"""`actl web login`, with stand-ins for what other modules decide: the exposure rules, the login
+"""`orberad web login`, with stand-ins for what other modules decide: the exposure rules, the login
 service, the step-up codes. tests/integration/exposure/test_login_cli.py runs it all for real."""
 
 import argparse
@@ -10,21 +10,21 @@ from types import SimpleNamespace
 
 import pytest
 
-from agentctl_core.auth import exposure, totp
-from agentctl_core.auth import password as password_module
-from agentctl_core.auth.audit import Audit
-from agentctl_core.auth.identities import Identities
-from agentctl_core.auth.login import counted_as
-from agentctl_core.auth.password import PasswordProvider
-from agentctl_core.auth.sessions import SessionStore
-from agentctl_core.auth.tailscale import TailscaleError
-from agentctl_core.auth.types import Device, Identity, Subject
-from agentctl_core.kernel.clock import FakeClock
-from agentctl_core.kernel.errors import NotFound, Refused
-from agentctl_core.kernel.paths import Paths
-from agentctl_core.kernel.store import JsonStore
-from agentctl_core.model.types import Actor
-from agentctl_core.web import logincmd
+from orberad.auth import exposure, totp
+from orberad.auth import password as password_module
+from orberad.auth.audit import Audit
+from orberad.auth.identities import Identities
+from orberad.auth.login import counted_as
+from orberad.auth.password import PasswordProvider
+from orberad.auth.sessions import SessionStore
+from orberad.auth.tailscale import TailscaleError
+from orberad.auth.types import Device, Identity, Subject
+from orberad.kernel.clock import FakeClock
+from orberad.kernel.errors import NotFound, Refused
+from orberad.kernel.paths import Paths
+from orberad.kernel.store import JsonStore
+from orberad.model.types import Actor
+from orberad.web import logincmd
 
 GOOD = "violet kettle harbour 7"
 OTHER = "amber lantern meadow 9"
@@ -124,7 +124,7 @@ def _fits(plan: exposure.Plan, have: exposure.Enrolled) -> bool:
 
 
 def _check(plan, have) -> list[exposure.Problem]:
-    fix = "actl web login add password --totp\nor add a passkey"
+    fix = "orberad web login add password --totp\nor add a passkey"
     return [] if _fits(plan, have) else [exposure.Problem("no_method", "none", fix)]
 
 
@@ -168,7 +168,7 @@ class World:
         stream = Stdin(stdin)
         stream.tty = tty
         self.monkeypatch.setattr("sys.stdin", stream)
-        parser = argparse.ArgumentParser(prog="actl web")
+        parser = argparse.ArgumentParser(prog="orberad web")
         logincmd.configure(parser.add_subparsers(dest="web_command"))
         args = parser.parse_args(["login", *argv])
         args.booted = self.booted()
@@ -275,7 +275,7 @@ def test_the_password_is_never_an_argument(world) -> None:
 def test_add_password_from_standard_input(world) -> None:
     assert world.run("add", "password", "--password-stdin", stdin=GOOD + "\r\n") == 0
     assert world.output.startswith("Password is on.\n")
-    assert "actl web login add totp" in world.output
+    assert "orberad web login add totp" in world.output
     assert world.password.state()["set"]
     assert [e["subject"] for e in world.identities.list()["items"]] == ["owner"]
     assert world.audit("login.add")[-1]["args"]["method"] == "password"
@@ -438,7 +438,7 @@ def test_the_last_method_of_a_public_server_stays(world) -> None:
         assert refused.value.code == "last_method"
         assert str(refused.value) == (
             "refusing: this is the last sign-in method that the internet accepts; add another"
-            " first (actl web login add password --totp or add a passkey)"
+            " first (orberad web login add password --totp or add a passkey)"
         )
     assert world.password.state()["totp"]
     world.plan = _plan("local")
@@ -615,7 +615,7 @@ def test_list(world) -> None:
         "Confirmed machines: none",
         "Blocked devices:",
         f"  tailscale  nAbCdEf123CNTRL (blocked {day})",
-        "Pairing: always available (actl web pair)",
+        "Pairing: always available (orberad web pair)",
     ]
     found = world.json("list")
     assert set(found) == {

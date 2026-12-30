@@ -4,16 +4,16 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { anchorOf, createLayerApi } from '../../src/agentctl_core/web/static/graph/layerapi.js';
-import { LAYERS } from '../../src/agentctl_core/web/static/graph/layers.js';
-import { fitView } from '../../src/agentctl_core/web/static/graph/layout.js';
-import { buildModel } from '../../src/agentctl_core/web/static/graph/model.js';
+import { anchorOf, createLayerApi } from '../../src/orberad/web/static/graph/layerapi.js';
+import { LAYERS } from '../../src/orberad/web/static/graph/layers.js';
+import { fitView } from '../../src/orberad/web/static/graph/layout.js';
+import { buildModel } from '../../src/orberad/web/static/graph/model.js';
 import {
   endGrab,
   grabbedBy,
   grabKeys,
   offerKey,
-} from '../../src/agentctl_core/web/static/kernel/keygrab.js';
+} from '../../src/orberad/web/static/kernel/keygrab.js';
 
 const card = (ref, more) => ({ ref, sid: ref, kind: 'fake', word: 'idle', host: 'box1', ...more });
 const groups = [

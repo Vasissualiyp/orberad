@@ -7,14 +7,14 @@ from types import SimpleNamespace
 
 import pytest
 
-from agentctl_core import agents
-from agentctl_core.agents import records
-from agentctl_core.hosts import agentless, fleet, inventory, node, route, webops
-from agentctl_core.hosts.inventory import HostConf
-from agentctl_core.kernel.clock import FakeClock
-from agentctl_core.kernel.errors import NotFound, Refused
-from agentctl_core.model.codec import to_dict
-from agentctl_core.model.types import (
+from orberad import agents
+from orberad.agents import records
+from orberad.hosts import agentless, fleet, inventory, node, route, webops
+from orberad.hosts.inventory import HostConf
+from orberad.kernel.clock import FakeClock
+from orberad.kernel.errors import NotFound, Refused
+from orberad.model.codec import to_dict
+from orberad.model.types import (
     Actor,
     Agent,
     DeleteResult,
@@ -31,7 +31,7 @@ from agentctl_core.model.types import (
     TurnPage,
     Upload,
 )
-from agentctl_core.testing.agents import FakeTmux, InMemoryHarness, install_harness, make_context
+from orberad.testing.agents import FakeTmux, InMemoryHarness, install_harness, make_context
 
 PERSON = Actor("web", human=True)
 FAR = "box2/memory-far"
@@ -251,11 +251,11 @@ def test_old_node_says_update(env, monkeypatch) -> None:
         env.replies["box2", "upload"] = reply
         error = refused(route.upload, FAR, "a", b"x", batch=None, actor=PERSON)
         assert error.code == "unsupported"
-        assert str(error) == "box2 runs an older actl without upload: update actl on box2"
+        assert str(error) == "box2 runs an older orberad without upload: update orberad on box2"
     env.replies["box2", "act"] = Refused("bad_request", "unknown action 'continue'")
-    assert "update actl on box2" in str(refused(route.continue_one, FAR, actor=PERSON))
+    assert "update orberad on box2" in str(refused(route.continue_one, FAR, actor=PERSON))
     env.replies["box2", "search"] = Refused("unsupported", "no node op 'search'")
-    assert "update actl" in str(refused(route.search, "word", hosts=["box2"]))
+    assert "update orberad" in str(refused(route.search, "word", hosts=["box2"]))
     env.replies["box3", "search"] = found()
     assert route.search("word").partial  # among others, the old one is only left out
 

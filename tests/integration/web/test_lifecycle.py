@@ -1,4 +1,4 @@
-"""`actl web serve` as a real process: start, stop, a second server, a busy port."""
+"""`orberad web serve` as a real process: start, stop, a second server, a busy port."""
 
 from __future__ import annotations
 
@@ -10,8 +10,8 @@ import time
 
 import pytest
 
-from agentctl_core.kernel.paths import Paths
-from agentctl_core.testing.web import PERSON, ServerProcess, free_port, pair
+from orberad.kernel.paths import Paths
+from orberad.testing.web import PERSON, ServerProcess, free_port, pair
 
 
 def _state() -> dict:
@@ -58,7 +58,7 @@ def test_a_port_in_use_is_one_line_and_exit_1() -> None:
         server = ServerProcess(port=port, wait=False)
         assert server.wait(20) == 1
     assert server.stderr == (
-        f"actl: cannot listen on 127.0.0.1:{port}: address already in use (use --port)\n"
+        f"orberad: cannot listen on 127.0.0.1:{port}: address already in use (use --port)\n"
     )
     assert server.out == []
 
@@ -68,7 +68,7 @@ def test_a_second_server_names_the_first() -> None:
         second = ServerProcess(wait=False)
         assert second.wait(20) == 1
         assert second.stderr == (
-            "actl: a server for this home is already running at "
+            "orberad: a server for this home is already running at "
             f"{first.url} (pid {first.process.pid})\n"
         )
         assert _state()["pid"] == first.process.pid
@@ -90,7 +90,7 @@ def test_an_address_beyond_this_machine_is_refused() -> None:
     server = ServerProcess(wait=False)
     assert server.wait(20) == 2
     assert server.stderr.startswith(
-        "actl: refusing to start: this server would be reachable from your local network"
+        "orberad: refusing to start: this server would be reachable from your local network"
         " (192.0.2.10:8790)."
     )
 
@@ -98,7 +98,7 @@ def test_an_address_beyond_this_machine_is_refused() -> None:
 def test_a_port_of_zero_is_reported_as_the_real_one() -> None:
     with ServerProcess(port=0) as server:
         assert server.url.startswith("http://127.0.0.1:") and not server.url.endswith(":0/")
-        assert os.environ["ACTL_HOME"]
+        assert os.environ["ORBERAD_HOME"]
 
 
 def test_the_banner_for_people() -> None:
@@ -116,6 +116,6 @@ def test_the_banner_for_people() -> None:
         assert process.wait(10) == 0
         rest = process.stdout.read().decode()
         process.stdout.close()
-    assert first == f"actl web: serving http://127.0.0.1:{port}/ (pid {process.pid})\n"
+    assert first == f"orberad web: serving http://127.0.0.1:{port}/ (pid {process.pid})\n"
     assert second.startswith(f"Pair a browser: http://127.0.0.1:{port}/login#pair=")
     assert "█" not in rest  # no QR code when the output is not a terminal

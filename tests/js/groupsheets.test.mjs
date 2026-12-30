@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-const root = '../../src/agentctl_core/web/static';
+const root = '../../src/orberad/web/static';
 const { presets } = await import(`${root}/actions/ask.js`);
 const { nameTaken, reorderIds } = await import(`${root}/actions/group-sheets.js`);
 const { PALETTE, freeColour } = await import(`${root}/actions/groups.js`);

@@ -2,17 +2,17 @@
 
 import threading
 
-from agentctl_core.kernel.bus import Bus
-from agentctl_core.kernel.clock import FakeClock, iso
-from agentctl_core.kernel.journal import Journal, Tailer
-from agentctl_core.kernel.paths import Paths
-from agentctl_core.kernel.types import Event
-from agentctl_core.testing.tmux import wait_for
-from agentctl_core.web import tail
+from orberad.kernel.bus import Bus
+from orberad.kernel.clock import FakeClock, iso
+from orberad.kernel.journal import Journal, Tailer
+from orberad.kernel.paths import Paths
+from orberad.kernel.types import Event
+from orberad.testing.tmux import wait_for
+from orberad.web import tail
 
 
 def setup(tmp_path):
-    paths = Paths.from_env({"ACTL_HOME": str(tmp_path / "a")})
+    paths = Paths.from_env({"ORBERAD_HOME": str(tmp_path / "a")})
     paths.ensure()
     clock = FakeClock()
     bus = Bus()

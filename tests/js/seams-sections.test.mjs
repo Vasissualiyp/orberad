@@ -2,8 +2,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { createGroupSections } from '../../src/agentctl_core/web/static/agents/groups/sections.js';
-import { mountTitled, titledItems } from '../../src/agentctl_core/web/static/ui/titled.js';
+import { createGroupSections } from '../../src/orberad/web/static/agents/groups/sections.js';
+import { mountTitled, titledItems } from '../../src/orberad/web/static/ui/titled.js';
 import { installDom } from './fakedom.mjs';
 
 const sdkWith = (items) => ({ points: { items: () => items } });

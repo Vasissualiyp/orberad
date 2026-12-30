@@ -2,10 +2,10 @@ import json
 
 import pytest
 
-from agentctl_core.kernel.contrib import Policy, Route
-from agentctl_core.testing.web import InProcessServer, raw_http
-from agentctl_core.web import app
-from agentctl_core.web.http import Response
+from orberad.kernel.contrib import Policy, Route
+from orberad.testing.web import InProcessServer, raw_http
+from orberad.web import app
+from orberad.web.http import Response
 
 ROUTES = [
     ("GET", "/api/agents/{ref}"),
@@ -227,7 +227,7 @@ def test_a_stream_that_fails_is_cut_off_and_logged(server, caplog) -> None:
     )
     server.running.servers[0].config.app.table = app.RouteTable([route])
     head = b"GET /broken HTTP/1.1\r\nHost: 127.0.0.1:%d\r\n\r\n" % server.port
-    with caplog.at_level("ERROR", logger="actl"):
+    with caplog.at_level("ERROR", logger="orberad"):
         found = raw_http(server.port, head)
     assert found.startswith(b"HTTP/1.1 200") and b"ab" in found
     assert not found.endswith(b"0\r\n\r\n")  # the chunked body was never finished

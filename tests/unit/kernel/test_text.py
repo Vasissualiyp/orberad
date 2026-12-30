@@ -1,6 +1,6 @@
 import pytest
 
-from agentctl_core.kernel.text import cap, one_line, plain, safe_name, strip_ansi
+from orberad.kernel.text import cap, one_line, plain, safe_name, strip_ansi
 
 
 def test_cap_and_one_line():

@@ -5,10 +5,10 @@ import stat
 
 import pytest
 
-from agentctl_core.auth.audit import Audit
-from agentctl_core.kernel.clock import FakeClock
-from agentctl_core.kernel.paths import Paths
-from agentctl_core.model.types import Actor
+from orberad.auth.audit import Audit
+from orberad.kernel.clock import FakeClock
+from orberad.kernel.paths import Paths
+from orberad.model.types import Actor
 
 FIELDS = [
     "ts",

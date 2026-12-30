@@ -12,25 +12,25 @@ from pathlib import Path
 
 import pytest
 
-from agentctl_core.kernel.clock import iso
-from agentctl_core.kernel.journal import Journal
-from agentctl_core.kernel.paths import Paths
-from agentctl_core.kernel.store import JsonStore
-from agentctl_core.kernel.types import Event
-from agentctl_core.testing import plugins
-from agentctl_core.testing.web import PERSON
+from orberad.kernel.clock import iso
+from orberad.kernel.journal import Journal
+from orberad.kernel.paths import Paths
+from orberad.kernel.store import JsonStore
+from orberad.kernel.types import Event
+from orberad.testing import plugins
+from orberad.testing.web import PERSON
 
 pytestmark = pytest.mark.integration
 
 BODY = """
-from agentctl_core.kernel.contrib import NotifyChannel, NotifyKind, Policy, Route, TimelineKind
+from orberad.kernel.contrib import NotifyChannel, NotifyKind, Policy, Route, TimelineKind
 
 FIELDS = {"type": "object", "properties": {"n": {"type": "integer"}}}
 HELD = {}
 
 
 def raise_note(request):
-    from agentctl_core.web.http import Response
+    from orberad.web.http import Response
 
     return Response.json({"id": HELD["notify"].note("ping.beat", "Ping", "one beat")})
 
@@ -64,12 +64,12 @@ def tree(tmp_path: Path) -> Path:
 
 def test_its_events_are_on_the_timeline(tree: Path, tmp_path: Path) -> None:
     home = plugins.home_with(tree, tmp_path / "home")
-    paths = Paths.from_env({"ACTL_HOME": str(home)})
+    paths = Paths.from_env({"ORBERAD_HOME": str(home)})
     data = {"n": 3, "words": "not in the schema"}
     Journal(paths.journal_dir).append(Event("x.ping.beat", data, None, iso(time.time()), "ping"))
     done = subprocess.run(
         [sys.executable, "-c", PERSON, "--json", "history", "--kinds", "x.ping.beat"],
-        env=dict(os.environ) | {"ACTL_HOME": str(home)},
+        env=dict(os.environ) | {"ORBERAD_HOME": str(home)},
         capture_output=True,
         text=True,
         timeout=60,
@@ -81,7 +81,7 @@ def test_its_events_are_on_the_timeline(tree: Path, tmp_path: Path) -> None:
 
 
 def test_its_kind_and_channel_carry_its_notes(tree: Path, tmp_path: Path) -> None:
-    home = Paths.from_env({"ACTL_HOME": str(tmp_path / "served")})
+    home = Paths.from_env({"ORBERAD_HOME": str(tmp_path / "served")})
     with plugins.fixture_server(tree, home=tmp_path / "served") as server:
         listed = server.session.get("/api/notify").json()
         assert "ping.beat" in [k["id"] for k in listed["kinds"]]

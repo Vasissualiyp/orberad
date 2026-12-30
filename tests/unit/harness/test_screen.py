@@ -3,11 +3,11 @@ from dataclasses import replace
 
 import pytest
 
-from agentctl_core.harness import prompts, screen
-from agentctl_core.harness.claude.scrape import background_footer
-from agentctl_core.kernel.clock import FakeClock
-from agentctl_core.kernel.errors import HarnessError, Refused, TmuxError
-from agentctl_core.testing.menus import MenuPane
+from orberad.harness import prompts, screen
+from orberad.harness.claude.scrape import background_footer
+from orberad.kernel.clock import FakeClock
+from orberad.kernel.errors import HarnessError, Refused, TmuxError
+from orberad.testing.menus import MenuPane
 
 PERMISSION = """\
 ● Bash(touch demo)
@@ -351,7 +351,7 @@ class ExitingPane(MenuPane):
 
     def capture(self, pane_id: str, *, lines: int = 200, ansi: bool = False):
         if not self.entries:
-            raise TmuxError("no server running on actl-fake.sock")
+            raise TmuxError("no server running on orberad-fake.sock")
         return super().capture(pane_id, lines=lines, ansi=ansi)
 
 

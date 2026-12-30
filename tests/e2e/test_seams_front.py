@@ -8,7 +8,7 @@ import re
 import pytest
 from playwright.sync_api import expect
 
-from agentctl_core.web.fixture import agent_refs
+from orberad.web.fixture import agent_refs
 
 from .test_seams_browser import SIZES, paired
 
@@ -63,7 +63,7 @@ def test_a_plugins_thing_is_dropped_on_boxes_rows_and_the_graph() -> None:
         page.goto(f"{origin(page)}/app/agents/{unseen}")
         page.get_by_role("button", name=re.compile(r"^Files \(2\)")).click()
         drag(page, page.locator(".outbox-row").first, page.locator("[data-sample-files]"))
-        assert page.evaluate(LAST)["payload"]["path"].startswith(".actl/outbox/")
+        assert page.evaluate(LAST)["payload"]["path"].startswith(".orberad/outbox/")
 
 
 def test_a_plugins_thing_is_dropped_on_a_node_and_a_group_of_the_graph() -> None:
@@ -76,7 +76,7 @@ def test_a_plugins_thing_is_dropped_on_a_node_and_a_group_of_the_graph() -> None
         page.locator(".graph-svg .nd[data-ref]").first.wait_for()
         page.evaluate(
             """async () => {
-              const { dnd } = await import('@actl/sdk');
+              const { dnd } = await import('@orberad/sdk');
               const source = document.createElement('button');
               source.textContent = 'Outside job';
               source.style.cssText = 'position:fixed;left:80px;bottom:8px;z-index:50';
@@ -154,15 +154,15 @@ def test_the_list_opens_what_folds_a_row_away(size: str) -> None:
     with paired(size, ENTRIES) as page:
         if size == "phone":
             # paired() sorts a phone's list by rank; groups are what is folded here
-            page.evaluate("localStorage.setItem('actl.list.mode', '\"group\"')")
-        page.evaluate('localStorage.setItem(\'actl.list.fold\', \'{"m":"collapsed","o":{}}\')')
+            page.evaluate("localStorage.setItem('orberad.list.mode', '\"group\"')")
+        page.evaluate('localStorage.setItem(\'orberad.list.fold\', \'{"m":"collapsed","o":{}}\')')
         page.reload()
         head = page.locator(".sec-head").first
         expect(head).to_have_attribute("aria-expanded", "false")
         expect(page.locator(".card")).to_have_count(0)
         ref = page.evaluate(
             """async () => {
-              const { state, events } = await import('@actl/sdk');
+              const { state, events } = await import('@orberad/sdk');
               const cards = Object.values(state.get().fleet.cards);
               const found = cards.find((c) => c.group_id && c.main !== false && c.word !== 'dead');
               events.emit('list.reveal', { ref: 'box1/nobody' });

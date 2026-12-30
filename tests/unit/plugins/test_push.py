@@ -16,19 +16,19 @@ from pathlib import Path
 
 import pytest
 
-from agentctl_core.kernel import config as configs
-from agentctl_core.kernel.errors import ActlError, Refused
-from agentctl_core.kernel.paths import Paths
-from agentctl_core.plugins import gitsafe, install, loader, lock, push
-from agentctl_core.testing import fakessh
-from agentctl_core.testing import plugins as helpers
-from agentctl_core.testing.web import PERSON
+from orberad.kernel import config as configs
+from orberad.kernel.errors import OrberadError, Refused
+from orberad.kernel.paths import Paths
+from orberad.plugins import gitsafe, install, loader, lock, push
+from orberad.testing import fakessh
+from orberad.testing import plugins as helpers
+from orberad.testing.web import PERSON
 
 ALICE = {"surface": "cli", "human": True, "agent": None, "role": "owner"}
-# The other machine of these tests: its own `actl`.
+# The other machine of these tests: its own `orberad`.
 NODE = """\
 import sys
-from agentctl_core.entry import main
+from orberad.entry import main
 sys.exit(main(sys.argv[1:]))
 """
 
@@ -45,15 +45,15 @@ def make(root: Path, **how) -> Path:
     (tree / "tests" / "test_it.py").write_text("")
     (tree / "static").mkdir(exist_ok=True)
     (tree / "static" / "page.js").write_text("")
-    (tree / "src" / "actl_demo" / "data.json").write_text("{}")
+    (tree / "src" / "orberad_demo" / "data.json").write_text("{}")
     return tree
 
 
 def linked(tmp_path: Path, **how) -> tuple[Paths, configs.Config, Path]:
-    """A sending machine with `demo` linked, and ACTL_HOME then the receiving one."""
+    """A sending machine with `demo` linked, and ORBERAD_HOME then the receiving one."""
     tree = make(tmp_path, **how)
     home = helpers.home_with(tree, tmp_path / "sender", linked=True)
-    paths = Paths.from_env({"ACTL_HOME": str(home)})
+    paths = Paths.from_env({"ORBERAD_HOME": str(home)})
     return paths, config(paths), tree
 
 
@@ -72,8 +72,8 @@ def test_the_archive_holds_only_code_and_licence(tmp_path) -> None:
     assert members(payload) == [
         "LICENSE",
         "plugin.toml",
-        "src/actl_demo/__init__.py",
-        "src/actl_demo/plugin.py",
+        "src/orberad_demo/__init__.py",
+        "src/orberad_demo/plugin.py",
     ]
 
 
@@ -88,12 +88,12 @@ def test_the_archive_is_the_same_whenever_it_is_made(tmp_path) -> None:
 def test_a_plugin_that_is_too_large_is_refused(tmp_path) -> None:
     paths, settings, tree = linked(tmp_path)
     blob = base64.b64encode(os.urandom(3 * 1024 * 1024)).decode()
-    (tree / "src" / "actl_demo" / "big.py").write_text(f"X = '{blob}'\n")
+    (tree / "src" / "orberad_demo" / "big.py").write_text(f"X = '{blob}'\n")
     with pytest.raises(Refused, match=r"larger than 2\.5 MB"):
         push.build(paths, settings, "demo")
 
 
-@pytest.mark.parametrize("where", ["src/actl_demo/extra.py", "LICENSE.more"])
+@pytest.mark.parametrize("where", ["src/orberad_demo/extra.py", "LICENSE.more"])
 def test_a_link_is_not_followed(tmp_path, where) -> None:
     paths, settings, tree = linked(tmp_path)
     (tmp_path / "secret").write_text("x")
@@ -186,19 +186,19 @@ def forged(tmp_path: Path, extra: dict[str, bytes], **how) -> dict:
     [
         "src/../../escape.py",
         "/etc/x.py",
-        "src/actl_demo/x.pyc",
-        "src/actl_demo/__pycache__/x.py",
+        "src/orberad_demo/x.pyc",
+        "src/orberad_demo/__pycache__/x.py",
         "src/.git/x.py",
-        "src/actl_demo/-x.py",
-        "src/actl_demo/Plugin.py",  # one file with plugin.py on some systems
+        "src/orberad_demo/-x.py",
+        "src/orberad_demo/Plugin.py",  # one file with plugin.py on some systems
         "setup.py",
-        "src/actl_demo/data.sh",
-        ".actl-tree",
+        "src/orberad_demo/data.sh",
+        ".orberad-tree",
         "src/",
     ],
 )
 def test_receive_refuses_a_bad_name(tmp_path, name) -> None:
-    with pytest.raises(ActlError) as refused:
+    with pytest.raises(OrberadError) as refused:
         push.receive(forged(tmp_path, {name: b"x"}))
     assert refused.value.code == "bad_request"
     assert nothing_installed()
@@ -216,7 +216,7 @@ SIZE = 64 * 1024 * 1024
 
 
 def test_receive_does_not_inflate_more_than_the_header_says(tmp_path) -> None:
-    payload = forged(tmp_path, {"src/actl_demo/bomb.py": bytes(SIZE)})
+    payload = forged(tmp_path, {"src/orberad_demo/bomb.py": bytes(SIZE)})
     data = bytearray(base64.b64decode(payload["zip_b64"]))
     real = SIZE.to_bytes(4, "little")
     assert data.count(real) == 2  # the local and the central header
@@ -247,7 +247,7 @@ def test_receive_limits_size(tmp_path, monkeypatch) -> None:
 
 def test_receive_recomputes_the_digest(tmp_path) -> None:
     payload = payload_of(tmp_path)
-    changed = forged(tmp_path / "b", {"src/actl_demo/more.py": b"x = 1\n"})
+    changed = forged(tmp_path / "b", {"src/orberad_demo/more.py": b"x = 1\n"})
     with pytest.raises(Refused, match="digest"):
         push.receive({**payload, "zip_b64": changed["zip_b64"]})
     assert nothing_installed()
@@ -269,7 +269,7 @@ def test_receive_recomputes_the_digest(tmp_path) -> None:
     ],
 )
 def test_receive_refuses_what_does_not_match(tmp_path, change) -> None:
-    with pytest.raises(ActlError):
+    with pytest.raises(OrberadError):
         push.receive({**payload_of(tmp_path), **change})
     assert nothing_installed()
 
@@ -277,7 +277,7 @@ def test_receive_refuses_what_does_not_match(tmp_path, change) -> None:
 @pytest.mark.parametrize(
     "source",
     [
-        {"kind": "git", "url": "https://example.com/actl-demo.git", "ref": ""},
+        {"kind": "git", "url": "https://example.com/orberad-demo.git", "ref": ""},
         {"kind": "linked", "path": "/nowhere"},
         {"kind": "pushed", "from": "box3"},
     ],
@@ -316,7 +316,7 @@ class Machines:
     def __init__(self, root: Path) -> None:
         self.root = root
         self.other = root / "box2"
-        program = self.other / ".local" / "bin" / "actl"
+        program = self.other / ".local" / "bin" / "orberad"
         program.parent.mkdir(parents=True)
         (self.other / "node.py").write_text(NODE)
         program.write_text(f'#!/bin/sh\nexec "{sys.executable}" -P "$HOME/node.py" "$@"\n')
@@ -326,10 +326,10 @@ class Machines:
         self.paths = Paths.from_env()
         config(self.paths, '[[hosts]]\nname = "box2"\n')
         self.env = {**os.environ, **fakessh.environment(ssh, {"box2": self.other})}
-        self.there = Paths.from_env({"ACTL_HOME": str(self.other / "actl")})
+        self.there = Paths.from_env({"ORBERAD_HOME": str(self.other / "orberad")})
 
-    def actl(self, *args: str, **env: str) -> subprocess.CompletedProcess[str]:
-        program = ["-c", PERSON] if not env else ["-m", "agentctl_core"]
+    def orberad(self, *args: str, **env: str) -> subprocess.CompletedProcess[str]:
+        program = ["-c", PERSON] if not env else ["-m", "orberad"]
         return subprocess.run(
             [sys.executable, "-P", *program, *args],
             env={**self.env, **env},
@@ -358,10 +358,10 @@ def installed_from_git(machines: Machines) -> str:
 
 def test_push_a_git_plugin_to_another_machine(machines) -> None:
     commit = installed_from_git(machines)
-    asked = machines.actl("plugin", "push", "demo", "box2")
+    asked = machines.orberad("plugin", "push", "demo", "box2")
     assert asked.returncode == 3 and "box2" in asked.stderr and commit[:12] in asked.stderr
     assert lock.entry(machines.there, "demo") is None  # not without agreement
-    done = machines.actl("plugin", "push", "demo", "box2", "--yes", "--json")
+    done = machines.orberad("plugin", "push", "demo", "box2", "--yes", "--json")
     assert done.returncode == 0, done.stderr
     assert json.loads(done.stdout) == {
         "pushed": "demo",
@@ -385,19 +385,21 @@ def test_a_damaged_tree_is_not_pushed(machines) -> None:
 
 def test_an_agent_cannot_push(machines) -> None:
     installed_from_git(machines)
-    done = machines.actl("plugin", "push", "demo", "box2", "--yes", ACTL_AGENT="fake-000000000001")
+    done = machines.orberad(
+        "plugin", "push", "demo", "box2", "--yes", ORBERAD_AGENT="fake-000000000001"
+    )
     assert done.returncode == 3 and "agent" in done.stderr
     assert lock.entry(machines.there, "demo") is None
 
 
 def test_an_agent_with_ssh_cannot_claim_to_be_a_person(tmp_path) -> None:
-    """`actl node call` run by an agent: the node takes the claim away."""
+    """`orberad node call` run by an agent: the node takes the claim away."""
     payload = payload_of(tmp_path)
     sender = payload.pop("from")
     request = json.dumps({"v": 1, "op": "plugin.receive", "from": sender, "payload": payload})
     done = subprocess.run(
         [sys.executable, "-P", "-c", NODE, "node", "call", "plugin.receive"],
-        env={**os.environ, "ACTL_AGENT": "fake-000000000001"},
+        env={**os.environ, "ORBERAD_AGENT": "fake-000000000001"},
         input=request,
         capture_output=True,
         text=True,

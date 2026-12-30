@@ -5,12 +5,12 @@ from types import SimpleNamespace
 
 import pytest
 
-from agentctl_core.kernel.errors import NotFound, Refused
-from agentctl_core.model.types import Card, PaneText, Turn, TurnPage
-from agentctl_core.testing import web
-from agentctl_core.web.backend import AgentView, OutboxFile, ToolText, Upload
-from agentctl_core.web.realbackend import AgentsBackend
-from agentctl_core.web.routes.contrib import ApiRoutes
+from orberad.kernel.errors import NotFound, Refused
+from orberad.model.types import Card, PaneText, Turn, TurnPage
+from orberad.testing import web
+from orberad.web.backend import AgentView, OutboxFile, ToolText, Upload
+from orberad.web.realbackend import AgentsBackend
+from orberad.web.routes.contrib import ApiRoutes
 
 CARD = Card("box1/fake-a", "box1", "fake-a", "abcd", "fake", "idle", "idle", "t0")
 AGENT = "/api/agents/box1/fake-a"
@@ -27,7 +27,7 @@ class Backend:
         return lambda: None
 
     def fleet(self, *, all=False):
-        from agentctl_core.model.types import Fleet
+        from orberad.model.types import Fleet
 
         return Fleet((CARD,), rev=1, epoch=self.epoch)
 
@@ -192,7 +192,7 @@ def test_viewers_csrf_and_origin(world):
     viewer = world.server.session(role="viewer")
     assert viewer.get(AGENT).status == 200
     assert viewer.post(f"{AGENT}/send", {"text": "x"}).json()["code"] == "viewer"
-    reply = world.http.post(f"{AGENT}/send", {"text": "x"}, {"x-actl-csrf": "0" * 32})
+    reply = world.http.post(f"{AGENT}/send", {"text": "x"}, {"x-orberad-csrf": "0" * 32})
     assert reply.status == 403 and reply.json()["code"] == "csrf"
     reply = world.http.post(f"{AGENT}/send", {"text": "x"}, {"origin": "http://evil.example.com"})
     assert reply.status == 403

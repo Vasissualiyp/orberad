@@ -2,14 +2,14 @@ import json
 
 import pytest
 
-from agentctl_core.kernel.api import Api
-from agentctl_core.kernel.boot import Booted, boot
-from agentctl_core.kernel.bus import Bus
-from agentctl_core.kernel.clock import FakeClock
-from agentctl_core.kernel.config import Config
-from agentctl_core.kernel.errors import BootError, FrozenError, PointError
-from agentctl_core.kernel.paths import Paths
-from agentctl_core.model.types import Event
+from orberad.kernel.api import Api
+from orberad.kernel.boot import Booted, boot
+from orberad.kernel.bus import Bus
+from orberad.kernel.clock import FakeClock
+from orberad.kernel.config import Config
+from orberad.kernel.errors import BootError, FrozenError, PointError
+from orberad.kernel.paths import Paths
+from orberad.model.types import Event
 
 
 class Part:
@@ -234,7 +234,7 @@ def test_what_an_api_offers():
     plugin = Part("a")
     start(core, plugin, config=Config({"plugins": {"a": {"deep": {"x": 1, "y": 1}}}}))
     api = plugin.api
-    assert (api.owner, api.contributor, api.log.name) == ("a", "a", "actl.a")
+    assert (api.owner, api.contributor, api.log.name) == ("a", "a", "orberad.a")
     assert api.actor.surface == "plugin:a" and core.api.actor.surface == "core"
     assert api.settings.get("deep") == {"x": 1, "y": 2}
     assert core.api.settings.get("agents.default_kind") == "claude"

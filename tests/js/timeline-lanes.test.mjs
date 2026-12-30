@@ -13,7 +13,7 @@ import {
   segAt,
   summary,
   visibleRows,
-} from '../../src/agentctl_core/web/static/timeline/lanes.js';
+} from '../../src/orberad/web/static/timeline/lanes.js';
 
 const START = Date.UTC(2026, 0, 10) / 1000;
 const at = (offset) => new Date((START + offset) * 1000).toISOString();
@@ -176,7 +176,7 @@ test('the words for the drawing', () => {
 
 test('the module is pure', () => {
   const source = readFileSync(
-    new URL('../../src/agentctl_core/web/static/timeline/lanes.js', import.meta.url),
+    new URL('../../src/orberad/web/static/timeline/lanes.js', import.meta.url),
     'utf8',
   );
   assert.doesNotMatch(source, /\b(document|window)\.|localStorage|setTimeout|Date\.now/);

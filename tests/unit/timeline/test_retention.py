@@ -2,14 +2,14 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from agentctl_core.kernel.clock import iso
-from agentctl_core.kernel.config import Config
-from agentctl_core.kernel.journal import Journal
-from agentctl_core.kernel.paths import Paths
-from agentctl_core.kernel.types import Event
-from agentctl_core.timeline.derive import DeriveCtx
-from agentctl_core.timeline.index import Index
-from agentctl_core.timeline.retention import cutoffs, prune_journal, run, settings
+from orberad.kernel.clock import iso
+from orberad.kernel.config import Config
+from orberad.kernel.journal import Journal
+from orberad.kernel.paths import Paths
+from orberad.kernel.types import Event
+from orberad.timeline.derive import DeriveCtx
+from orberad.timeline.index import Index
+from orberad.timeline.retention import cutoffs, prune_journal, run, settings
 
 NOW = 1_767_348_000.0  # 2026-01-02T10:00:00Z
 DAY = 86400
@@ -63,7 +63,7 @@ def test_without_an_index_nothing_is_made(tmp_path: Path) -> None:
 
 
 def test_settings_from_config_and_changes(tmp_path: Path) -> None:
-    paths = Paths.from_env({"ACTL_HOME": str(tmp_path)})
+    paths = Paths.from_env({"ORBERAD_HOME": str(tmp_path)})
     paths.state_dir.mkdir(parents=True)
     config = Config({"timeline": {"journal_days": 5, "wal": False}})
     (paths.state_dir / "settings.json").write_text(

@@ -14,15 +14,15 @@ from typing import Any
 
 import pytest
 
-from agentctl_core import builtin
-from agentctl_core.harness import registry
-from agentctl_core.kernel.boot import Booted, boot
-from agentctl_core.kernel.config import Config
-from agentctl_core.kernel.paths import Paths
-from agentctl_core.mcp.identity import Caller
-from agentctl_core.model.types import Actor
-from agentctl_core.testing.web import ServerProcess, pair
-from agentctl_core.tmux.server import default_server
+from orberad import builtin
+from orberad.harness import registry
+from orberad.kernel.boot import Booted, boot
+from orberad.kernel.config import Config
+from orberad.kernel.paths import Paths
+from orberad.mcp.identity import Caller
+from orberad.model.types import Actor
+from orberad.testing.web import ServerProcess, pair
+from orberad.tmux.server import default_server
 
 TESTS = Path(__file__).resolve().parent.parent
 ENTRIES = ("sample_ext.a:CONTRIBUTOR", "sample_ext.b:CONTRIBUTOR")
@@ -108,7 +108,7 @@ def test_without_the_entries_nothing_of_it_is_there() -> None:
 
 
 def test_the_environment_and_the_config_feed_it_alike() -> None:
-    by_env = booted(env={"ACTL_CONTRIB": ",".join(ENTRIES)})
+    by_env = booted(env={"ORBERAD_CONTRIB": ",".join(ENTRIES)})
     by_config = booted(config={"plugins": {"extra": list(ENTRIES)}})
     assert shape(by_env) == shape(by_config) and report(by_env) == report(by_config)
     assert greet(by_env, "x") == "hello from a, hello from b, x"
@@ -135,7 +135,7 @@ def test_a_failing_extension_takes_its_extenders_along() -> None:
 
 
 def test_an_entry_that_does_not_import_is_reported_and_the_rest_starts() -> None:
-    found = booted(env={"ACTL_CONTRIB": f"sample_ext.nothing:X,{','.join(ENTRIES)}"})
+    found = booted(env={"ORBERAD_CONTRIB": f"sample_ext.nothing:X,{','.join(ENTRIES)}"})
     status, reason = report(found)["sample_ext.nothing:X"]
     assert status == "failed" and "sample_ext.nothing" in reason
     assert greet(found, "x") == "hello from a, hello from b, x"
@@ -149,9 +149,9 @@ def environment(**values: str) -> dict[str, str]:
     return {**os.environ, "PYTHONPATH": path, **values}
 
 
-def actl(*argv: str, env: dict[str, str], expect: int = 0) -> str:
+def orberad(*argv: str, env: dict[str, str], expect: int = 0) -> str:
     done = subprocess.run(
-        [sys.executable, "-P", "-m", "agentctl_core", *argv],
+        [sys.executable, "-P", "-m", "orberad", *argv],
         env=env,
         capture_output=True,
         text=True,
@@ -163,19 +163,19 @@ def actl(*argv: str, env: dict[str, str], expect: int = 0) -> str:
 
 
 def test_its_command_exists_only_with_it() -> None:
-    with_it = environment(ACTL_CONTRIB=",".join(ENTRIES))
-    said = actl("sample-b", "hello", "alice", "--json", env=with_it)
+    with_it = environment(ORBERAD_CONTRIB=",".join(ENTRIES))
+    said = orberad("sample-b", "hello", "alice", "--json", env=with_it)
     assert json.loads(said) == {"text": "hello from a, hello from b, alice"}
-    assert actl("sample-b", "hello", "alice", env=with_it).endswith(", alice\n")
-    actl("sample-b", "hello", "alice", env=environment(), expect=2)
+    assert orberad("sample-b", "hello", "alice", env=with_it).endswith(", alice\n")
+    orberad("sample-b", "hello", "alice", env=environment(), expect=2)
 
 
 def test_doctor_lists_why_it_did_not_start(real_tmux_bin: str) -> None:
     paths = Paths.from_env()
     paths.config_dir.mkdir(parents=True)
     paths.config_file.write_text('[plugins]\ndisabled = ["sample-a"]\n')
-    env = environment(ACTL_CONTRIB=",".join(ENTRIES))
-    said = json.loads(actl("doctor", "--json", env=env))
+    env = environment(ORBERAD_CONTRIB=",".join(ENTRIES))
+    said = json.loads(orberad("doctor", "--json", env=env))
     reasons = {entry["id"]: entry["reason"] for entry in said["boot"]}
     assert reasons["sample-a"] == "disabled in config"
     assert reasons["sample-b"] == "requires sample-a, which is disabled"
@@ -192,7 +192,7 @@ def flags(request: pytest.FixtureRequest) -> Iterator[tuple[str, ...]]:
         return
     request.getfixturevalue("real_tmux_bin")
     folder = request.getfixturevalue("tmp_path")
-    actl("new", "-k", "fake", "-C", str(folder), "count to three", env=environment())
+    orberad("new", "-k", "fake", "-C", str(folder), "count to three", env=environment())
     yield ()
     default_server(Paths.from_env()).kill_server()
 
@@ -213,7 +213,7 @@ def marked(fleet: dict) -> set[bool]:
 
 @pytest.mark.parametrize("by", ["environment", "config"])
 def test_the_server_serves_the_extension(by: str, flags: Sequence[str]) -> None:
-    env = environment(ACTL_CONTRIB=",".join(ENTRIES))
+    env = environment(ORBERAD_CONTRIB=",".join(ENTRIES))
     if by == "config":
         env = environment()
         paths = Paths.from_env()

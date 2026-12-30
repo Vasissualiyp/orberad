@@ -3,11 +3,11 @@ from dataclasses import replace
 
 import pytest
 
-from agentctl_core import agents
-from agentctl_core.agents import records, watch
-from agentctl_core.harness.base import SubInfo
-from agentctl_core.kernel.clock import iso
-from agentctl_core.model.types import Option, Patch, Permission, Question
+from orberad import agents
+from orberad.agents import records, watch
+from orberad.harness.base import SubInfo
+from orberad.kernel.clock import iso
+from orberad.model.types import Option, Patch, Permission, Question
 
 pytestmark = pytest.mark.usefixtures("fresh")
 

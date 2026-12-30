@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { unfoldFor } from '../../src/agentctl_core/web/static/agents/list/reveal.js';
+import { unfoldFor } from '../../src/orberad/web/static/agents/list/reveal.js';
 
 const card = (ref, more = {}) => ({ ref, main: true, word: 'idle', group_id: 'g1', ...more });
 

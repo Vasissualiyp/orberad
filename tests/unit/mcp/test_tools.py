@@ -6,16 +6,16 @@ from types import SimpleNamespace
 
 import pytest
 
-from agentctl_core import groups
-from agentctl_core.agents import records
-from agentctl_core.hosts import fleet, route
-from agentctl_core.kernel.clock import FakeClock
-from agentctl_core.kernel.contrib import McpTool
-from agentctl_core.kernel.errors import Ambiguous, NotFound, Refused
-from agentctl_core.mcp import results, server, tools
-from agentctl_core.mcp.identity import Caller
-from agentctl_core.model.card import card_of
-from agentctl_core.model.types import (
+from orberad import groups
+from orberad.agents import records
+from orberad.hosts import fleet, route
+from orberad.kernel.clock import FakeClock
+from orberad.kernel.contrib import McpTool
+from orberad.kernel.errors import Ambiguous, NotFound, Refused
+from orberad.mcp import results, server, tools
+from orberad.mcp.identity import Caller
+from orberad.model.card import card_of
+from orberad.model.types import (
     Actor,
     Agent,
     Fleet,
@@ -31,7 +31,7 @@ from agentctl_core.model.types import (
     Turn,
     TurnPage,
 )
-from agentctl_core.testing.agents import make_context
+from orberad.testing.agents import make_context
 
 SECRET = "ghp_" + "a" * 36
 ME = "box1/fake-me"

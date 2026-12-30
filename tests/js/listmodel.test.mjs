@@ -2,11 +2,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import {
-  buildRows,
-  grepOf,
-  nextFoldMode,
-} from '../../src/agentctl_core/web/static/agents/list/model.js';
+import { buildRows, grepOf, nextFoldMode } from '../../src/orberad/web/static/agents/list/model.js';
 
 const card = (ref, more = {}) => ({ ref, word: 'idle', main: true, ...more });
 const groups = [

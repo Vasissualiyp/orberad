@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { dropOutcome } from '../../src/agentctl_core/web/static/graph/drags.js';
+import { dropOutcome } from '../../src/orberad/web/static/graph/drags.js';
 
 const group = (id) => ({ kind: 'group', id });
 const node = (id, gid, pid = null) => ({ kind: 'agent', id, gid, pid });

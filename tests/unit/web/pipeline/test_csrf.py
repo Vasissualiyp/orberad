@@ -1,9 +1,9 @@
 import pytest
 
-from agentctl_core.auth import csrf as tokens
-from agentctl_core.kernel.contrib import Policy
-from agentctl_core.testing.web import exchange
-from agentctl_core.web.pipeline import csrf
+from orberad.auth import csrf as tokens
+from orberad.kernel.contrib import Policy
+from orberad.testing.web import exchange
+from orberad.web.pipeline import csrf
 
 ORIGIN = "http://127.0.0.1:8790"
 GOOD = {"origin": ORIGIN, tokens.HEADER: tokens.token_for("t0ken")}

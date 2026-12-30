@@ -1,4 +1,4 @@
-"""`actl doctor` against a made-up installation."""
+"""`orberad doctor` against a made-up installation."""
 
 from __future__ import annotations
 
@@ -14,18 +14,18 @@ from typing import Any, ClassVar
 
 import pytest
 
-from agentctl_core.agents import rails
-from agentctl_core.auth.contrib import SESSION_SETTINGS, Auth
-from agentctl_core.auth.ratelimit import BASE_LIMITS
-from agentctl_core.cli import doctor, main
-from agentctl_core.cli.contrib import COMMANDS, Commands
-from agentctl_core.harness import registry
-from agentctl_core.harness.contrib import Harnesses
-from agentctl_core.kernel.boot import Booted, boot
-from agentctl_core.kernel.config import Config
-from agentctl_core.kernel.corepoints import CorePoints
-from agentctl_core.kernel.paths import Paths
-from agentctl_core.tmux import server as tmux
+from orberad.agents import rails
+from orberad.auth.contrib import SESSION_SETTINGS, Auth
+from orberad.auth.ratelimit import BASE_LIMITS
+from orberad.cli import doctor, main
+from orberad.cli.contrib import COMMANDS, Commands
+from orberad.harness import registry
+from orberad.harness.contrib import Harnesses
+from orberad.kernel.boot import Booted, boot
+from orberad.kernel.config import Config
+from orberad.kernel.corepoints import CorePoints
+from orberad.kernel.paths import Paths
+from orberad.tmux import server as tmux
 
 
 class Failing:
@@ -54,7 +54,7 @@ def machine(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     """A tmux, a claude and a socket directory of the test's own."""
     binaries = tmp_path / "bin"
     binaries.mkdir()
-    monkeypatch.setenv("ACTL_TMUX_BIN", str(script(binaries / "tmux", "echo tmux 3.4")))
+    monkeypatch.setenv("ORBERAD_TMUX_BIN", str(script(binaries / "tmux", "echo tmux 3.4")))
     script(binaries / "claude", "exit 1")
     monkeypatch.setenv("PATH", f"{binaries}{os.pathsep}{os.environ['PATH']}")
     monkeypatch.setattr(tmux, "socket_root", lambda: tmp_path / "sockets")
@@ -112,12 +112,12 @@ def test_tmux_versions(machine: Path, body: str, status: str) -> None:
 
 
 def test_missing_tmux_fails_and_missing_claude_warns(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("ACTL_TMUX_BIN", "/nonexistent/tmux")
+    monkeypatch.setenv("ORBERAD_TMUX_BIN", "/nonexistent/tmux")
     found = booted(config={"harness": {"claude": {"command": ["no-such-claude-x"]}}})
     assert only(found, "tmux").status == "fail"
     assert only(found, "claude").status == "warn"
     status, text = run(found)
-    assert status == 1 and "fix: " in text and "ACTL_TMUX_BIN" in text
+    assert status == 1 and "fix: " in text and "ORBERAD_TMUX_BIN" in text
 
 
 def test_a_failed_and_a_skipped_plugin_are_listed() -> None:

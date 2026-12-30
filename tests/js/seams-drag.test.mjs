@@ -7,14 +7,14 @@ import {
   removeToken,
   tokenBefore,
   tokensIn,
-} from '../../src/agentctl_core/web/static/chat/compose-logic.js';
-import { labelOf, takeInsert, tokenOf } from '../../src/agentctl_core/web/static/chat/reference.js';
+} from '../../src/orberad/web/static/chat/compose-logic.js';
+import { labelOf, takeInsert, tokenOf } from '../../src/orberad/web/static/chat/reference.js';
 import {
   referable,
   tokenPrefix,
   tokenPrefixes,
-} from '../../src/agentctl_core/web/static/kernel/tokens.js';
-import { placeOf, targetOn } from '../../src/agentctl_core/web/static/ui/drag.js';
+} from '../../src/orberad/web/static/kernel/tokens.js';
+import { placeOf, targetOn } from '../../src/orberad/web/static/ui/drag.js';
 
 const KINDS = [
   { id: 'agent', token: '@agent:' },

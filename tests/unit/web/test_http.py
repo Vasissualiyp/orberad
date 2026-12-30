@@ -8,9 +8,9 @@ from urllib.parse import unquote
 
 import pytest
 
-from agentctl_core.kernel.errors import ActlError
-from agentctl_core.model.types import Actor, HostRef
-from agentctl_core.web.http import ERROR_STATUS, HttpError, Request, Response
+from orberad.kernel.errors import OrberadError
+from orberad.model.types import Actor, HostRef
+from orberad.web.http import ERROR_STATUS, HttpError, Request, Response
 
 
 def request(**changes: Any) -> Request:
@@ -73,7 +73,7 @@ def test_error_shape() -> None:
 
 def test_http_error_carries_its_answer() -> None:
     error = HttpError(400, "bad_request", "text is missing", field="text")
-    assert isinstance(error, ActlError)
+    assert isinstance(error, OrberadError)
     assert (error.status, error.code, str(error)) == (400, "bad_request", "text is missing")
     assert error.extra == {"field": "text"}
 

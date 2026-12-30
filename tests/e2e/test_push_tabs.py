@@ -51,7 +51,7 @@ _OFFER = """() => { const event = new Event('beforeinstallprompt', {cancelable: 
 
 @pytest.fixture
 def served(tmp_path: Path) -> Iterator[App]:
-    with _served({"ACTL_HOME": str(tmp_path / "actl"), **ENV}) as app:
+    with _served({"ORBERAD_HOME": str(tmp_path / "orberad"), **ENV}) as app:
         yield app
 
 

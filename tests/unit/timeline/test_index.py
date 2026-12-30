@@ -12,11 +12,11 @@ from pathlib import Path
 
 import pytest
 
-from agentctl_core.kernel.errors import Refused
-from agentctl_core.kernel.journal import Journal
-from agentctl_core.kernel.types import Event
-from agentctl_core.timeline.derive import DeriveCtx
-from agentctl_core.timeline.index import Index, wal_ok
+from orberad.kernel.errors import Refused
+from orberad.kernel.journal import Journal
+from orberad.kernel.types import Event
+from orberad.timeline.derive import DeriveCtx
+from orberad.timeline.index import Index, wal_ok
 
 CTX = DeriveCtx("box1", {})
 ALL = {"start": 0.0, "end": 2e9, "limit": 100_000}
@@ -130,7 +130,7 @@ def test_a_leftover_wal_is_moved_aside(
     index.catch_up(journal, CTX)
     assert all(side.exists() for side in sides)
     index.path.rename(tmp_path / "taken")
-    with caplog.at_level(logging.INFO, logger="actl"):
+    with caplog.at_level(logging.INFO, logger="orberad"):
         index.catch_up(journal, CTX)
     assert names(index) == ["n2", "n1"]
     assert len(list(tmp_path.glob("index.db.bad-*-wal"))) == 1

@@ -1,4 +1,4 @@
-"""`actl web serve --fixture` is for people to look at; `--hostile`, which the test helpers add,
+"""`orberad web serve --fixture` is for people to look at; `--hostile`, which the test helpers add,
 is the set that tries to break a page."""
 
 from __future__ import annotations
@@ -6,8 +6,8 @@ from __future__ import annotations
 from collections.abc import Iterator
 from typing import Any
 
-from agentctl_core.testing.web import ServerProcess, pair
-from agentctl_core.web.fixture import data
+from orberad.testing.web import ServerProcess, pair
+from orberad.web.fixture import data
 
 HOSTILE = (*data.HOSTILE, "<script", "onerror", "javascript:", "\u202e", "x" * 40)
 FILLER = ("lorem", "a" * 40, "line 1: ok", "$ step 0")

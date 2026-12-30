@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { stepUp } from '../../src/agentctl_core/web/static/sdk/index.js';
+import { stepUp } from '../../src/orberad/web/static/sdk/index.js';
 
 test('without core.ui the first refusal comes back', async () => {
   const refused = Object.assign(new Error('confirm it is you'), { code: 'step_up' });

@@ -9,23 +9,23 @@ from types import SimpleNamespace
 
 import pytest
 
-from agentctl_core.auth.audit import Audit
-from agentctl_core.auth.ratelimit import BASE_LIMITS, RateLimiter
-from agentctl_core.auth.sessions import SessionStore
-from agentctl_core.auth.types import Device, Identity
-from agentctl_core.kernel import config
-from agentctl_core.kernel.boot import boot
-from agentctl_core.kernel.clock import FakeClock
-from agentctl_core.kernel.corepoints import CorePoints
-from agentctl_core.kernel.errors import Denied, NotFound, RateLimited, Refused
-from agentctl_core.kernel.paths import Paths
-from agentctl_core.model.types import Actor
-from agentctl_core.testing import web
-from agentctl_core.web.assets import AssetIndex
-from agentctl_core.web.http import Request
-from agentctl_core.web.pages import Pages
-from agentctl_core.web.routes import login
-from agentctl_core.web.routes.contrib import ApiRoutes
+from orberad.auth.audit import Audit
+from orberad.auth.ratelimit import BASE_LIMITS, RateLimiter
+from orberad.auth.sessions import SessionStore
+from orberad.auth.types import Device, Identity
+from orberad.kernel import config
+from orberad.kernel.boot import boot
+from orberad.kernel.clock import FakeClock
+from orberad.kernel.corepoints import CorePoints
+from orberad.kernel.errors import Denied, NotFound, RateLimited, Refused
+from orberad.kernel.paths import Paths
+from orberad.model.types import Actor
+from orberad.testing import web
+from orberad.web.assets import AssetIndex
+from orberad.web.http import Request
+from orberad.web.pages import Pages
+from orberad.web.routes import login
+from orberad.web.routes.contrib import ApiRoutes
 
 INSTANCE = "0123456789ab"
 PUBLIC = "https://agents.example.com"
@@ -168,7 +168,7 @@ def test_the_address_decides_the_banners_and_the_rp_id(app, origin, link, rp_id,
     assert (data["localhost"], data["rp_id"], data["insecure"]) == (link, rp_id, insecure)
 
 
-@pytest.mark.parametrize("cookie", [f"actl_out_{INSTANCE}=1", f"x=1; actl_out_{INSTANCE}=1"])
+@pytest.mark.parametrize("cookie", [f"orberad_out_{INSTANCE}=1", f"x=1; orberad_out_{INSTANCE}=1"])
 def test_the_signed_out_marker_is_told_to_the_providers(app, cookie):
     state(app, headers={"cookie": cookie})
     state(app)
@@ -213,7 +213,7 @@ def test_the_setup_code_gives_the_setup_cookie_and_no_other(app):
     answer = login.setup_code(request(app, json_body=body, origin=PUBLIC))
     assert answer.status == 200 and given["name"] == "my laptop"
     (cookie,) = answer.cookies
-    assert cookie.startswith(f"__Host-actl_setup_{INSTANCE}=tok_en-1;")
+    assert cookie.startswith(f"__Host-orberad_setup_{INSTANCE}=tok_en-1;")
     for part in ("HttpOnly", "SameSite=Strict", "Path=/", "Max-Age=900", "Secure"):
         assert part in cookie
     wrong = login.setup_code(request(app, json_body={"code": "ZZZZ-ZZZZ"}))
@@ -289,8 +289,8 @@ def test_signing_in_sets_the_session_and_clears_the_marker(app, origin, secure):
     answer = login.verify(req)
     session, marker = answer.cookies
     prefix = "__Host-" if secure else ""
-    assert session.startswith(f"{prefix}actl_{INSTANCE}=")
-    assert marker.startswith(f"{prefix}actl_out_{INSTANCE}=;") and "Max-Age=0" in marker
+    assert session.startswith(f"{prefix}orberad_{INSTANCE}=")
+    assert marker.startswith(f"{prefix}orberad_out_{INSTANCE}=;") and "Max-Age=0" in marker
     for cookie in (session, marker):
         assert "HttpOnly" in cookie and "SameSite=Strict" in cookie
         assert ("; Secure" in cookie) is secure

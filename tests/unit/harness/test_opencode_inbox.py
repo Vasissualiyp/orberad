@@ -6,11 +6,11 @@ from pathlib import Path
 
 import pytest
 
-from agentctl_core.harness.opencode import HARNESS, hooks, inbox
-from agentctl_core.kernel.clock import FakeClock
-from agentctl_core.kernel.errors import HarnessError, Refused
-from agentctl_core.kernel.paths import Paths
-from agentctl_core.model.types import Agent, Answer, Permission, Question, QuestionPart
+from orberad.harness.opencode import HARNESS, hooks, inbox
+from orberad.kernel.clock import FakeClock
+from orberad.kernel.errors import HarnessError, Refused
+from orberad.kernel.paths import Paths
+from orberad.model.types import Agent, Answer, Permission, Question, QuestionPart
 
 SID = "ses_0000demo"
 

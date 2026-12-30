@@ -6,14 +6,14 @@ from pathlib import Path
 
 import pytest
 
-from agentctl_core.kernel.config import load
-from agentctl_core.kernel.errors import TmuxError
-from agentctl_core.kernel.paths import Paths
-from agentctl_core.model.types import Agent, TmuxLoc
-from agentctl_core.testing.tmux import FakeRunner
-from agentctl_core.tmux import TmuxServer, default_server, server_for
-from agentctl_core.tmux import server as server_module
-from agentctl_core.tmux.panes import FORMAT, SEP
+from orberad.kernel.config import load
+from orberad.kernel.errors import TmuxError
+from orberad.kernel.paths import Paths
+from orberad.model.types import Agent, TmuxLoc
+from orberad.testing.tmux import FakeRunner
+from orberad.tmux import TmuxServer, default_server, server_for
+from orberad.tmux import server as server_module
+from orberad.tmux.panes import FORMAT, SEP
 
 SOCKET = Path("/nowhere/t.sock")
 
@@ -30,23 +30,23 @@ def make(runner: FakeRunner, **kwargs) -> TmuxServer:
 def test_every_command_names_the_socket_and_drops_tmux_variables(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    for name in ("TMUX", "TMUX_PANE", "ACTL_AGENT"):
+    for name in ("TMUX", "TMUX_PANE", "ORBERAD_AGENT"):
         monkeypatch.setenv(name, "x")
     runner = FakeRunner()
     make(runner).run("list-sessions")
     assert runner.calls[0][:3] == ["tm", "-S", str(SOCKET)]
     assert runner.commands == [["list-sessions"]]
     env = runner.kwargs[0]["env"]
-    assert not {"TMUX", "TMUX_PANE", "ACTL_AGENT"} & set(env)
+    assert not {"TMUX", "TMUX_PANE", "ORBERAD_AGENT"} & set(env)
     assert env["PATH"] == os.environ["PATH"]
     assert runner.kwargs[0]["stdin"] == subprocess.DEVNULL
     assert runner.kwargs[0]["timeout"] == 5.0
 
 
 def test_the_binary_comes_from_the_environment(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("ACTL_TMUX_BIN", "/opt/tmux")
+    monkeypatch.setenv("ORBERAD_TMUX_BIN", "/opt/tmux")
     assert TmuxServer(SOCKET).tmux_bin == "/opt/tmux"
-    monkeypatch.delenv("ACTL_TMUX_BIN")
+    monkeypatch.delenv("ORBERAD_TMUX_BIN")
     assert TmuxServer(SOCKET).tmux_bin == "tmux"
 
 

@@ -1,13 +1,13 @@
 import pytest
 
-from agentctl_core.kernel.config import Config, load
-from agentctl_core.kernel.errors import ConfigError
-from agentctl_core.kernel.paths import Paths
+from orberad.kernel.config import Config, load
+from orberad.kernel.errors import ConfigError
+from orberad.kernel.paths import Paths
 
 
 @pytest.fixture
 def paths(tmp_path):
-    paths = Paths.from_env({"ACTL_HOME": str(tmp_path)})
+    paths = Paths.from_env({"ORBERAD_HOME": str(tmp_path)})
     paths.config_d.mkdir(parents=True)
     return paths
 

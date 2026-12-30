@@ -4,10 +4,10 @@ from __future__ import annotations
 
 import pytest
 
-from agentctl_core.kernel.errors import NotFound, Refused
-from agentctl_core.model.types import Actor, StartSpec
-from agentctl_core.web.fixture.backend import FixtureBackend
-from agentctl_core.web.fixture.data import KEYS
+from orberad.kernel.errors import NotFound, Refused
+from orberad.model.types import Actor, StartSpec
+from orberad.web.fixture.backend import FixtureBackend
+from orberad.web.fixture.data import KEYS
 
 PERSON = Actor("web", human=True, via="click")
 DEMO, DOCS = "g-demo-project", "g-docs"

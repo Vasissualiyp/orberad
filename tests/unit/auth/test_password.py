@@ -7,15 +7,15 @@ from dataclasses import replace
 
 import pytest
 
-from agentctl_core.auth import password as module
-from agentctl_core.auth import totp
-from agentctl_core.auth.audit import Audit
-from agentctl_core.auth.password import PasswordProvider
-from agentctl_core.auth.types import LoginContext, Subject
-from agentctl_core.kernel.clock import FakeClock, SystemClock
-from agentctl_core.kernel.errors import Denied, RateLimited, Refused
-from agentctl_core.kernel.paths import Paths
-from agentctl_core.testing.login_contract import LoginProviderContract
+from orberad.auth import password as module
+from orberad.auth import totp
+from orberad.auth.audit import Audit
+from orberad.auth.password import PasswordProvider
+from orberad.auth.types import LoginContext, Subject
+from orberad.kernel.clock import FakeClock, SystemClock
+from orberad.kernel.errors import Denied, RateLimited, Refused
+from orberad.kernel.paths import Paths
+from orberad.testing.login_contract import LoginProviderContract
 
 GOOD = "violet kettle harbour 7"
 OTHER = "amber lantern meadow 9"
@@ -218,7 +218,7 @@ def test_availability(provider, clock) -> None:
     provider.set_password(GOOD, totp="off")
     assert provider.available(CTX).ok
     assert not provider.available(PUBLIC).ok
-    assert "actl web login add totp" in provider.available(PUBLIC).reason
+    assert "orberad web login add totp" in provider.available(PUBLIC).reason
     assert not provider.available(PLAIN).ok
     _with_totp(provider, clock)
     assert provider.available(PUBLIC).ok
@@ -347,7 +347,7 @@ def _begin(provider, ctx=CTX, word=GOOD, mode="new") -> dict:
 
 def test_enrolment_with_a_new_secret(provider, clock) -> None:
     found = _begin(provider)
-    assert found["otpauth"].startswith("otpauth://totp/agentctl-core:owner@agents.example.com?")
+    assert found["otpauth"].startswith("otpauth://totp/orberad:owner@agents.example.com?")
     assert not provider.state()["set"], "nothing is written before the code is confirmed"
     done = provider.enrol(CTX, {"otp": _code(found["secret"], clock)})
     assert (done.provider, done.subject, done.label) == ("password", "owner", "Password")

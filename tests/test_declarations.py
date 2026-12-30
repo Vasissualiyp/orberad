@@ -13,15 +13,15 @@ from typing import Any
 
 import pytest
 
-from agentctl_core import INTERFACE_VERSION
-from agentctl_core.auth import types as auth_types
-from agentctl_core.harness.base import CAPS, Harness
-from agentctl_core.kernel import contrib, errors
-from agentctl_core.kernel import types as kernel_types
-from agentctl_core.model import actions, agent, fleet, history, lifecycle, turns
-from agentctl_core.model import types as model_types
-from agentctl_core.model.codec import from_dict, to_dict
-from agentctl_core.web import backend as web_backend
+from orberad import INTERFACE_VERSION
+from orberad.auth import types as auth_types
+from orberad.harness.base import CAPS, Harness
+from orberad.kernel import contrib, errors
+from orberad.kernel import types as kernel_types
+from orberad.model import actions, agent, fleet, history, lifecycle, turns
+from orberad.model import types as model_types
+from orberad.model.codec import from_dict, to_dict
+from orberad.web import backend as web_backend
 
 ROOT = Path(__file__).resolve().parent.parent
 MODEL_MODULES = (kernel_types, agent, turns, actions, fleet, history, lifecycle)
@@ -170,7 +170,7 @@ def declared_names(source: str) -> list[str]:
 
 
 # Files whose functions have bodies: the contract declares their signatures.
-SIGNATURES_ONLY = {"src/agentctl_core/web/http.py"}
+SIGNATURES_ONLY = {"src/orberad/web/http.py"}
 
 
 def statements(source: str, *, bodies: bool = True) -> list[str]:

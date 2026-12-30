@@ -2,10 +2,10 @@ from types import SimpleNamespace
 
 import pytest
 
-from agentctl_core.auth.setup import setup_cookie_name
-from agentctl_core.kernel.contrib import Policy
-from agentctl_core.testing.web import exchange, signed_in
-from agentctl_core.web.pipeline import csrf, session
+from orberad.auth.setup import setup_cookie_name
+from orberad.kernel.contrib import Policy
+from orberad.testing.web import exchange, signed_in
+from orberad.web.pipeline import csrf, session
 
 
 def test_a_known_cookie_gives_the_device() -> None:
@@ -25,7 +25,7 @@ def test_no_session_is_401_for_the_api_and_a_redirect_for_pages() -> None:
 
 
 def test_a_wrong_cookie_is_no_session() -> None:
-    ex = exchange(headers={"cookie": "actl_0123456789ab=nonsense; other=1"})
+    ex = exchange(headers={"cookie": "orberad_0123456789ab=nonsense; other=1"})
     assert session.stage(ex).status == 401
     assert ex.token is None
 
@@ -102,10 +102,10 @@ def test_the_setup_cookie_counts_for_nothing_outside_setup() -> None:
 
 def test_over_https_the_setup_cookie_has_the_host_prefix() -> None:
     marked = Policy(setup_ok=True)
-    ex = _setup("/x", marked, "actl_setup_0123456789ab=good")
+    ex = _setup("/x", marked, "orberad_setup_0123456789ab=good")
     ex.origin = "https://agents.example.com"
     assert session.stage(ex).status == 401
-    ex = _setup("/x", marked, "__Host-actl_setup_0123456789ab=good")
+    ex = _setup("/x", marked, "__Host-orberad_setup_0123456789ab=good")
     ex.origin = "https://agents.example.com"
     assert session.stage(ex) is None
 

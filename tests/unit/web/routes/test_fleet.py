@@ -5,11 +5,11 @@ from types import SimpleNamespace
 
 import pytest
 
-from agentctl_core.kernel.errors import Refused
-from agentctl_core.model.types import Card, Fleet, HostRow, Turn, TurnPage
-from agentctl_core.testing import web
-from agentctl_core.web.routes.contrib import ApiRoutes
-from agentctl_core.web.sse import Hub
+from orberad.kernel.errors import Refused
+from orberad.model.types import Card, Fleet, HostRow, Turn, TurnPage
+from orberad.testing import web
+from orberad.web.routes.contrib import ApiRoutes
+from orberad.web.sse import Hub
 
 
 def card(key, word="idle", kind="fake"):

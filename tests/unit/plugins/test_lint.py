@@ -1,4 +1,4 @@
-"""`actl plugin check` and the trial boot."""
+"""`orberad plugin check` and the trial boot."""
 
 from __future__ import annotations
 
@@ -11,10 +11,10 @@ from pathlib import Path
 
 import pytest
 
-from agentctl_core.kernel import config as configs
-from agentctl_core.kernel.errors import NotFound
-from agentctl_core.kernel.paths import Paths
-from agentctl_core.plugins import lint, trial
+from orberad.kernel import config as configs
+from orberad.kernel.errors import NotFound
+from orberad.kernel.paths import Paths
+from orberad.plugins import lint, trial
 
 
 def _env() -> tuple[Paths, object]:
@@ -48,10 +48,10 @@ def contributor():
 """
 
 
-def _tree(root: Path, *, code: str = PLUGIN, entry: str = "actl_demo:contributor") -> Path:
+def _tree(root: Path, *, code: str = PLUGIN, entry: str = "orberad_demo:contributor") -> Path:
     files = {
         "plugin.toml": MANIFEST.format(id="demo", entry=entry),
-        "src/actl_demo/__init__.py": code,
+        "src/orberad_demo/__init__.py": code,
         "LICENSE": "text",
         "README.md": "text",
         "pyproject.toml": "",
@@ -74,7 +74,7 @@ def _check(target: object) -> dict:
 def test_a_good_tree(tmp_path: Path) -> None:
     tree = _tree(tmp_path / "good")
     (tree / ".git").mkdir()
-    (tree / "src/actl_demo/__pycache__").mkdir()
+    (tree / "src/orberad_demo/__pycache__").mkdir()
     result = _check(tree)
     assert result["problems"] == []
     assert result["ok"]
@@ -86,7 +86,7 @@ def test_a_good_tree(tmp_path: Path) -> None:
     [
         ("plugin.toml", "error", "plugin.toml is missing"),
         ("LICENSE", "error", "licence file is missing"),
-        ("src/actl_demo/__init__.py", "error", "__init__.py is missing"),
+        ("src/orberad_demo/__init__.py", "error", "__init__.py is missing"),
         ("README.md", "warning", "README.md is missing"),
         ("pyproject.toml", "warning", "pyproject.toml is missing"),
     ],
@@ -131,8 +131,8 @@ def test_modules_beside_the_package(tmp_path: Path) -> None:
 
 
 def test_entry_without_a_file(tmp_path: Path) -> None:
-    result = _check(_tree(tmp_path / "t", entry="actl_demo.gone:contributor"))
-    assert "actl_demo.gone has no file" in _texts(result)
+    result = _check(_tree(tmp_path / "t", entry="orberad_demo.gone:contributor"))
+    assert "orberad_demo.gone has no file" in _texts(result)
     assert result["boot"] == []
 
 
@@ -218,11 +218,11 @@ def test_trial_arguments_and_environment(monkeypatch: pytest.MonkeyPatch, tmp_pa
     seen = tmp_path / "seen"
     code = (
         "import json, os, sys; "
-        f"open({str(seen)!r}, 'w').write(json.dumps([sys.argv[1:], 'ACTL_SAFE' in os.environ])); "
-        + ANSWER
+        f"open({str(seen)!r}, 'w').write(json.dumps([sys.argv[1:], 'ORBERAD_SAFE' in "
+        f"os.environ])); " + ANSWER
     )
     _stand_in(monkeypatch, code)
-    monkeypatch.setenv("ACTL_SAFE", "1")
+    monkeypatch.setenv("ORBERAD_SAFE", "1")
     assert trial.run(Paths.from_env(), path=tmp_path / "p", lock=tmp_path / "l")["ok"]
     args, safe = json.loads(seen.read_text())
     assert args[:3] == ["plugin", "_trial", "--json"]

@@ -1,7 +1,7 @@
-"""`actl web login` as separate processes, beside a running server.
+"""`orberad web login` as separate processes, beside a running server.
 
-The tests may themselves run inside an agent, which `actl` would see among the parents of the
-process. So a person's command is started through a shim that looks no further than ACTL_AGENT.
+The tests may themselves run inside an agent, which `orberad` would see among the parents of the
+process. So a person's command is started through a shim that looks no further than ORBERAD_AGENT.
 """
 
 from __future__ import annotations
@@ -14,19 +14,19 @@ from typing import Any
 
 import pytest
 
-from agentctl_core.auth import totp
-from agentctl_core.auth.stepup import StepUp
-from agentctl_core.kernel.clock import SystemClock
-from agentctl_core.kernel.paths import Paths
-from agentctl_core.testing.web import HttpSession, ServerProcess, pair
+from orberad.auth import totp
+from orberad.auth.stepup import StepUp
+from orberad.kernel.clock import SystemClock
+from orberad.kernel.paths import Paths
+from orberad.testing.web import HttpSession, ServerProcess, pair
 
 GOOD = "violet kettle harbour 7"
 OTHER = "amber lantern meadow 9"
 PERSON = (
     "import sys\n"
-    "from agentctl_core.agents import rails\n"
+    "from orberad.agents import rails\n"
     "rails._under_harness = lambda pid, proc: False\n"
-    "from agentctl_core.entry import main\n"
+    "from orberad.entry import main\n"
     "sys.exit(main(sys.argv[1:]))\n"
 )
 CHANGES = (
@@ -109,13 +109,13 @@ PUBLIC = '[web]\npublic_url = "https://agents.example.com"\n'
 
 @pytest.mark.parametrize("argv", CHANGES, ids=" ".join)
 def test_an_agent_is_refused_every_change(argv: list[str]) -> None:
-    said = login(*argv, stdin=GOOD + "\n", expect=3, ACTL_AGENT="fake-000000000001")
+    said = login(*argv, stdin=GOOD + "\n", expect=3, ORBERAD_AGENT="fake-000000000001")
     assert "an agent cannot do this; ask the person" in said
     assert not (Paths.from_env().auth_dir / "password.json").exists()
 
 
 def test_an_agent_may_list() -> None:
-    assert "Password: not set" in login("list", ACTL_AGENT="fake-000000000001")
+    assert "Password: not set" in login("list", ORBERAD_AGENT="fake-000000000001")
 
 
 def test_the_whole_life_of_a_password_on_a_public_server() -> None:
@@ -133,7 +133,7 @@ def test_the_whole_life_of_a_password_on_a_public_server() -> None:
     for what in ("password", "totp"):
         said = login("remove", what, expect=3)
         assert "last sign-in method that the internet accepts" in said
-        assert "actl web login add" in said
+        assert "orberad web login add" in said
     state = answer("list")["password"]
     assert state["set"] and state["totp"]
 

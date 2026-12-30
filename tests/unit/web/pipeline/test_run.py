@@ -3,11 +3,11 @@
 import asyncio
 from concurrent.futures import ThreadPoolExecutor
 
-from agentctl_core.auth import csrf
-from agentctl_core.kernel.contrib import Policy, Route
-from agentctl_core.testing.web import exchange, fake_context, signed_in
-from agentctl_core.web import bodies
-from agentctl_core.web.pipeline import run
+from orberad.auth import csrf
+from orberad.kernel.contrib import Policy, Route
+from orberad.testing.web import exchange, fake_context, signed_in
+from orberad.web import bodies
+from orberad.web.pipeline import run
 
 
 def _go(method, *, headers, policy=None, path="/api/thing", match=None, data=b""):

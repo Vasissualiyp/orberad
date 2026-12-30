@@ -8,9 +8,9 @@ from pathlib import Path
 
 import pytest
 
-from agentctl_core.harness.opencode import HARNESS, store
-from agentctl_core.kernel.errors import HarnessError, NotFound
-from agentctl_core.model.types import Agent, TmuxLoc
+from orberad.harness.opencode import HARNESS, store
+from orberad.kernel.errors import HarnessError, NotFound
+from orberad.model.types import Agent, TmuxLoc
 
 SID, CHILD = "ses_0000demo", "ses_0000child"
 NOW = 1_900_000_000
@@ -214,7 +214,7 @@ def test_open_turn_is_sent_again_when_a_part_changed(db: Database) -> None:
 
 
 def test_fallback(db: Database, monkeypatch: pytest.MonkeyPatch) -> None:
-    from agentctl_core.harness import turns
+    from orberad.harness import turns
 
     monkeypatch.setattr(turns, "screen_page", lambda rec, cursor, before=None: "screen")
     live = rec(session_id="ses_0000else", tmux=TmuxLoc(socket="/x", pane_id="%1"))

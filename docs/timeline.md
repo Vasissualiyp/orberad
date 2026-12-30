@@ -1,7 +1,7 @@
 # Timeline
 
 What each agent did and when, at `/app/timeline` (press `g t`), in a workspace pane, and for one agent in the
-**History** tab of its chat. It is built from the journal of each machine; `actl history` prints the same events.
+**History** tab of its chat. It is built from the journal of each machine; `orberad history` prints the same events.
 
 ## Reading it
 

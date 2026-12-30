@@ -6,13 +6,13 @@ from pathlib import Path
 
 import pytest
 
-from agentctl_core import agents
-from agentctl_core.agents import records
-from agentctl_core.harness.fake import log
-from agentctl_core.kernel.errors import NotFound
-from agentctl_core.model.types import Actor, Patch, StartSpec
-from agentctl_core.testing.agents import wait_state
-from agentctl_core.testing.tmux import wait_for
+from orberad import agents
+from orberad.agents import records
+from orberad.harness.fake import log
+from orberad.kernel.errors import NotFound
+from orberad.model.types import Actor, Patch, StartSpec
+from orberad.testing.agents import wait_state
+from orberad.testing.tmux import wait_for
 
 PERSON = Actor("cli", human=True)
 
@@ -37,10 +37,10 @@ def replied(key: str, output: str) -> bool:
 
 def test_round_trip(context, tmp_path: Path) -> None:
     rec = agents.start(StartSpec(kind="fake", cwd=str(tmp_path), actor=PERSON))
-    assert rec.tmux.socket.startswith(f"/tmp/actl-{os.getuid()}/")
+    assert rec.tmux.socket.startswith(f"/tmp/orberad-{os.getuid()}/")
     pane_env = Path(f"/proc/{rec.pid}/environ")
     if pane_env.exists():  # the pane's shell has exec-ed or started the agent with this environment
-        wait_for(lambda: f"ACTL_AGENT={rec.key}".encode() in pane_env.read_bytes().split(b"\0"))
+        wait_for(lambda: f"ORBERAD_AGENT={rec.key}".encode() in pane_env.read_bytes().split(b"\0"))
     wait_for(lambda: agents.get(rec.key).session_id)  # its SessionStart hook arrived
     assert agents.get(rec.key).state == "idle"
 
@@ -110,4 +110,4 @@ def test_the_pane_process_is_the_agent_itself(context, tmp_path: Path) -> None:
     wait_for(lambda: agents.get(rec.key).session_id)
     command = Path(f"/proc/{rec.pid}/cmdline")
     if command.exists():
-        assert b"agentctl_core.harness.fake.agent" in command.read_bytes().split(b"\0")
+        assert b"orberad.harness.fake.agent" in command.read_bytes().split(b"\0")

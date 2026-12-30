@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from agentctl_core.web.fixture import Fixture, FixtureBackend, agent_refs
+from orberad.web.fixture import Fixture, FixtureBackend, agent_refs
 
 
 def cards(backend: FixtureBackend) -> dict:

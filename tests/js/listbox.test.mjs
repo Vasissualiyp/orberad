@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { listKey, moveActive } from '../../src/agentctl_core/web/static/ui/listbox.js';
+import { listKey, moveActive } from '../../src/orberad/web/static/ui/listbox.js';
 
 test('the active row wraps, and can be no row at all', () => {
   assert.equal(moveActive(3, 2, 1), 0);

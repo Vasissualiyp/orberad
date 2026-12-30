@@ -9,7 +9,7 @@ import re
 import pytest
 from playwright.sync_api import expect
 
-from agentctl_core.web.fixture import agent_refs
+from orberad.web.fixture import agent_refs
 
 from .test_seams_browser import SIZES, paired
 
@@ -128,6 +128,6 @@ def test_a_plugin_page_has_its_icon_and_its_route(size: str) -> None:
         shown = page.get_by_test_id("sample-route")
         expect(shown).to_have_text(json.dumps(["loc/a b", {"room": "hall"}], separators=(",", ":")))
         page.evaluate(
-            "async () => (await import('@actl/sdk')).nav.go('/app/x/sample-d-glyph?room=attic')"
+            "async () => (await import('@orberad/sdk')).nav.go('/app/x/sample-d-glyph?room=attic')"
         )
         expect(shown).to_have_text('["",{"room":"attic"}]')

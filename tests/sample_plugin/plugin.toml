@@ -9,4 +9,4 @@ license = "AGPL-3.0-or-later"
 core = ">=1.5,<2"
 
 [entry]
-python = "actl_tally:contributor"
+python = "orberad_tally:contributor"

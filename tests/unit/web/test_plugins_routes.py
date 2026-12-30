@@ -14,18 +14,18 @@ from typing import Any
 
 import pytest
 
-from agentctl_core.kernel import config as configs
-from agentctl_core.kernel.errors import Refused
-from agentctl_core.kernel.paths import Paths
-from agentctl_core.model.types import Actor
-from agentctl_core.plugins import gitsafe, install, lock, manager, ops, pydeps
-from agentctl_core.plugins import trial as trials
-from agentctl_core.testing import plugins as helpers
-from agentctl_core.testing import web
-from agentctl_core.web.routes import plugins as routes
-from agentctl_core.web.routes.contrib import ApiRoutes
+from orberad.kernel import config as configs
+from orberad.kernel.errors import Refused
+from orberad.kernel.paths import Paths
+from orberad.model.types import Actor
+from orberad.plugins import gitsafe, install, lock, manager, ops, pydeps
+from orberad.plugins import trial as trials
+from orberad.testing import plugins as helpers
+from orberad.testing import web
+from orberad.web.routes import plugins as routes
+from orberad.web.routes.contrib import ApiRoutes
 
-CLICK = {"x-actl-via": "click"}
+CLICK = {"x-orberad-via": "click"}
 URL = "https://example.com/{}.git"
 
 
@@ -468,7 +468,7 @@ def test_without_the_service_the_routes_say_so() -> None:
 def test_a_viewer_sees_no_source_path_commit_or_reason(
     tmp_path: Path, remotes: None, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setenv("ACTL_SAFE", "1")
+    monkeypatch.setenv("ORBERAD_SAFE", "1")
     broken = tmp_path / "nowhere-configured"
     env = Env(tmp_path, f'[plugins]\npaths = ["{broken}"]\nindexes = []\n')
     first = env.installed("demo")
@@ -500,7 +500,7 @@ def test_a_viewer_sees_no_source_path_commit_or_reason(
     assert seen["plugins"][0]["source"] == {"kind": "git"} and "manifest" not in one
     assert seen["plugins"][2]["state"] == "failed" and "reason" not in seen["plugins"][2]
     mine = {row["id"]: row for row in owner["plugins"]}
-    assert owner["safe_reason"] == "ACTL_SAFE=1" and seen["safe_reason"] == ""
+    assert owner["safe_reason"] == "ORBERAD_SAFE=1" and seen["safe_reason"] == ""
     assert str(broken) in mine and mine["demo"]["source"]["url"] == URL.format("demo")
     assert mine["demo"]["commit"] == second and mine["demo"]["previous"][0]["commit"] == first
     assert mine["demo"]["has_settings"] is True and "indexes" in owner

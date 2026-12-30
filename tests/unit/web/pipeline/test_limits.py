@@ -2,9 +2,9 @@ import asyncio
 
 import pytest
 
-from agentctl_core.kernel.contrib import Policy
-from agentctl_core.testing.web import exchange
-from agentctl_core.web.pipeline import limits
+from orberad.kernel.contrib import Policy
+from orberad.testing.web import exchange
+from orberad.web.pipeline import limits
 
 
 def _status(ex):

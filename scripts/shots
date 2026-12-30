@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parent.parent
 if (venv := ROOT / ".venv" / "bin" / "python").exists() and sys.prefix != str(ROOT / ".venv"):
     os.execv(venv, [str(venv), __file__, *sys.argv[1:]])
 
-from agentctl_core.testing import browser, web  # noqa: E402
+from orberad.testing import browser, web  # noqa: E402
 
 READY = ".card[data-ref]"
 
@@ -79,8 +79,8 @@ def main() -> int:
         print("shots: the output directory must be outside the repository", file=sys.stderr)
         return 2
     out.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(prefix="actl-shots-") as home:
-        env = {"ACTL_HOME": home, "ACTL_HOST_NAME": "box1"}
+    with tempfile.TemporaryDirectory(prefix="orberad-shots-") as home:
+        env = {"ORBERAD_HOME": home, "ORBERAD_HOST_NAME": "box1"}
         flags = ("--fixture", "--seed", "0", "--clock", "manual")
         with web.ServerProcess(*flags, env=env, port=0) as server:
             for path in shoot(server, out, args.engine):

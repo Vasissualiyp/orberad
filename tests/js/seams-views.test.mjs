@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { agentViews, nextView } from '../../src/agentctl_core/web/static/kernel/views.js';
-import { ribbonSlots } from '../../src/agentctl_core/web/static/shell/phone-contract.js';
-import { viewOf } from '../../src/agentctl_core/web/static/shell/ribbon.js';
+import { agentViews, nextView } from '../../src/orberad/web/static/kernel/views.js';
+import { ribbonSlots } from '../../src/orberad/web/static/shell/phone-contract.js';
+import { viewOf } from '../../src/orberad/web/static/shell/ribbon.js';
 
 const PANELS = [
   { type: 'list' },

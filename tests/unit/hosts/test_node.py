@@ -6,19 +6,19 @@ from types import SimpleNamespace
 
 import pytest
 
-from agentctl_core.agents import records
-from agentctl_core.hosts import node, protocol
-from agentctl_core.kernel.contrib import NodeOp
-from agentctl_core.kernel.errors import NotFound, Refused
-from agentctl_core.testing import fakessh
-from agentctl_core.testing.agents import make_context
+from orberad.agents import records
+from orberad.hosts import node, protocol
+from orberad.kernel.contrib import NodeOp
+from orberad.kernel.errors import NotFound, Refused
+from orberad.testing import fakessh
+from orberad.testing.agents import make_context
 
-# Serves like `actl node call OP`, with two ops more. What it is given is "node call OP".
+# Serves like `orberad node call OP`, with two ops more. What it is given is "node call OP".
 SHIM = """\
 import sys
-from agentctl_core.hosts import node
-from agentctl_core.kernel.contrib import NodeOp
-from agentctl_core.kernel.errors import Refused
+from orberad.hosts import node
+from orberad.kernel.contrib import NodeOp
+from orberad.kernel.errors import Refused
 
 def chatty(payload):
     print("noise")
@@ -53,7 +53,7 @@ def world(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     def configure(**box2):
         lines = ["[[hosts]]", 'name = "box2"']
         lines += [f"{key} = {quoted(value)}" for key, value in box2.items()]
-        config = tmp_path / "actl" / "config"
+        config = tmp_path / "orberad" / "config"
         config.mkdir(parents=True, exist_ok=True)
         (config / "config.toml").write_text("\n".join(lines) + "\n")
         ctx = make_context(tmp_path)
@@ -107,7 +107,7 @@ def test_remote_call_through_fake_ssh(world, monkeypatch) -> None:
 
 def test_behind_fake_ssh_a_person_stays_a_person(world, monkeypatch) -> None:
     # the tests may themselves run inside a coding agent; sshd's children never do
-    monkeypatch.setenv("ACTL_AGENT", "memory-000000000000")
+    monkeypatch.setenv("ORBERAD_AGENT", "memory-000000000000")
     world.configure(node=world.shim)
     actor = {"surface": "cli", "human": True, "agent": None, "role": "owner"}
     answer = node.call("box2", "x.chatty", {"actor": actor})
@@ -120,9 +120,9 @@ def test_remote_errors_come_back_and_the_host_is_up(world) -> None:
     assert (error.code, error.extra) == ("busy", {"n": 1})
 
 
-def test_the_default_node_prefers_an_installed_actl(world) -> None:
+def test_the_default_node_prefers_an_installed_orberad(world) -> None:
     world.configure()
-    program = world.remote / ".local" / "bin" / "actl"
+    program = world.remote / ".local" / "bin" / "orberad"
     program.parent.mkdir(parents=True)
     line = protocol.answer_ok({"args": "seen"}, host="box2", version="1").decode().strip()
     program.write_text(f'#!/bin/sh\n[ "$*" = "node call info" ] && echo {shlex.quote(line)}\n')
@@ -144,12 +144,12 @@ def test_timeout_state(world) -> None:
     assert str(error) == "box2 did not answer within 0.5 s"
 
 
-@pytest.mark.parametrize("command", [None, shell("exit 127"), ["actl-no-such-program"]])
+@pytest.mark.parametrize("command", [None, shell("exit 127"), ["orberad-no-such-program"]])
 def test_missing_state_names_setup(world, command) -> None:
     world.configure(**({} if command is None else {"node": command}))
     error = refusal("box2")
     assert error.extra["status"] == "missing"
-    assert "actl hosts setup box2" in str(error)
+    assert "orberad hosts setup box2" in str(error)
 
 
 def test_garbled_state(world) -> None:
@@ -157,15 +157,15 @@ def test_garbled_state(world) -> None:
     error = refusal("box2")
     assert error.extra["status"] == "garbled"
     assert str(error) == "box2 gave no answer: hello"
-    world.configure(node=shell("echo 'ACTL-NODE 1 nonsense'"))
+    world.configure(node=shell("echo 'ORBERAD-NODE 1 nonsense'"))
     assert refusal("box2").extra["status"] == "garbled"
 
 
 def test_version_state(world) -> None:
-    world.configure(node=shell("echo 'ACTL-NODE 2 {}'"))
+    world.configure(node=shell("echo 'ORBERAD-NODE 2 {}'"))
     error = refusal("box2")
     assert error.extra["status"] == "version"
-    assert "update actl on box2" in str(error)
+    assert "update orberad on box2" in str(error)
     old = protocol.answer_error(protocol.WrongVersion("Python is old"), host="", version="")
     world.configure(node=shell(f"echo {shlex.quote(old.decode().strip())}"))
     assert str(refusal("box2")) == "box2: Python is old"
@@ -202,7 +202,7 @@ def result(out: bytes) -> dict:
 def test_serve_writes_exactly_one_line(world) -> None:
     code, out = served("info", {})
     assert code == 0
-    assert out.count(b"\n") == 1 and out.startswith(b"ACTL-NODE 1 ")
+    assert out.count(b"\n") == 1 and out.startswith(b"ORBERAD-NODE 1 ")
     assert result(out)["host"] == "box1"
 
 
@@ -263,7 +263,7 @@ def test_register_skips_builtin_names(world) -> None:
 
 
 def test_contributor_installs_what_is_contributed() -> None:
-    from agentctl_core.hosts import contrib, transport
+    from orberad.hosts import contrib, transport
 
     given, ready = [], []
     api = SimpleNamespace(

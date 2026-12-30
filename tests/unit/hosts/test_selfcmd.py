@@ -4,7 +4,7 @@ import sys
 import zipfile
 from pathlib import Path
 
-from agentctl_core.kernel import selfcmd
+from orberad.kernel import selfcmd
 
 SOURCE = Path(selfcmd.__file__)
 PROBE = "import json, sys\nif __name__ == '__main__':\n    print(json.dumps(sys.argv[1:]))\n"
@@ -19,12 +19,12 @@ def test_module_form_outside_an_archive() -> None:
         "x",
         "y z",
     ]
-    assert selfcmd.actl_argv("mcp") == [sys.executable, "-P", "-m", "agentctl_core", "mcp"]
+    assert selfcmd.orberad_argv("mcp") == [sys.executable, "-P", "-m", "orberad", "mcp"]
 
 
 def test_module_form_runs_from_any_directory(tmp_path: Path) -> None:
-    (tmp_path / "agentctl_core.py").write_text("raise SystemExit('the directory was imported')")
-    argv = selfcmd.actl_argv("--version")
+    (tmp_path / "orberad.py").write_text("raise SystemExit('the directory was imported')")
+    argv = selfcmd.orberad_argv("--version")
     done = subprocess.run(argv, cwd=tmp_path, capture_output=True, text=True, check=True)
     assert "0." in done.stdout
 
@@ -42,13 +42,13 @@ def test_archive_form_inside_a_zip(tmp_path: Path) -> None:
         }
         for name, source in files.items():
             # a fixed date: SOURCE_DATE_EPOCH of a build shell may lie before what a zip can hold
-            archive.writestr(zipfile.ZipInfo(f"agentctl_core/{name}"), source)
+            archive.writestr(zipfile.ZipInfo(f"orberad/{name}"), source)
     # found from a relative path, used from another directory, as a hook of an agent is
     ask = (
         "import json, sys; sys.path.insert(0, 'node.pyz'); "
-        "from agentctl_core.kernel import selfcmd; "
-        "print(json.dumps([selfcmd.actl_argv('mcp', 'a b'), "
-        "selfcmd.module_argv('agentctl_core.probe', '--n', \"'q\")]))"
+        "from orberad.kernel import selfcmd; "
+        "print(json.dumps([selfcmd.orberad_argv('mcp', 'a b'), "
+        "selfcmd.module_argv('orberad.probe', '--n', \"'q\")]))"
     )
     done = subprocess.run(
         [sys.executable, "-I", "-c", ask], cwd=folder, capture_output=True, text=True, check=True

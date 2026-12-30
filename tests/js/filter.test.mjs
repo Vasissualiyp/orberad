@@ -2,15 +2,15 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { FIELDS } from '../../src/agentctl_core/web/static/builtins/filter.js';
-import { byAgent, createGrep } from '../../src/agentctl_core/web/static/filter/grep.js';
+import { FIELDS } from '../../src/orberad/web/static/builtins/filter.js';
+import { byAgent, createGrep } from '../../src/orberad/web/static/filter/grep.js';
 import {
   compile,
   grepWords,
   hasField,
   parse,
   quoteValue,
-} from '../../src/agentctl_core/web/static/filter/query.js';
+} from '../../src/orberad/web/static/filter/query.js';
 
 const card = (ref, more = {}) => ({
   ref,

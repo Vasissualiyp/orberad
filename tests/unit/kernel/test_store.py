@@ -7,10 +7,10 @@ import threading
 
 import pytest
 
-from agentctl_core.kernel import store as store_module
-from agentctl_core.kernel.clock import FakeClock
-from agentctl_core.kernel.errors import Conflict, StoreVersionError
-from agentctl_core.kernel.store import JsonStore
+from orberad.kernel import store as store_module
+from orberad.kernel.clock import FakeClock
+from orberad.kernel.errors import Conflict, StoreVersionError
+from orberad.kernel.store import JsonStore
 
 
 def bump(data):
@@ -174,7 +174,7 @@ def test_threads_lose_no_update(path):
 
 def test_processes_lose_no_update(path):
     code = (
-        "import sys; from agentctl_core.kernel.store import JsonStore\n"
+        "import sys; from orberad.kernel.store import JsonStore\n"
         "s = JsonStore(sys.argv[1])\n"
         "for _ in range(50): s.update(lambda d: {**d, 'n': d.get('n', 0) + 1})\n"
     )

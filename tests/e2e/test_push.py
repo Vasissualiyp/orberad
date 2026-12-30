@@ -15,10 +15,10 @@ from typing import Any
 import pytest
 from playwright.sync_api import expect
 
-from agentctl_core.auth.pairing import Pairing
-from agentctl_core.testing import browser, web
-from agentctl_core.testing.fakepush import FakePush
-from agentctl_core.web.cmd import new_pairing
+from orberad.auth.pairing import Pairing
+from orberad.testing import browser, web
+from orberad.testing.fakepush import FakePush
+from orberad.web.cmd import new_pairing
 
 from .conftest import App, _served, post, step, toast, wait_idle
 from .test_login import host_paths
@@ -27,7 +27,7 @@ from .test_real import agent  # noqa: F401 - the fixture of a real, fake-harness
 pytestmark = pytest.mark.usefixtures("one_browser")  # one browser for the module
 
 PERMISSION = "box1/claude-fx02"  # the fixture's agent at a permission prompt
-ENV = {"ACTL_PUSH_LOOPBACK": "1", "ACTL_HOST_NAME": "box1"}
+ENV = {"ORBERAD_PUSH_LOOPBACK": "1", "ORBERAD_HOST_NAME": "box1"}
 
 # the browser's side of push, in the page: its own subscribe() would contact the vendor
 STUB = """(([endpoint, p256dh, auth, first]) => {
@@ -79,8 +79,8 @@ def push() -> Iterator[FakePush]:
 
 @pytest.fixture(scope="module")
 def shared(tmp_path_factory: pytest.TempPathFactory) -> Iterator[App]:
-    home = tmp_path_factory.mktemp("push") / "actl"
-    with _served({"ACTL_HOME": str(home), **ENV}) as served:
+    home = tmp_path_factory.mktemp("push") / "orberad"
+    with _served({"ORBERAD_HOME": str(home), **ENV}) as served:
         yield served
 
 
@@ -398,7 +398,7 @@ def test_a_question_reaches_the_phone_and_leads_to_the_agent(
 ) -> None:
     ref, _folder = agent
     device = Browser(push, "real")
-    with web.ServerProcess(env={"ACTL_PUSH_LOOPBACK": "1"}) as server:
+    with web.ServerProcess(env={"ORBERAD_PUSH_LOOPBACK": "1"}) as server:
         with browser.browser_page(viewport=browser.PHONE) as page:
             watch = browser.watch_console(page)
             device.install(page)

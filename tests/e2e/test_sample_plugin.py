@@ -12,14 +12,14 @@ from typing import Any
 import pytest
 from playwright.sync_api import expect
 
-from agentctl_core.auth.pairing import Pairing
-from agentctl_core.kernel.clock import iso
-from agentctl_core.kernel.journal import Journal
-from agentctl_core.kernel.paths import Paths
-from agentctl_core.kernel.store import JsonStore
-from agentctl_core.kernel.types import Event
-from agentctl_core.testing import browser, plugins, web
-from agentctl_core.web.cmd import new_pairing
+from orberad.auth.pairing import Pairing
+from orberad.kernel.clock import iso
+from orberad.kernel.journal import Journal
+from orberad.kernel.paths import Paths
+from orberad.kernel.store import JsonStore
+from orberad.kernel.types import Event
+from orberad.testing import browser, plugins, web
+from orberad.web.cmd import new_pairing
 
 from .conftest import get, mouse_drag
 from .test_real import agent  # noqa: F401 - the fixture of a real, fake-harness agent
@@ -63,7 +63,7 @@ def test_the_plugin_from_the_palette_to_the_timeline_and_without_it(
     agent: tuple[str, str],  # noqa: F811
 ) -> None:
     ref, _ = agent
-    home = Path(os.environ["ACTL_HOME"])
+    home = Path(os.environ["ORBERAD_HOME"])
     plugins.home_with(TREE, home)
     notes = Paths.from_env().plugin_state_dir / "tally" / "notes.json"
 

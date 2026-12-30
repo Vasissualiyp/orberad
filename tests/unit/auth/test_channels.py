@@ -7,14 +7,14 @@ import types
 
 import pytest
 
-from agentctl_core.agents import rails
-from agentctl_core.auth.audit import Audit
-from agentctl_core.auth.channels import Channel, pairing_for
-from agentctl_core.auth.login import LoginService
-from agentctl_core.auth.pairing import Pairing
-from agentctl_core.auth.types import LoginContext
-from agentctl_core.kernel.errors import Denied, NotFound, Refused
-from agentctl_core.model.types import Actor
+from orberad.agents import rails
+from orberad.auth.audit import Audit
+from orberad.auth.channels import Channel, pairing_for
+from orberad.auth.login import LoginService
+from orberad.auth.pairing import Pairing
+from orberad.auth.types import LoginContext
+from orberad.kernel.errors import Denied, NotFound, Refused
+from orberad.model.types import Actor
 
 from .conftest import CHANNEL, SUBJECT
 
@@ -53,7 +53,7 @@ def test_no_plugin_gets_the_handle_of_another(chat) -> None:
 def test_a_handle_that_another_plugins_code_uses_does_nothing(chat) -> None:
     device = chat.link()
     code = "def use(call, *args): return call(*args)"
-    module = types.ModuleType("actl_other_chat.use")
+    module = types.ModuleType("orberad_other_chat.use")
     exec(code, module.__dict__)
     for call, args in (
         (chat.handle.links, ()),

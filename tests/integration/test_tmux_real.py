@@ -8,11 +8,11 @@ from pathlib import Path
 
 import pytest
 
-from agentctl_core.kernel.errors import TmuxError
-from agentctl_core.kernel.paths import Paths
-from agentctl_core.model.types import Agent
-from agentctl_core.testing.tmux import wait_for, wait_for_text
-from agentctl_core.tmux import TmuxServer, default_server, server_for
+from orberad.kernel.errors import TmuxError
+from orberad.kernel.paths import Paths
+from orberad.model.types import Agent
+from orberad.testing.tmux import wait_for, wait_for_text
+from orberad.tmux import TmuxServer, default_server, server_for
 
 
 @pytest.fixture
@@ -91,8 +91,8 @@ def test_environment_names_and_directories_are_taken_literally(
     odd = tmp_path / "#{pid} #S it's;"
     odd.mkdir()
     value = "a b $(x) #{pid};"
-    script = 'printf "%s|%s\\n" "$ACTL_AGENT" "$ODD"; pwd; sleep 30'
-    env = {"ACTL_AGENT": "fake-1", "ODD": value}
+    script = 'printf "%s|%s\\n" "$ORBERAD_AGENT" "$ODD"; pwd; sleep 30'
+    env = {"ORBERAD_AGENT": "fake-1", "ODD": value}
     pane = server.new_window(
         "s#1.2:3 x\\", str(odd), ["sh", "-c", script], env=env, name="n#{pid}#(id);"
     )
@@ -119,8 +119,8 @@ def test_the_callers_tmux_and_agent_variables_stay_out(
     server: TmuxServer, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setenv("TMUX", "/elsewhere,1,0")
-    monkeypatch.setenv("ACTL_AGENT", "fake-parent")
-    pane = window(server, 'echo "agent=[$ACTL_AGENT]"; sleep 30')
+    monkeypatch.setenv("ORBERAD_AGENT", "fake-parent")
+    pane = window(server, 'echo "agent=[$ORBERAD_AGENT]"; sleep 30')
     wait_for_text(server, pane.pane_id, r"agent=\[\]")
 
 
@@ -147,7 +147,7 @@ def test_a_restarted_server_does_not_inherit_the_old_panes(server: TmuxServer) -
 
 def test_the_instance_socket_and_a_records_server(real_tmux_bin: str) -> None:
     server = default_server(Paths.from_env())
-    assert server.socket.parent == Path(f"/tmp/actl-{os.getuid()}")
+    assert server.socket.parent == Path(f"/tmp/orberad-{os.getuid()}")
     try:
         pane = window(server, "echo mine; sleep 30")
         rec = Agent(key="fake-1", host="box1", kind="fake", tmux=pane.loc(server.socket))

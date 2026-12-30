@@ -5,9 +5,9 @@ from pathlib import Path
 
 import pytest
 
-from agentctl_core.harness.fake import HARNESS, log
-from agentctl_core.kernel.errors import NotFound
-from agentctl_core.model.types import Agent, TurnPage
+from orberad.harness.fake import HARNESS, log
+from orberad.kernel.errors import NotFound
+from orberad.model.types import Agent, TurnPage
 
 
 @pytest.fixture

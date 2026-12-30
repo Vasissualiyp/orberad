@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import pytest
 
-from agentctl_core.harness.claude import HARNESS, questions
+from orberad.harness.claude import HARNESS, questions
 
 
 def test_parts_and_attention() -> None:

@@ -6,11 +6,11 @@ from typing import Any
 
 import pytest
 
-from agentctl_core.groups import ops
-from agentctl_core.kernel.errors import Conflict, NotFound, Refused
-from agentctl_core.model import ids
-from agentctl_core.model.types import Actor, Agent, Card, Registry
-from agentctl_core.testing.group_contract import GroupContract
+from orberad.groups import ops
+from orberad.kernel.errors import Conflict, NotFound, Refused
+from orberad.model import ids
+from orberad.model.types import Actor, Agent, Card, Registry
+from orberad.testing.group_contract import GroupContract
 
 PERSON = Actor("web", human=True, via="click")
 CORE = Actor("core", human=False, agent="box1/fake-lead")

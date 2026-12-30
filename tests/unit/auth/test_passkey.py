@@ -9,14 +9,14 @@ import pytest
 from fido2.utils import websafe_decode, websafe_encode
 from tests.integration.exposure.softauthn import UP, UV, Authenticator
 
-from agentctl_core.auth.audit import Audit
-from agentctl_core.auth.challenges import PER_CLIENT
-from agentctl_core.auth.passkey import MAX_PASSKEYS, PasskeyProvider
-from agentctl_core.auth.types import LoginContext, Subject
-from agentctl_core.kernel.clock import FakeClock
-from agentctl_core.kernel.errors import Denied, Refused
-from agentctl_core.kernel.paths import Paths
-from agentctl_core.kernel.store import JsonStore
+from orberad.auth.audit import Audit
+from orberad.auth.challenges import PER_CLIENT
+from orberad.auth.passkey import MAX_PASSKEYS, PasskeyProvider
+from orberad.auth.types import LoginContext, Subject
+from orberad.kernel.clock import FakeClock
+from orberad.kernel.errors import Denied, Refused
+from orberad.kernel.paths import Paths
+from orberad.kernel.store import JsonStore
 
 ORIGIN = "http://localhost:8790"
 CTX = LoginContext(
@@ -95,7 +95,7 @@ def test_where_passkeys_cannot_work(world, change, reason) -> None:
 def test_enrol_then_sign_in(world) -> None:
     options = world.begin("enrol", label="Laptop")
     public = options["publicKey"]
-    assert public["rp"] == {"name": "agentctl-core", "id": "localhost"}
+    assert public["rp"] == {"name": "orberad", "id": "localhost"}
     assert public["user"]["name"] == "owner"
     assert public["authenticatorSelection"]["residentKey"] == "required"
     assert public["authenticatorSelection"]["userVerification"] == "required"

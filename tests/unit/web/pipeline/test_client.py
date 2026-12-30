@@ -1,7 +1,7 @@
 import pytest
 
-from agentctl_core.testing.web import exchange
-from agentctl_core.web.pipeline import client
+from orberad.testing.web import exchange
+from orberad.web.pipeline import client
 
 
 @pytest.mark.parametrize(

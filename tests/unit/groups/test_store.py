@@ -9,13 +9,13 @@ from types import SimpleNamespace
 
 import pytest
 
-from agentctl_core.agents import records
-from agentctl_core.groups import store
-from agentctl_core.hosts import route
-from agentctl_core.kernel.clock import FakeClock, iso
-from agentctl_core.kernel.errors import NotFound, Refused
-from agentctl_core.model.types import Actor, Agent, Card, Fleet, HostRow
-from agentctl_core.testing.agents import make_context
+from orberad.agents import records
+from orberad.groups import store
+from orberad.hosts import route
+from orberad.kernel.clock import FakeClock, iso
+from orberad.kernel.errors import NotFound, Refused
+from orberad.model.types import Actor, Agent, Card, Fleet, HostRow
+from orberad.testing.agents import make_context
 
 PERSON = Actor("web", human=True, via="click")
 ONE, TWO, AWAY = "box1/claude-one", "box1/claude-two", "box2/claude-away"

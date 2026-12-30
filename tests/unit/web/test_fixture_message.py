@@ -1,7 +1,7 @@
 """The fixture's messages between agents (T2)."""
 
-from agentctl_core.kernel.clock import parse
-from agentctl_core.web.fixture import FixtureBackend, agent_refs
+from orberad.kernel.clock import parse
+from orberad.web.fixture import FixtureBackend, agent_refs
 
 REFS = agent_refs()
 ONE, OTHER = REFS["stream"], REFS["parent"]
@@ -32,4 +32,4 @@ def test_a_message_arrives_as_a_send_does() -> None:
     assert (event.scope, event.data["from"], event.data["hop"]) == (ONE, OTHER, 1)
     rec = backend.find(ONE)
     assert rec.state == "working"
-    assert rec.last_prompt.startswith(f"[actl-message from={OTHER} hop=1/3]\n")
+    assert rec.last_prompt.startswith(f"[orberad-message from={OTHER} hop=1/3]\n")

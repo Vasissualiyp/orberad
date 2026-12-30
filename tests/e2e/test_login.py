@@ -7,12 +7,12 @@ import re
 import pytest
 from playwright.sync_api import expect
 
-from agentctl_core.auth.pairing import Pairing
-from agentctl_core.auth.sessions import SessionStore
-from agentctl_core.auth.stepup import StepUp
-from agentctl_core.kernel.paths import Paths
-from agentctl_core.web.cmd import new_pairing
-from agentctl_core.web.fixture import agent_refs
+from orberad.auth.pairing import Pairing
+from orberad.auth.sessions import SessionStore
+from orberad.auth.stepup import StepUp
+from orberad.kernel.paths import Paths
+from orberad.web.cmd import new_pairing
+from orberad.web.fixture import agent_refs
 
 from .conftest import App, get, open_agent, pair_link
 
@@ -121,12 +121,12 @@ def virtual_authenticator(page) -> None:
     session.send("WebAuthn.addVirtualAuthenticator", {"options": options})
 
 
-# What `actl web pair`, `revoke --all` and `login code` do on the host, on this server's own
+# What `orberad web pair`, `revoke --all` and `login code` do on the host, on this server's own
 # temporary files. The commands themselves refuse to run inside an agent, where tests may run.
 
 
 def host_paths(app: App) -> Paths:
-    return Paths.from_env({"ACTL_HOME": app.env["ACTL_HOME"]})
+    return Paths.from_env({"ORBERAD_HOME": app.env["ORBERAD_HOME"]})
 
 
 def host_pair(app: App) -> str:

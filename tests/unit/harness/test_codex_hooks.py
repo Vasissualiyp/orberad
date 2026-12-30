@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from typing import Any
 
-from agentctl_core.harness.codex import HARNESS
-from agentctl_core.model.types import STORE_FIELDS, USER_FIELDS, Agent, Patch
+from orberad.harness.codex import HARNESS
+from orberad.model.types import STORE_FIELDS, USER_FIELDS, Agent, Patch
 
 SESSION = "11111111-2222-4333-8444-555555555555"
 COMMON = {

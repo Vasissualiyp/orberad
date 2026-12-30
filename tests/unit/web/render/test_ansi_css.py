@@ -1,7 +1,7 @@
 from pathlib import Path
 
-from agentctl_core.web import pages
-from agentctl_core.web.render.ansi import runs, stylesheet
+from orberad.web import pages
+from orberad.web.render.ansi import runs, stylesheet
 
 CSS = Path(pages.__file__).parent / "static" / "css" / "ansi.css"
 

@@ -1,4 +1,4 @@
-"""The web app in real browsers, over `actl web serve --fixture` as a real process."""
+"""The web app in real browsers, over `orberad web serve --fixture` as a real process."""
 
 from __future__ import annotations
 
@@ -13,7 +13,7 @@ import pytest
 
 pytest.importorskip("playwright.sync_api")
 
-from agentctl_core.testing import browser, web
+from orberad.testing import browser, web
 
 SERVE = ("--fixture", "--seed", "0", "--clock", "manual")
 
@@ -21,8 +21,8 @@ _FETCH = """async ([path, body]) => {
   const session = await (await fetch('/api/session')).json();
   const init = body === null ? {} : {
     method: 'POST',
-    headers: {'content-type': 'application/json', 'x-actl-csrf': session.csrf,
-              'x-actl-via': 'click'},
+    headers: {'content-type': 'application/json', 'x-orberad-csrf': session.csrf,
+              'x-orberad-via': 'click'},
     body: JSON.stringify(body),
   };
   const answer = await fetch(path, init);
@@ -211,7 +211,7 @@ def graph_page(
 ) -> Iterator[tuple[Any, browser.ConsoleWatch]]:
     """A paired page whose device has chosen the graph view."""
     with app.page(size=size) as (page, watch):
-        page.evaluate("() => localStorage.setItem('actl.view', JSON.stringify('graph'))")
+        page.evaluate("() => localStorage.setItem('orberad.view', JSON.stringify('graph'))")
         page.reload()
         page.locator(".graph-svg").wait_for()
         yield page, watch
@@ -292,7 +292,7 @@ def app_env(tmp_path: Path) -> dict[str, str]:
 
 @pytest.fixture
 def app(tmp_path: Path, app_env: dict[str, str]) -> Iterator[App]:
-    env = {"ACTL_HOME": str(tmp_path / "actl"), "ACTL_HOST_NAME": "box1", **app_env}
+    env = {"ORBERAD_HOME": str(tmp_path / "orberad"), "ORBERAD_HOST_NAME": "box1", **app_env}
     with _served(env) as served:
         yield served
 
@@ -300,8 +300,8 @@ def app(tmp_path: Path, app_env: dict[str, str]) -> Iterator[App]:
 @pytest.fixture(scope="module")
 def crowd_app(tmp_path_factory: pytest.TempPathFactory) -> Iterator[App]:
     """A fleet of about two hundred agents, one server for the tests of a module."""
-    home = tmp_path_factory.mktemp("crowd") / "actl"
-    env = {"ACTL_HOME": str(home), "ACTL_HOST_NAME": "box1"}
+    home = tmp_path_factory.mktemp("crowd") / "orberad"
+    env = {"ORBERAD_HOME": str(home), "ORBERAD_HOST_NAME": "box1"}
     with _served(env, "--crowd", "180") as served:
         yield served
 

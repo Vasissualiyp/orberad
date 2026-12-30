@@ -1,5 +1,5 @@
-from agentctl_core.testing.web import exchange
-from agentctl_core.web.pipeline import listener
+from orberad.testing.web import exchange
+from orberad.web.pipeline import listener
 
 
 def test_the_exchange_learns_its_listener() -> None:

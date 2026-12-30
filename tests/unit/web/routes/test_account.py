@@ -12,18 +12,18 @@ from types import SimpleNamespace
 
 import pytest
 
-from agentctl_core.auth import exposure
-from agentctl_core.auth.audit import Audit
-from agentctl_core.auth.exposure import Enrolled, Problem
-from agentctl_core.auth.identities import Identities
-from agentctl_core.auth.sessions import SessionStore
-from agentctl_core.auth.types import Identity, Subject
-from agentctl_core.kernel.clock import FakeClock
-from agentctl_core.kernel.errors import Denied, NotFound, Refused
-from agentctl_core.kernel.paths import Paths
-from agentctl_core.model.types import Actor
-from agentctl_core.web.http import HttpError, Request
-from agentctl_core.web.routes import account, login
+from orberad.auth import exposure
+from orberad.auth.audit import Audit
+from orberad.auth.exposure import Enrolled, Problem
+from orberad.auth.identities import Identities
+from orberad.auth.sessions import SessionStore
+from orberad.auth.types import Identity, Subject
+from orberad.kernel.clock import FakeClock
+from orberad.kernel.errors import Denied, NotFound, Refused
+from orberad.kernel.paths import Paths
+from orberad.model.types import Actor
+from orberad.web.http import HttpError, Request
+from orberad.web.routes import account, login
 
 PUBLIC = "https://agents.example.com"
 KEY = base64.urlsafe_b64encode(b"credential-one").decode().rstrip("=")
@@ -397,7 +397,7 @@ def test_the_first_method_ends_setup(app):
     answer = account.enrol(request(app, device=device, json_body={"otp": "123456"}))
     assert finished == [True] and app.login.calls[0][3] == "setup"
     (cookie,) = answer.cookies
-    assert cookie.startswith("__Host-actl_setup_0123456789ab=;") and "Max-Age=0" in cookie
+    assert cookie.startswith("__Host-orberad_setup_0123456789ab=;") and "Max-Age=0" in cookie
     assert [e["action"] for e in app.audit.tail(5)] == ["setup.end"]
 
 

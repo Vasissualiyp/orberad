@@ -9,11 +9,11 @@ from types import SimpleNamespace
 
 import pytest
 
-from agentctl_core.agents import rails, taps
-from agentctl_core.agents.shown import digest
-from agentctl_core.hosts import node, ops, protocol, route
-from agentctl_core.kernel.errors import Refused
-from agentctl_core.model.types import Actor, Answer
+from orberad.agents import rails, taps
+from orberad.agents.shown import digest
+from orberad.hosts import node, ops, protocol, route
+from orberad.kernel.errors import Refused
+from orberad.model.types import Actor, Answer
 
 from .conftest import CHANNEL
 
@@ -139,7 +139,7 @@ def test_what_the_other_machine_refuses(chat, monkeypatch, said, code) -> None:
         chat.answer(device, rec)
     assert caught.value.code == code
     if code == "unsupported":
-        assert str(caught.value) == "update actl on box2"
+        assert str(caught.value) == "update orberad on box2"
 
 
 def test_only_a_live_tap_is_sent(chat, monkeypatch) -> None:

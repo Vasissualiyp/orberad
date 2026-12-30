@@ -2,10 +2,10 @@
 
 import pytest
 
-from agentctl_core import agents
-from agentctl_core.agents import records
-from agentctl_core.model.types import Actor, HandoffSpec, StartSpec
-from agentctl_core.testing.tmux import wait_for
+from orberad import agents
+from orberad.agents import records
+from orberad.model.types import Actor, HandoffSpec, StartSpec
+from orberad.testing.tmux import wait_for
 
 PERSON = Actor("cli", human=True)
 

@@ -8,12 +8,12 @@ from typing import Any
 
 import pytest
 
-from agentctl_core import builtin
-from agentctl_core.kernel.boot import boot
-from agentctl_core.kernel.config import Config
-from agentctl_core.kernel.paths import Paths
-from agentctl_core.testing.web import ServerProcess, pair
-from agentctl_core.web.fixture import agent_refs
+from orberad import builtin
+from orberad.kernel.boot import boot
+from orberad.kernel.config import Config
+from orberad.kernel.paths import Paths
+from orberad.testing.web import ServerProcess, pair
+from orberad.web.fixture import agent_refs
 
 OWNER_ONLY = {
     "/api/channels",

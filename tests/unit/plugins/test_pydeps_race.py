@@ -8,12 +8,12 @@ from pathlib import Path
 import pytest
 from tests.unit.plugins.test_pydeps import declared, log, paths, plan, uv
 
-from agentctl_core.kernel.paths import Paths
-from agentctl_core.plugins import pydeps
+from orberad.kernel.paths import Paths
+from orberad.plugins import pydeps
 
 __all__ = ["log", "paths", "uv"]  # fixtures
 
-WANTED = declared("one", "actl-absent-a>=0.5")
+WANTED = declared("one", "orberad-absent-a>=0.5")
 
 
 def other_builder(paths: Paths) -> Path:
@@ -56,4 +56,4 @@ def test_two_builders_that_rename_at_the_same_moment(
     value = plan(paths, WANTED)
     final = Path(value["dir"])
     assert turns == [final] and (final / "theirs").is_file()
-    assert value["resolved"] and pydeps._holds(final, final.name, ["actl-absent-a>=0.5"])
+    assert value["resolved"] and pydeps._holds(final, final.name, ["orberad-absent-a>=0.5"])

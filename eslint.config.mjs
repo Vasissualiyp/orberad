@@ -37,7 +37,7 @@ export default [
     },
   },
   {
-    files: ['src/agentctl_core/web/static/kernel/html.js'],
+    files: ['src/orberad/web/static/kernel/html.js'],
     rules: { 'no-restricted-syntax': 'off' },
   },
   {
@@ -45,7 +45,7 @@ export default [
     languageOptions: { globals: { ...globals.node } },
   },
   {
-    files: ['src/agentctl_core/harness/opencode/plugin/*.js'],
+    files: ['src/orberad/harness/opencode/plugin/*.js'],
     languageOptions: { globals: { ...globals.node } },
   },
 ];

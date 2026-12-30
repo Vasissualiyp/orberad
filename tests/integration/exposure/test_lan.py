@@ -9,15 +9,15 @@ from concurrent.futures import ThreadPoolExecutor
 
 import pytest
 
-from agentctl_core.auth import csrf
-from agentctl_core.auth.contrib import Auth
-from agentctl_core.auth.exposure import Plan
-from agentctl_core.testing import web
-from agentctl_core.web import bodies
-from agentctl_core.web.app import RouteTable
-from agentctl_core.web.pipeline import run
-from agentctl_core.web.routes import login
-from agentctl_core.web.routes.contrib import ApiRoutes
+from orberad.auth import csrf
+from orberad.auth.contrib import Auth
+from orberad.auth.exposure import Plan
+from orberad.testing import web
+from orberad.web import bodies
+from orberad.web.app import RouteTable
+from orberad.web.pipeline import run
+from orberad.web.routes import login
+from orberad.web.routes.contrib import ApiRoutes
 
 ADDRESS = "192.0.2.10"
 ORIGIN = f"http://{ADDRESS}:8790"
@@ -93,7 +93,7 @@ def test_pairing_gives_a_short_session_without_secure(server):
     response, _ = call(server, "POST", "/login/pair", {"code": code})
     assert response.status == 200
     session = response.cookies[0]
-    assert session.startswith("actl_") and "Secure" not in session
+    assert session.startswith("orberad_") and "Secure" not in session
     assert int(re.search(r"Max-Age=(\d+)", session)[1]) <= 86400
     response, answer = call(server, "GET", "/api/session", cookie=session.partition(";")[0])
     assert answer["insecure"] is True and answer["exposure"] == "lan"

@@ -2,8 +2,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { badges, events } from '../../src/agentctl_core/web/static/sdk/index.js';
-import { badgeNode, badgesOf } from '../../src/agentctl_core/web/static/ui/badges.js';
+import { badges, events } from '../../src/orberad/web/static/sdk/index.js';
+import { badgeNode, badgesOf } from '../../src/orberad/web/static/ui/badges.js';
 import { installDom } from './fakedom.mjs';
 
 const item = (place, made, order) => ({ id: place, place, order, render: () => made });

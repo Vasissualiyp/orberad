@@ -15,7 +15,7 @@ pytest.importorskip("playwright.sync_api")
 
 from playwright.sync_api import expect
 
-from agentctl_core.testing import browser, web
+from orberad.testing import browser, web
 
 from .conftest import by_rank
 
@@ -28,7 +28,7 @@ SIZES = ("desktop", "phone")
 def paired(size: str, contrib: str) -> Iterator[Any]:
     """A paired page on a fixture server of its own; the console must stay clean."""
     path = os.pathsep.join(filter(None, [str(TESTS), os.environ.get("PYTHONPATH")]))
-    env = {"PYTHONPATH": path, "ACTL_CONTRIB": contrib}
+    env = {"PYTHONPATH": path, "ORBERAD_CONTRIB": contrib}
     viewport = browser.PHONE if size == "phone" else browser.DESKTOP
     with (
         web.ServerProcess("--fixture", "--seed", "0", "--clock", "manual", env=env) as server,

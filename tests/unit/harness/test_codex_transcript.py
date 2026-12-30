@@ -8,9 +8,9 @@ from typing import Any
 
 import pytest
 
-from agentctl_core.harness.codex import HARNESS
-from agentctl_core.kernel.errors import NotFound
-from agentctl_core.model.types import Agent
+from orberad.harness.codex import HARNESS
+from orberad.kernel.errors import NotFound
+from orberad.model.types import Agent
 
 SESSION = "11111111-2222-4333-8444-555555555555"
 STAMP = "2026-01-02T03:04:05.000Z"

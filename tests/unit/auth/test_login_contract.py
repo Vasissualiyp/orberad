@@ -6,13 +6,13 @@ from typing import Any
 import pytest
 from tests.integration.exposure.softauthn import Authenticator
 
-from agentctl_core.auth.challenges import ChallengeStore
-from agentctl_core.auth.passkey import PasskeyProvider
-from agentctl_core.auth.sessions import SessionStore
-from agentctl_core.auth.types import Availability, Identity, LoginContext, Subject
-from agentctl_core.kernel.errors import Denied
-from agentctl_core.kernel.paths import Paths
-from agentctl_core.testing.login_contract import LoginProviderContract
+from orberad.auth.challenges import ChallengeStore
+from orberad.auth.passkey import PasskeyProvider
+from orberad.auth.sessions import SessionStore
+from orberad.auth.types import Availability, Identity, LoginContext, Subject
+from orberad.kernel.errors import Denied
+from orberad.kernel.paths import Paths
+from orberad.testing.login_contract import LoginProviderContract
 
 
 class StaticProvider:

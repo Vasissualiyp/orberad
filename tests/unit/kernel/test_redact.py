@@ -3,7 +3,7 @@ import time
 
 import pytest
 
-from agentctl_core.kernel import log, redact
+from orberad.kernel import log, redact
 
 A = "a1B2c3D4e5"
 
@@ -152,7 +152,7 @@ def test_none():
 def test_extra_patterns(tmp_path, monkeypatch, caplog):
     extra = tmp_path / "extra"
     extra.write_text("# comment\n\nzz-\\d+\n([\n")
-    monkeypatch.setenv("ACTL_REDACT_EXTRA", str(extra))
+    monkeypatch.setenv("ORBERAD_REDACT_EXTRA", str(extra))
     assert redact.text("id zz-123") == "id ‹redacted:extra›"
     assert "line 4" in caplog.text
     extra.write_text("yy-\\d+\n")
@@ -160,7 +160,7 @@ def test_extra_patterns(tmp_path, monkeypatch, caplog):
 
     os.utime(extra, ns=(1, 1))
     assert redact.text("zz-1 yy-2") == "zz-1 ‹redacted:extra›"
-    monkeypatch.setenv("ACTL_REDACT_EXTRA", str(tmp_path / "missing"))
+    monkeypatch.setenv("ORBERAD_REDACT_EXTRA", str(tmp_path / "missing"))
     assert redact.text("yy-2") == "yy-2"
 
 
@@ -192,9 +192,9 @@ def test_path_hidden(path, hidden):
 
 
 def test_log_messages_are_redacted(caplog, monkeypatch):
-    monkeypatch.setenv("ACTL_LOG", "debug")
+    monkeypatch.setenv("ORBERAD_LOG", "debug")
     logger = log.get("test")
-    assert logger.name == "actl.test" and log.get("actl.test") is logger
+    assert logger.name == "orberad.test" and log.get("orberad.test") is logger
     assert logger.isEnabledFor(logging.DEBUG)
     logger.info("got %s", "password=hunter2")
     logger.info("bad %d", "password=hunter3")
@@ -203,6 +203,6 @@ def test_log_messages_are_redacted(caplog, monkeypatch):
     except ValueError:
         logger.exception("failed", stack_info=True)
     assert "hunter" not in caplog.text and caplog.text.count("‹redacted:secret›") >= 3
-    logging.getLogger("actl").setLevel(logging.NOTSET)
-    monkeypatch.delenv("ACTL_LOG")
+    logging.getLogger("orberad").setLevel(logging.NOTSET)
+    monkeypatch.delenv("ORBERAD_LOG")
     assert not log.get("test").isEnabledFor(logging.INFO)

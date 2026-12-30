@@ -6,8 +6,8 @@ from pathlib import Path
 
 import pytest
 
-from agentctl_core.plugins import gitsafe, gittree, lock
-from agentctl_core.testing.plugins import git_repo, make_tree
+from orberad.plugins import gitsafe, gittree, lock
+from orberad.testing.plugins import git_repo, make_tree
 
 
 @pytest.fixture
@@ -34,7 +34,7 @@ def test_export(tmp_path: Path, origin) -> None:
     assert digest == lock.tree_digest(dest)
     assert (dest / lock.MARKER).read_text() == f"{digest}\n"
     assert (dest / "plugin.toml").read_bytes() == (tree / "plugin.toml").read_bytes()
-    assert list((dest / "src" / "actl_demo" / "__pycache__").glob("plugin.*.pyc"))
+    assert list((dest / "src" / "orberad_demo" / "__pycache__").glob("plugin.*.pyc"))
     for path in dest.rglob("*"):
         if path.is_file():
             assert not path.stat().st_mode & 0o222, path
@@ -62,9 +62,9 @@ def test_export_keeps_the_same_tree_and_refuses_another(tmp_path: Path, origin) 
 
 def test_export_of_a_tree_that_does_not_compile(tmp_path: Path, origin) -> None:
     tree, bare, _ = origin
-    (tree / "src" / "actl_demo" / "bad.py").write_text("def (:\n", encoding="utf-8")
+    (tree / "src" / "orberad_demo" / "bad.py").write_text("def (:\n", encoding="utf-8")
     commit = git_repo(tree, bare)
     repo = tmp_path / "r.git"
     gitsafe.fetch(repo, source(bare))
     gittree.export(repo, commit, tmp_path / "out")
-    assert (tmp_path / "out" / "src" / "actl_demo" / "bad.py").is_file()
+    assert (tmp_path / "out" / "src" / "orberad_demo" / "bad.py").is_file()

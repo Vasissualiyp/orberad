@@ -7,10 +7,10 @@ from pathlib import Path
 
 import pytest
 
-from agentctl_core.agents import records, startcap
-from agentctl_core.kernel.errors import RateLimited, Refused
-from agentctl_core.model.types import Actor
-from agentctl_core.testing.agents import make_context
+from orberad.agents import records, startcap
+from orberad.kernel.errors import RateLimited, Refused
+from orberad.model.types import Actor
+from orberad.testing.agents import make_context
 
 PERSON = Actor("cli", human=True)
 PARENT = Actor("mcp", agent="box1/claude-parent")
@@ -37,11 +37,11 @@ def test_an_agent_starts_three_a_minute_and_refusals_do_not_count(env) -> None:
 
 
 def test_the_command_line_and_the_mcp_server_share_the_count(env, monkeypatch) -> None:
-    from agentctl_core.agents import rails
-    from agentctl_core.mcp import identity
+    from orberad.agents import rails
+    from orberad.mcp import identity
 
     parent = env.start(PERSON)
-    monkeypatch.setenv("ACTL_AGENT", parent.key)  # both run inside that agent
+    monkeypatch.setenv("ORBERAD_AGENT", parent.key)  # both run inside that agent
     by_cli, by_mcp = rails.cli_actor(), identity.caller().actor
     assert by_cli.agent == by_mcp.agent == f"box1/{parent.key}"
     env.start(by_cli)

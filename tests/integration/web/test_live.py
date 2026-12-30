@@ -6,9 +6,9 @@ import time
 
 import pytest
 
-from agentctl_core.agents import records
-from agentctl_core.model.types import Actor, StartSpec
-from agentctl_core.testing import web
+from orberad.agents import records
+from orberad.model.types import Actor, StartSpec
+from orberad.testing import web
 
 
 @pytest.fixture
@@ -61,7 +61,7 @@ def turns(frames):
 
 
 def test_send_and_watch(context, tmp_path):
-    from agentctl_core import agents
+    from orberad import agents
 
     spec = StartSpec(kind="fake", cwd=str(tmp_path), actor=Actor("cli", human=True))
     rec = agents.start(spec)

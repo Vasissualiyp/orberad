@@ -3,8 +3,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { short, tuckNames } from '../../src/agentctl_core/web/static/graph/labels.js';
-import { BASE_SIZES, sizesOf } from '../../src/agentctl_core/web/static/graph/sizes.js';
+import { short, tuckNames } from '../../src/orberad/web/static/graph/labels.js';
+import { BASE_SIZES, sizesOf } from '../../src/orberad/web/static/graph/sizes.js';
 
 test('numbers outside the ranges are clamped and what is no number is passed over', () => {
   assert.deepEqual(sizesOf(undefined), BASE_SIZES);

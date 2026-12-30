@@ -5,11 +5,11 @@ from types import SimpleNamespace
 
 import pytest
 
-from agentctl_core.kernel.paths import Paths
-from agentctl_core.testing import web
-from agentctl_core.testing.fakepush import FakePush
-from agentctl_core.web.notes import NotifyWeb
-from agentctl_core.web.routes import notify as routes
+from orberad.kernel.paths import Paths
+from orberad.testing import web
+from orberad.testing.fakepush import FakePush
+from orberad.web.notes import NotifyWeb
+from orberad.web.routes import notify as routes
 
 
 class Routes:
@@ -36,9 +36,9 @@ def push():
 
 @pytest.fixture
 def server(monkeypatch):
-    from agentctl_core.notify.contrib import Notify
+    from orberad.notify.contrib import Notify
 
-    monkeypatch.setenv("ACTL_PUSH_LOOPBACK", "1")
+    monkeypatch.setenv("ORBERAD_PUSH_LOOPBACK", "1")
     with web.InProcessServer([Notify(), Routes(), NotifyWeb()], Backend()) as running:
         yield running
 
@@ -160,7 +160,7 @@ def test_a_bad_endpoint_says_why(server, push):
 def test_the_guards_of_every_post(server):
     client = server.session()
     assert client.post("/api/notify/mute", {"minutes": 1}, {"origin": "null"}).status == 403
-    assert client.post("/api/notify/mute", {"minutes": 1}, {"x-actl-csrf": "no"}).status == 403
+    assert client.post("/api/notify/mute", {"minutes": 1}, {"x-orberad-csrf": "no"}).status == 403
     assert client.post("/api/notify/settings", b"{" + b" " * 9000 + b"}").status == 413
     assert web.HttpSession(server.url).post("/api/notify/test").status == 401
     reply = web.HttpSession(server.url).get("/sw.js")
@@ -178,7 +178,7 @@ def test_rate_limits(server, path, body, allowed):
 
 
 def test_without_the_library_nothing_is_subscribed(server, push, monkeypatch):
-    from agentctl_core.notify import webpush
+    from orberad.notify import webpush
 
     monkeypatch.setattr(webpush, "available", lambda: False)
     client = server.session()

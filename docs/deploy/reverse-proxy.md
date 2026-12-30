@@ -13,7 +13,7 @@ everybody's tries. With `trust = "proxy"` each visitor is counted on their own a
 public_url = "https://agents.example.com"
 
 [[web.listen]]
-address = "unix:/home/alice/.local/state/agentctl-core/run/proxy.sock"
+address = "unix:/home/alice/.local/state/orberad/run/proxy.sock"
 trust = "proxy"
 proxy_hops = 1
 ```
@@ -23,14 +23,14 @@ needs a directory it can enter and a group that both of you are in. These comman
 this page was written:
 
 ```
-sudo groupadd actl-proxy
-sudo usermod -aG actl-proxy alice
-sudo usermod -aG actl-proxy caddy
-sudo install -d -o alice -g actl-proxy -m 750 /var/lib/actl-proxy
+sudo groupadd orberad-proxy
+sudo usermod -aG orberad-proxy alice
+sudo usermod -aG orberad-proxy caddy
+sudo install -d -o alice -g orberad-proxy -m 750 /var/lib/orberad-proxy
 ```
 
 Log in again and restart the proxy so that both see the new group, then use
-`address = "unix:/var/lib/actl-proxy/proxy.sock"` and `group = "actl-proxy"`. The directory must belong to you and must
+`address = "unix:/var/lib/orberad-proxy/proxy.sock"` and `group = "orberad-proxy"`. The directory must belong to you and must
 not be writable by the group. Anyone who can reach the socket can claim to be any visitor, so put nobody else in the
 group.
 
@@ -38,7 +38,7 @@ group.
 
 ```
 agents.example.com {
-	reverse_proxy unix//home/alice/.local/state/agentctl-core/run/proxy.sock
+	reverse_proxy unix//home/alice/.local/state/orberad/run/proxy.sock
 }
 ```
 
@@ -55,7 +55,7 @@ server {
     client_max_body_size 100m;
 
     location / {
-        proxy_pass http://unix:/home/alice/.local/state/agentctl-core/run/proxy.sock:;
+        proxy_pass http://unix:/home/alice/.local/state/orberad/run/proxy.sock:;
         proxy_http_version 1.1;
         proxy_set_header Connection "";
         proxy_set_header Host $host;
@@ -80,11 +80,11 @@ sends in every request. Plain HTTP is fine here: it never leaves this machine, a
 [[web.listen]]
 address = "127.0.0.1:8790"
 trust = "proxy"
-proxy_secret_file = "/home/alice/.config/agentctl-core/proxy-secret"   # 0600, at least 32 random bytes
+proxy_secret_file = "/home/alice/.config/orberad/proxy-secret"   # 0600, at least 32 random bytes
 proxy_peers = ["127.0.0.1"]
 ```
 
-The proxy adds the header `X-Actl-Proxy-Secret` with the file's content (nginx: `proxy_set_header X-Actl-Proxy-Secret
+The proxy adds the header `X-Orberad-Proxy-Secret` with the file's content (nginx: `proxy_set_header X-Orberad-Proxy-Secret
 "...";`). A request without it, or from another address, is refused. A listener on any other address without TLS is
 refused whatever its trust.
 
@@ -99,11 +99,11 @@ name that cannot reach a method.
 ## First run
 
 ```
-actl web serve --setup
+orberad web serve --setup
 ```
 
 Open the link it prints (it starts with your public URL) and add a passkey, or a password with an authenticator code.
-Or set the password on the host first: `actl web login add password --totp`.
+Or set the password on the host first: `orberad web login add password --totp`.
 
 ## HSTS
 
@@ -113,14 +113,14 @@ says, to HTTPS. If that suits your machine, add it at the proxy.
 ## Check
 
 ```
-actl doctor --exposure
+orberad doctor --exposure
 ```
 
 ```
-ok    listen    unix:/home/alice/.local/state/agentctl-core/run/proxy.sock: class public, trust proxy, no TLS
+ok    listen    unix:/home/alice/.local/state/orberad/run/proxy.sock: class public, trust proxy, no TLS
 ok    url       https://agents.example.com
 ok    class     public (public URL: public)
 ok    methods   0 passkeys, password with code, 0 identities, 0 single sign-on, 0 paired devices
 ok    start     the server may start
-ok    socket    /home/alice/.local/state/agentctl-core/run/proxy.sock is made at the start
+ok    socket    /home/alice/.local/state/orberad/run/proxy.sock is made at the start
 ```

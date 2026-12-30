@@ -3,7 +3,7 @@
 import re
 import time
 
-from agentctl_core.web import render
+from orberad.web import render
 
 
 def spans(out: str) -> list[tuple[str, str]]:

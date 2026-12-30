@@ -3,11 +3,11 @@ import os
 
 import pytest
 
-from agentctl_core import hook
-from agentctl_core.kernel.paths import Paths
-from agentctl_core.model.records import RecordStore
-from agentctl_core.model.types import Agent, Patch, TmuxLoc
-from agentctl_core.testing.agents import InMemoryHarness, install_harness
+from orberad import hook
+from orberad.kernel.paths import Paths
+from orberad.model.records import RecordStore
+from orberad.model.types import Agent, Patch, TmuxLoc
+from orberad.testing.agents import InMemoryHarness, install_harness
 
 KEY = "memory-tmux77-1"
 
@@ -41,7 +41,7 @@ def test_the_record_of_the_pane_is_updated(store) -> None:
         {"TMUX": "/tmp/other.sock,77,0"},
         {"TMUX": "/tmp/x.sock,78,0"},
         {"TMUX_PANE": ""},
-        {"ACTL_AGENT": KEY},
+        {"ORBERAD_AGENT": KEY},
     ],
 )
 def test_no_match_is_silent_and_creates_nothing(store, env, capsys) -> None:

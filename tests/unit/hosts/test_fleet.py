@@ -13,16 +13,16 @@ from types import SimpleNamespace
 
 import pytest
 
-from agentctl_core.agents import records
-from agentctl_core.hosts import agentless, fleet, inventory, node, route, sweep
-from agentctl_core.hosts.inventory import HostConf
-from agentctl_core.kernel.clock import FakeClock, iso
-from agentctl_core.kernel.config import Config
-from agentctl_core.kernel.errors import Refused
-from agentctl_core.model.codec import to_dict
-from agentctl_core.model.types import Actor, Agent
-from agentctl_core.testing.agents import FakeTmux, make_context
-from agentctl_core.web.realbackend import AgentsBackend
+from orberad.agents import records
+from orberad.hosts import agentless, fleet, inventory, node, route, sweep
+from orberad.hosts.inventory import HostConf
+from orberad.kernel.clock import FakeClock, iso
+from orberad.kernel.config import Config
+from orberad.kernel.errors import Refused
+from orberad.model.codec import to_dict
+from orberad.model.types import Actor, Agent
+from orberad.testing.agents import FakeTmux, make_context
+from orberad.web.realbackend import AgentsBackend
 
 
 def agent(host: str, key: str, **fields) -> Agent:
@@ -290,8 +290,8 @@ def test_agentless_panes_keep_their_first_seen_time(env, monkeypatch) -> None:
 
 HANGING = """
 import threading
-from agentctl_core.hosts import fleet, inventory, node
-from agentctl_core.hosts.inventory import HostConf
+from orberad.hosts import fleet, inventory, node
+from orberad.hosts.inventory import HostConf
 
 confs = (HostConf("box1", local=True), HostConf("box2", "box2"))
 inventory.hosts = lambda config=None: confs
@@ -301,7 +301,7 @@ print(fleet.snapshot(wait=0.2).hosts[1].up)
 
 
 def test_a_host_that_never_answers_does_not_keep_the_program_alive(tmp_path: Path) -> None:
-    env = {**os.environ, "ACTL_HOME": str(tmp_path / "home")}
+    env = {**os.environ, "ORBERAD_HOME": str(tmp_path / "home")}
     started = time.monotonic()
     done = subprocess.run(
         [sys.executable, "-P", "-c", HANGING],
@@ -316,8 +316,8 @@ def test_a_host_that_never_answers_does_not_keep_the_program_alive(tmp_path: Pat
 
 
 def test_fleet_through_fake_ssh(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    from agentctl_core.hosts import setup
-    from agentctl_core.testing import fakessh
+    from orberad.hosts import setup
+    from orberad.testing import fakessh
 
     home = tmp_path / "box2"
     home.mkdir()
@@ -326,7 +326,7 @@ def test_fleet_through_fake_ssh(tmp_path: Path, monkeypatch: pytest.MonkeyPatch)
     installed = home / inventory.NODE_PATH
     installed.parent.mkdir(parents=True)
     installed.write_bytes(archive.read_bytes())
-    far = make_context(home)  # the other machine's records: <home>/actl
+    far = make_context(home)  # the other machine's records: <home>/orberad
     far.store.create(Agent(key="claude-far", host="box2", kind="claude", state="idle"))
     here = make_context(tmp_path)
     here.config = Config({"hosts": [{"name": "box2"}]})

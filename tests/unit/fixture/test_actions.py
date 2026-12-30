@@ -6,10 +6,10 @@ from typing import Any
 
 import pytest
 
-from agentctl_core.kernel.errors import NotFound, Refused
-from agentctl_core.model.types import Actor, StartSpec
-from agentctl_core.web.fixture import FixtureBackend
-from agentctl_core.web.fixture.data import KEYS
+from orberad.kernel.errors import NotFound, Refused
+from orberad.model.types import Actor, StartSpec
+from orberad.web.fixture import FixtureBackend
+from orberad.web.fixture.data import KEYS
 
 PERSON = Actor("web", human=True, via="click", device="d-test")
 AGENT = Actor("mcp", agent="box1/claude-fx13")

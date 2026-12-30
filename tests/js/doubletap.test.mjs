@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { createDoubleTap } from '../../src/agentctl_core/web/static/graph/doubletap.js';
+import { createDoubleTap } from '../../src/orberad/web/static/graph/doubletap.js';
 
 const make = () => {
   const changes = [];

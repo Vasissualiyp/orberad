@@ -5,8 +5,8 @@ import hmac
 
 import pytest
 
-from agentctl_core.auth import csrf
-from agentctl_core.kernel.errors import Denied
+from orberad.auth import csrf
+from orberad.kernel.errors import Denied
 
 ORIGIN = "https://box1.example.com"
 TOKEN = "session-token"
@@ -24,7 +24,7 @@ def refused(sent: dict[str, str], session: str | None = TOKEN) -> str:
 
 def test_token_derivation() -> None:
     key = hashlib.sha256(TOKEN.encode()).digest()
-    assert csrf.token_for(TOKEN) == hmac.new(key, b"actl-csrf", "sha256").hexdigest()[:32]
+    assert csrf.token_for(TOKEN) == hmac.new(key, b"orberad-csrf", "sha256").hexdigest()[:32]
 
 
 @pytest.mark.parametrize("method", ["GET", "HEAD", "OPTIONS", "get"])
@@ -34,7 +34,7 @@ def test_safe_methods_pass(method) -> None:
 
 def test_correct_request_passes() -> None:
     csrf.check(method="POST", headers=headers(), session_token=TOKEN, origin=ORIGIN)
-    capital = {"Origin": ORIGIN, "X-Actl-Csrf": csrf.token_for(TOKEN)}
+    capital = {"Origin": ORIGIN, "X-Orberad-Csrf": csrf.token_for(TOKEN)}
     csrf.check(method="DELETE", headers=capital, session_token=TOKEN, origin=ORIGIN)
 
 

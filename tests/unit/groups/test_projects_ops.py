@@ -4,9 +4,9 @@ from typing import Any
 
 import pytest
 
-from agentctl_core.groups import ops, projects
-from agentctl_core.kernel.errors import NotFound, Refused
-from agentctl_core.model.types import Actor, Agent, Project, Registry
+from orberad.groups import ops, projects
+from orberad.kernel.errors import NotFound, Refused
+from orberad.model.types import Actor, Agent, Project, Registry
 
 PERSON = Actor("web", human=True, via="click")
 A, B, C, D = (f"box1/fake-{n}" for n in "abcd")

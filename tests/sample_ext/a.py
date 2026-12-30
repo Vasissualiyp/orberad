@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from agentctl_core.kernel.contrib import AssetBundle, Policy, Route
+from orberad.kernel.contrib import AssetBundle, Policy, Route
 
 STATIC = Path(__file__).resolve().parent / "static" / "a"
 # one red pixel, shown inline (Response.inline)
@@ -47,7 +47,7 @@ class Extension:
             return {"text": greeter.greet(request.arg("name", "you"))}
 
         def pixel(request: Any) -> Any:
-            from agentctl_core.web.http import Response
+            from orberad.web.http import Response
 
             return Response(200, PIXEL, "image/png", inline=True)
 

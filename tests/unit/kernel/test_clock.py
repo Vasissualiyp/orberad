@@ -2,7 +2,7 @@ import time
 
 import pytest
 
-from agentctl_core.kernel.clock import FakeClock, SystemClock, iso, parse
+from orberad.kernel.clock import FakeClock, SystemClock, iso, parse
 
 
 def test_fake_clock_sleeps_without_waiting():

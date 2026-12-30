@@ -8,16 +8,16 @@ from types import SimpleNamespace
 
 import pytest
 
-from agentctl_core.kernel.contrib import BROWSER_FEATURES, AssetBundle
-from agentctl_core.kernel.corepoints import define_core_points
-from agentctl_core.kernel.errors import PointError
-from agentctl_core.kernel.points import Points
-from agentctl_core.model.types import Actor
-from agentctl_core.testing.web import exchange, fake_context
-from agentctl_core.web import pages
-from agentctl_core.web.assets import AssetIndex
-from agentctl_core.web.http import Request, Response
-from agentctl_core.web.pipeline import headers
+from orberad.kernel.contrib import BROWSER_FEATURES, AssetBundle
+from orberad.kernel.corepoints import define_core_points
+from orberad.kernel.errors import PointError
+from orberad.kernel.points import Points
+from orberad.model.types import Actor
+from orberad.testing.web import exchange, fake_context
+from orberad.web import pages
+from orberad.web.assets import AssetIndex
+from orberad.web.http import Request, Response
+from orberad.web.pipeline import headers
 
 ALWAYS = "payment=(), publickey-credentials-get=(self), publickey-credentials-create=(self)"
 

@@ -30,21 +30,21 @@ the run; to keep a failed test's files, run `pytest` directly (it keeps them for
 
 ## Test isolation
 
-Every test gets its own `ACTL_HOME`, `HOME` and XDG directories, the host name `box1`, and no `ACTL_*` or tmux
+Every test gets its own `ORBERAD_HOME`, `HOME` and XDG directories, the host name `box1`, and no `ORBERAD_*` or tmux
 variables from outside. Failing stubs of `ssh`, `tmux`, the harnesses and the like come first on `PATH`, and only
 loopback connections are allowed. No test may wait by sleeping a fixed time: poll with a deadline, or use `FakeClock`.
 
-All of this is the pytest plugin `agentctl_core.testing.isolation` (contract, section 2.1); `tests/conftest.py` loads
-it, and a plugin's tests get the same with `pytest_plugins = ["agentctl_core.testing.isolation"]` in their conftest.
+All of this is the pytest plugin `orberad.testing.isolation` (contract, section 2.1); `tests/conftest.py` loads
+it, and a plugin's tests get the same with `pytest_plugins = ["orberad.testing.isolation"]` in their conftest.
 Tests that need the real tmux opt in through its `real_tmux_bin`, `tmux_socket` or `tmux_server` fixtures, which use
-a socket of their own and clean it up. Shared helpers live in `agentctl_core.testing`;
-those that start the program or open its stores refuse to run unless `ACTL_HOME` is set, so that a script
+a socket of their own and clean it up. Shared helpers live in `orberad.testing`;
+those that start the program or open its stores refuse to run unless `ORBERAD_HOME` is set, so that a script
 outside pytest cannot write into your own directories.
 
 Browser tests share a pool of slots, one by default, so that several checkouts on one machine do not run browsers all at
-once; `ACTL_E2E_SLOTS` sets the number.
+once; `ORBERAD_E2E_SLOTS` sets the number.
 
-When you try the program by hand, give it a home of its own: `export ACTL_HOME=$(mktemp -d)`.
+When you try the program by hand, give it a home of its own: `export ORBERAD_HOME=$(mktemp -d)`.
 
 ## Size limits
 
@@ -58,31 +58,31 @@ meant to stay empty: split the module instead.
 
 ## The fixture server and screenshots
 
-`actl web serve --fixture` serves the web page over a generated, deterministic fleet. `--seed` picks another one (`-1`
+`orberad web serve --fixture` serves the web page over a generated, deterministic fleet. `--seed` picks another one (`-1`
 is empty), `--clock` and `--speed` control its time. Its titles and texts are ordinary ones, to be looked at;
 `--hostile` gives the set that tries to break a page (markup, very long lines, control characters). Tests always get
-that set: the helpers in `agentctl_core.testing` add `--hostile` themselves (`ServerProcess(..., clean=True)` does not),
+that set: the helpers in `orberad.testing` add `--hostile` themselves (`ServerProcess(..., clean=True)` does not),
 and `FixtureBackend()` is hostile by default.
 
 `scripts/shots OUTDIR` saves screenshots of the main views, desktop and phone, light and dark.
 
-`scripts/demo-skeleton` runs the whole chain with real processes and a real browser. It needs `ACTL_HOME` set to an
+`scripts/demo-skeleton` runs the whole chain with real processes and a real browser. It needs `ORBERAD_HOME` set to an
 empty directory:
 
 ```
-ACTL_HOME=$(mktemp -d) scripts/demo-skeleton
+ORBERAD_HOME=$(mktemp -d) scripts/demo-skeleton
 ```
 
 `scripts/demo-plugins` is the same for plugins: one is written, installed from git, used (command, fleet tool, page),
 updated, rolled back, switched off and removed; then plugins that are broken, hang, lack another, extend another, need
-a Python package and end the server (safe mode). It needs `ACTL_HOME` empty or unset, and the `actl` to test in
-`ACTL` (default: the one on `PATH`); it prints one line per step and `demo-plugins: OK`:
+a Python package and end the server (safe mode). It needs `ORBERAD_HOME` empty or unset, and the `orberad` to test in
+`ORBERAD` (default: the one on `PATH`); it prints one line per step and `demo-plugins: OK`:
 
 ```
-ACTL_HOME=$(mktemp -d) scripts/demo-plugins
+ORBERAD_HOME=$(mktemp -d) scripts/demo-plugins
 ```
 
-## Exit codes of `actl`
+## Exit codes of `orberad`
 
 | Code | Meaning |
 |---|---|
@@ -95,7 +95,7 @@ ACTL_HOME=$(mktemp -d) scripts/demo-plugins
 | 130 | interrupted |
 
 With `--json`, a command prints one JSON object; an error is `{"error", "code"}` on standard error. A traceback of an
-internal error is logged; with `--json` set `ACTL_LOG=debug` to see it.
+internal error is logged; with `--json` set `ORBERAD_LOG=debug` to see it.
 
 ## Commits
 

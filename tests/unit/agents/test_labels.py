@@ -4,10 +4,10 @@ from dataclasses import replace
 
 import pytest
 
-from agentctl_core.agents import rails
-from agentctl_core.kernel import plugincode
-from agentctl_core.kernel.errors import Refused
-from agentctl_core.model.types import Actor, Agent, StartSpec
+from orberad.agents import rails
+from orberad.kernel import plugincode
+from orberad.kernel.errors import Refused
+from orberad.model.types import Actor, Agent, StartSpec
 
 AGENT = Actor("mcp", agent="box1/claude-parent")
 UNKNOWN = Actor("cli", agent="unknown")
@@ -59,13 +59,13 @@ def test_a_plugin_acting_for_an_agent_keeps_its_own_namespace() -> None:
 
 def test_a_plugin_is_told_by_its_package_among_the_callers() -> None:
     mine = spec(AGENT, origin="templates", refs={"templates": "t-1"})
-    plugin_code("actl_templates", mine)
+    plugin_code("orberad_templates", mine)
     refused(mine)  # nothing of it stays
     plan = spec(AGENT, refs={"concierge_plan": "p"})
-    plugin_code("actl_concierge", plan)
+    plugin_code("orberad_concierge", plan)
     # the longer namespace is the other plugin's
     with pytest.raises(Refused):
-        plugin_code("actl_concierge", spec(AGENT, refs={"concierge_escalate": "e"}))
+        plugin_code("orberad_concierge", spec(AGENT, refs={"concierge_escalate": "e"}))
 
 
 @pytest.mark.parametrize(

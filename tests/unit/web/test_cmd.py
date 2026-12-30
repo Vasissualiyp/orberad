@@ -4,15 +4,15 @@ import json
 
 import pytest
 
-from agentctl_core.auth import pairing as pairing_module
-from agentctl_core.auth.pairing import Pairing
-from agentctl_core.auth.sessions import SessionStore
-from agentctl_core.auth.types import Identity
-from agentctl_core.kernel.errors import NotFound, Refused
-from agentctl_core.kernel.journal import Journal
-from agentctl_core.kernel.paths import Paths
-from agentctl_core.model.types import Actor
-from agentctl_core.web import cmd
+from orberad.auth import pairing as pairing_module
+from orberad.auth.pairing import Pairing
+from orberad.auth.sessions import SessionStore
+from orberad.auth.types import Identity
+from orberad.kernel.errors import NotFound, Refused
+from orberad.kernel.journal import Journal
+from orberad.kernel.paths import Paths
+from orberad.model.types import Actor
+from orberad.web import cmd
 
 
 @pytest.fixture(autouse=True)
@@ -27,7 +27,7 @@ class Terminal(io.StringIO):
 
 
 def _run(*argv: str, out: io.StringIO | None = None) -> tuple[int, str]:
-    parser = argparse.ArgumentParser(prog="actl web")
+    parser = argparse.ArgumentParser(prog="orberad web")
     cmd.command.configure(parser)
     out = out or io.StringIO()
     return cmd.command.run(parser.parse_args(argv), out), out.getvalue()
@@ -172,7 +172,7 @@ def test_revoking_a_device_of_a_machine_says_it_is_blocked() -> None:
     identity = Identity("tailscale", "alice@example.com", device_hint="n1")
     device = store.issue(identity, name="box1", role="owner", method="tailscale")[1]
     status, text = _run("revoke", device.id)
-    assert status == 0 and "actl web login unblock tailscale n1" in text
+    assert status == 0 and "orberad web login unblock tailscale n1" in text
     assert "unblock" not in _run("revoke", _device())[1]
 
 

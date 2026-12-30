@@ -5,9 +5,9 @@ from pathlib import Path
 
 import pytest
 
-from agentctl_core import agents
-from agentctl_core.kernel.errors import Refused
-from agentctl_core.testing.agents import InMemoryHarness, install_harness
+from orberad import agents
+from orberad.kernel.errors import Refused
+from orberad.testing.agents import InMemoryHarness, install_harness
 
 SID = "11111111-2222-4333-8444-555555555555"
 OTHER = "22222222-2222-4333-8444-555555555555"

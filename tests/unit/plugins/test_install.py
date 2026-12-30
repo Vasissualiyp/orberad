@@ -15,18 +15,18 @@ from pathlib import Path
 
 import pytest
 
-from agentctl_core.kernel import config as configs
-from agentctl_core.kernel.errors import ActlError, Refused
-from agentctl_core.kernel.paths import Paths
-from agentctl_core.kernel.store import JsonStore
-from agentctl_core.plugins import gitsafe, install, installcmd, lock, pydeps, scaffold
-from agentctl_core.plugins import notice as notices
-from agentctl_core.testing import plugins as helpers
-from agentctl_core.testing.web import PERSON
+from orberad.kernel import config as configs
+from orberad.kernel.errors import OrberadError, Refused
+from orberad.kernel.paths import Paths
+from orberad.kernel.store import JsonStore
+from orberad.plugins import gitsafe, install, installcmd, lock, pydeps, scaffold
+from orberad.plugins import notice as notices
+from orberad.testing import plugins as helpers
+from orberad.testing.web import PERSON
 
 
 class Env:
-    """An ACTL_HOME, remotes made of bare repositories and a trial that says yes."""
+    """An ORBERAD_HOME, remotes made of bare repositories and a trial that says yes."""
 
     def __init__(self, root: Path) -> None:
         self.root = root
@@ -48,7 +48,7 @@ class Env:
         tree = self.root / "src" / ident
         helpers.make_tree(tree, ident, **how)
         if code:
-            init = tree / "src" / f"actl_{ident}" / "__init__.py"
+            init = tree / "src" / f"orberad_{ident}" / "__init__.py"
             init.write_text(code + init.read_text())
         return helpers.git_repo(tree, self.remote(at or ident))
 
@@ -252,7 +252,7 @@ def test_an_id_is_installed_from_one_source(env: Env) -> None:
     same = refused("plugin_conflict", env.notice, "demo")
 
     assert str(env.remote("demo")) in str(other) and str(env.remote("copy")) in str(other)
-    assert "actl plugin update demo" in str(same)
+    assert "orberad plugin update demo" in str(same)
 
 
 def test_a_needed_command_is_checked(env: Env) -> None:
@@ -290,7 +290,7 @@ def test_the_python_packages_are_tried_and_written_with_the_entry(
     def plan(paths, config, enabled):
         planned.append(sorted(m.id for m in enabled))
         wanted = ["packaging"]
-        key = install.loader.importlib.import_module("agentctl_core.plugins.pyenv").key(wanted)
+        key = install.loader.importlib.import_module("orberad.plugins.pyenv").key(wanted)
         return {"key": key, "dir": None, "requirements": wanted, "by_plugin": {"demo": wanted}}
 
     monkeypatch.setattr(pydeps, "plan", plan)
@@ -499,15 +499,15 @@ def test_one_dead_source_does_not_stop_the_other_updates(
 def test_an_index_names_a_url_and_nothing_else(env: Env, monkeypatch: pytest.MonkeyPatch) -> None:
     env.publish()
     urls = {"demo": f"file://{env.remote()}", "other": "https://example.com/other.git"}
-    index = types.ModuleType("agentctl_core.plugins.index")
+    index = types.ModuleType("orberad.plugins.index")
     index.refresh = lambda paths, config: []
     index.url_of = lambda paths, config, ident: urls.get(ident)
     monkeypatch.setitem(sys.modules, index.__name__, index)
-    monkeypatch.setattr("agentctl_core.plugins.index", index, raising=False)
+    monkeypatch.setattr("orberad.plugins.index", index, raising=False)
 
     # A local path from an index is refused, although the command line would take it.
     refused("unsafe_source", installcmd.cmd_add, args(env, source="demo"), io.StringIO())
-    with pytest.raises(ActlError) as caught:
+    with pytest.raises(OrberadError) as caught:
         installcmd.cmd_add(args(env, source="missing"), io.StringIO())
     assert caught.value.code == "not_found"
     source = gitsafe.parse_source(str(env.remote()), allow_local=True)

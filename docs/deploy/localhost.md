@@ -3,14 +3,14 @@
 This is the default. No configuration is needed.
 
 ```
-actl web serve
+orberad web serve
 ```
 
 It listens on `127.0.0.1:8790` and, while no device is paired, prints a pairing link. Open the link in a browser on the
-same computer. `actl web pair` makes another one.
+same computer. `orberad web pair` makes another one.
 
 Passkeys and passwords work on `localhost`. To use a passkey open `http://localhost:8790`, not the IP address: a passkey
-needs a name. A password is set with `actl web login add password`.
+needs a name. A password is set with `orberad web login add password`.
 
 Programs of your own user, agents included, can read the state files and pair a browser; see
 [SECURITY.md](../../SECURITY.md).
@@ -18,7 +18,7 @@ Programs of your own user, agents included, can read the state files and pair a 
 ## Check
 
 ```
-actl doctor --exposure
+orberad doctor --exposure
 ```
 
 ```

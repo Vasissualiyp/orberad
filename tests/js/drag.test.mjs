@@ -1,7 +1,7 @@
 /// <reference path="./node-shim.d.ts" />
 import assert from 'node:assert/strict';
 import test, { afterEach, beforeEach } from 'node:test';
-import { startDrag } from '../../src/agentctl_core/web/static/ui/drag.js';
+import { startDrag } from '../../src/orberad/web/static/ui/drag.js';
 import { Element, installDom } from './fakedom.mjs';
 
 const win = /** @type {any} */ (globalThis);

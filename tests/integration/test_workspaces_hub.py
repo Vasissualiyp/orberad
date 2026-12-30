@@ -9,12 +9,12 @@ from pathlib import Path
 
 import pytest
 
-from agentctl_core.kernel.paths import Paths
-from agentctl_core.testing import fakessh, web
-from agentctl_core.workspaces.store import WorkspaceStore
+from orberad.kernel.paths import Paths
+from orberad.testing import fakessh, web
+from orberad.workspaces.store import WorkspaceStore
 
 HUB_CONFIG = '[fleet]\nhub = "box1"\n'
-NODE = '["python3", "-P", "-m", "agentctl_core"]'
+NODE = '["python3", "-P", "-m", "orberad"]'
 ROOT = {"type": "panel", "id": "p-panel001", "panel": "chat", "state": {"ref": None}}
 
 
@@ -27,16 +27,16 @@ def wait_until(ready: Callable[[], bool], timeout: float) -> None:
 
 @pytest.fixture
 def machines(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
-    """box2 is this process's ACTL_HOME, box1 (the hub) is reached through the fake ssh."""
+    """box2 is this process's ORBERAD_HOME, box1 (the hub) is reached through the fake ssh."""
     hub_home = tmp_path / "hub"
-    (hub_home / "actl" / "config").mkdir(parents=True)
-    (hub_home / "actl" / "config" / "config.toml").write_text(HUB_CONFIG)
+    (hub_home / "orberad" / "config").mkdir(parents=True)
+    (hub_home / "orberad" / "config" / "config.toml").write_text(HUB_CONFIG)
     config = Paths.from_env().config_file
     config.parent.mkdir(parents=True, exist_ok=True)
     config.write_text(f'{HUB_CONFIG}[[hosts]]\nname = "box1"\nnode = {NODE}\n')
-    monkeypatch.setenv("ACTL_HOST_NAME", "box2")
+    monkeypatch.setenv("ORBERAD_HOST_NAME", "box2")
     fakessh.install(tmp_path, monkeypatch, {"box1": hub_home})
-    return Paths.from_env({"ACTL_HOME": str(hub_home / "actl")})
+    return Paths.from_env({"ORBERAD_HOME": str(hub_home / "orberad")})
 
 
 def test_save_on_one_machine_watch_and_outage(machines: Paths, tmp_path: Path) -> None:

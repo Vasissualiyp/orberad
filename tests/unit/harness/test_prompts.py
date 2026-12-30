@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import pytest
 
-from agentctl_core.harness import prompts
-from agentctl_core.model.types import Agent
+from orberad.harness import prompts
+from orberad.model.types import Agent
 
 TRUST = "Do you trust this folder?\n❯ No, exit\n  Yes, I trust this folder\n\nEnter to confirm"
 

@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import pytest
 
-from agentctl_core.groups import ops
-from agentctl_core.kernel.errors import NotFound
-from agentctl_core.model.types import Actor, Agent
+from orberad.groups import ops
+from orberad.kernel.errors import NotFound
+from orberad.model.types import Actor, Agent
 
 PERSON = Actor("web", human=True, via="click")
 CORE = Actor("core", human=False)

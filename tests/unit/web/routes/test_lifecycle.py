@@ -3,10 +3,10 @@ revoke over a real server with the fixture backend."""
 
 import pytest
 
-from agentctl_core.testing import web
-from agentctl_core.web.fixture import Fixture, FixtureBackend, data
-from agentctl_core.web.routes.contrib import ApiRoutes
-from agentctl_core.web.sse.hub import Hub
+from orberad.testing import web
+from orberad.web.fixture import Fixture, FixtureBackend, data
+from orberad.web.routes.contrib import ApiRoutes
+from orberad.web.sse.hub import Hub
 
 WORKING = f"/api/agents/box1/{data.KEYS['question']}"
 DEAD = f"box1/{data.KEYS['dead']}"
@@ -190,7 +190,7 @@ def test_watching_and_seeing_many_agents_leaves_room_for_a_message(world) -> Non
 
 
 def test_signing_out_others_spares_the_callers_own_machine(world, monkeypatch) -> None:
-    from agentctl_core.auth.login import LoginService
+    from orberad.auth.login import LoginService
 
     seen = []
     revoke = LoginService.revoke

@@ -4,9 +4,9 @@ import os
 
 import pytest
 
-from agentctl_core.kernel.errors import StoreError
-from agentctl_core.kernel.journal import Journal, Tailer
-from agentctl_core.kernel.types import Event
+from orberad.kernel.errors import StoreError
+from orberad.kernel.journal import Journal, Tailer
+from orberad.kernel.types import Event
 
 TS = "2030-01-01T00:00:00+00:00"
 

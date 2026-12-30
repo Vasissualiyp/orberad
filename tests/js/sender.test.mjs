@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
-import { createSender, unmatched } from '../../src/agentctl_core/web/static/chat/sender.js';
-import { drafts } from '../../src/agentctl_core/web/static/kernel/drafts.js';
-import { createStore, emptyFleet } from '../../src/agentctl_core/web/static/kernel/store.js';
+import { createSender, unmatched } from '../../src/orberad/web/static/chat/sender.js';
+import { drafts } from '../../src/orberad/web/static/kernel/drafts.js';
+import { createStore, emptyFleet } from '../../src/orberad/web/static/kernel/store.js';
 
 const settled = () => new Promise((resolve) => setTimeout(resolve, 0));
 
@@ -90,10 +90,9 @@ test('a long message is matched by its start', () => {
 });
 
 // the server's own words: a change of web/refs.py must change sender.js too
-const NOTE = readFileSync(
-  new URL('../../src/agentctl_core/web/refs.py', import.meta.url),
-  'utf8',
-).match(/^NOTE = \(\s*"(.*)"\s*\)$/m)[1];
+const NOTE = readFileSync(new URL('../../src/orberad/web/refs.py', import.meta.url), 'utf8').match(
+  /^NOTE = \(\s*"(.*)"\s*\)$/m,
+)[1];
 const withData = (text, token = '@job:7', more = ' (Job)') =>
   `${text}\n\n${NOTE}\n\n${token}${more}\n<data of ${token}>\n1\n</data of ${token}>`;
 

@@ -4,9 +4,9 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { installDom } from './fakedom.mjs';
-import { hostDown } from '../../src/agentctl_core/web/static/kernel/cards.js';
-import { createLoader } from '../../src/agentctl_core/web/static/chat/loader.js';
-import { createOutbox } from '../../src/agentctl_core/web/static/chat/outbox.js';
+import { hostDown } from '../../src/orberad/web/static/kernel/cards.js';
+import { createLoader } from '../../src/orberad/web/static/chat/loader.js';
+import { createOutbox } from '../../src/orberad/web/static/chat/outbox.js';
 
 const REF = 'box2/claude-a1';
 

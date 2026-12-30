@@ -2,13 +2,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import {
-  cellsThatFit,
-  fitFont,
-  infoLine,
-} from '../../src/agentctl_core/web/static/chat/screen-fit.js';
-import { matches } from '../../src/agentctl_core/web/static/chat/find.js';
-import { modelGroups } from '../../src/agentctl_core/web/static/chat/model.js';
+import { cellsThatFit, fitFont, infoLine } from '../../src/orberad/web/static/chat/screen-fit.js';
+import { matches } from '../../src/orberad/web/static/chat/find.js';
+import { modelGroups } from '../../src/orberad/web/static/chat/model.js';
 
 test('the cells that fit stay within the limits', () => {
   assert.equal(cellsThatFit(800, 8, [20, 400]), 100);

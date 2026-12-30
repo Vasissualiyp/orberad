@@ -5,13 +5,13 @@ from pathlib import Path
 
 import pytest
 
-from agentctl_core.agents import records
-from agentctl_core.hosts import agentless, transport
-from agentctl_core.hosts.inventory import HostConf
-from agentctl_core.kernel.errors import Refused, TmuxError
-from agentctl_core.model import ids
-from agentctl_core.model.types import STATES
-from agentctl_core.testing.agents import make_context
+from orberad.agents import records
+from orberad.hosts import agentless, transport
+from orberad.hosts.inventory import HostConf
+from orberad.kernel.errors import Refused, TmuxError
+from orberad.model import ids
+from orberad.model.types import STATES
+from orberad.testing.agents import make_context
 
 BOX3 = HostConf("box3", ssh="box3", mode="agentless")
 

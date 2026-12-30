@@ -9,10 +9,10 @@ from pathlib import Path
 
 import pytest
 
-from agentctl_core.kernel.paths import Paths
-from agentctl_core.kernel.store import JsonStore
-from agentctl_core.testing import plugins, web
-from agentctl_core.testing.fakepush import FakePush
+from orberad.kernel.paths import Paths
+from orberad.kernel.store import JsonStore
+from orberad.testing import plugins, web
+from orberad.testing.fakepush import FakePush
 
 pytestmark = pytest.mark.integration
 
@@ -38,7 +38,7 @@ def _event(stream, name: str) -> dict:
 
 def test_a_server_with_the_plugin(tmp_path: Path) -> None:
     home = plugins.home_with(TREE, tmp_path / "home")
-    env = {"ACTL_HOME": str(home), "ACTL_PUSH_LOOPBACK": "1"}
+    env = {"ORBERAD_HOME": str(home), "ORBERAD_PUSH_LOOPBACK": "1"}
     kept = Paths.from_env(env).plugin_state_dir / "tally" / "notes.json"
     with FakePush() as push, web.ServerProcess(env=env) as server:
         http = web.pair(server.url, server.pair_link)

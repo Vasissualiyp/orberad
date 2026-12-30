@@ -5,9 +5,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
-import { WORDS } from '../../src/agentctl_core/web/static/kernel/words.js';
-import { adapt } from '../../src/agentctl_core/web/static/timeline/data.js';
-import { GONE, UNGROUPED } from '../../src/agentctl_core/web/static/timeline/lanes.js';
+import { WORDS } from '../../src/orberad/web/static/kernel/words.js';
+import { adapt } from '../../src/orberad/web/static/timeline/data.js';
+import { GONE, UNGROUPED } from '../../src/orberad/web/static/timeline/lanes.js';
 import {
   STATE_CODES,
   STATE_PRIORITY,
@@ -24,8 +24,8 @@ import {
   segAt,
   tooltip,
   visibleRows,
-} from '../../src/agentctl_core/web/static/timeline/logic.js';
-import { sentence } from '../../src/agentctl_core/web/static/timeline/words.js';
+} from '../../src/orberad/web/static/timeline/logic.js';
+import { sentence } from '../../src/orberad/web/static/timeline/words.js';
 
 const lane = (ref, more = {}) => ({
   ref,
@@ -266,12 +266,12 @@ test('the adapter makes times absolute once and ends a lane at its last thing', 
 });
 
 test('the logic is pure', () => {
-  const path = 'src/agentctl_core/web/static/timeline/logic.js';
+  const path = 'src/orberad/web/static/timeline/logic.js';
   assert.doesNotMatch(readFileSync(path, 'utf8'), /document|window|fetch\(|Date\.now|Math\.random/);
 });
 
 test('every kind the core writes is said in words, a plugin kind with its fields', () => {
-  const derived = readFileSync('src/agentctl_core/timeline/derive.py', 'utf8');
+  const derived = readFileSync('src/orberad/timeline/derive.py', 'utf8');
   const kinds = [
     ...derived.matchAll(/\("((?:agent|group|host)\.[a-z]+)", "(?:short|normal|long)"/g),
   ];

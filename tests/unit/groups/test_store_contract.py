@@ -9,13 +9,13 @@ from typing import Any
 
 import pytest
 
-from agentctl_core.agents import records
-from agentctl_core.groups import join, rules, store
-from agentctl_core.kernel.errors import NotFound
-from agentctl_core.model.card import card_of
-from agentctl_core.model.types import Actor, Agent, Card, Fleet, Registry, StartSpec
-from agentctl_core.testing.agents import make_context
-from agentctl_core.testing.group_contract import GroupContract
+from orberad.agents import records
+from orberad.groups import join, rules, store
+from orberad.kernel.errors import NotFound
+from orberad.model.card import card_of
+from orberad.model.types import Actor, Agent, Card, Fleet, Registry, StartSpec
+from orberad.testing.agents import make_context
+from orberad.testing.group_contract import GroupContract
 
 
 class StoreBackend:

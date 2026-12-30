@@ -2,8 +2,8 @@
 
 import json
 
-from agentctl_core.model.types import Card, Fleet, GroupRow, HostRow, Turn, TurnPage
-from agentctl_core.web.sse import frames
+from orberad.model.types import Card, Fleet, GroupRow, HostRow, Turn, TurnPage
+from orberad.web.sse import frames
 
 
 def card(ref: str, **more) -> Card:

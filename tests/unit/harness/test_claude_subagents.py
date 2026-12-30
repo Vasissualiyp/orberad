@@ -6,8 +6,8 @@ from pathlib import Path
 
 import pytest
 
-from agentctl_core.harness.claude import HARNESS, subagents
-from agentctl_core.model.types import Agent
+from orberad.harness.claude import HARNESS, subagents
+from orberad.model.types import Agent
 
 NOW = 1_900_000_000.0
 SESSION = "11111111-2222-4333-8444-555555555555"

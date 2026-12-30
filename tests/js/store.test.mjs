@@ -2,20 +2,16 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { createEvents } from '../../src/agentctl_core/web/static/kernel/events.js';
+import { createEvents } from '../../src/orberad/web/static/kernel/events.js';
 import {
   CORE_POINTS,
   createPoints,
   withCorePoints,
-} from '../../src/agentctl_core/web/static/kernel/points.js';
-import {
-  createRouter,
-  pageRoute,
-  parse,
-} from '../../src/agentctl_core/web/static/kernel/router.js';
-import { createServices, fits } from '../../src/agentctl_core/web/static/kernel/services.js';
-import { createStore } from '../../src/agentctl_core/web/static/kernel/store.js';
-import { absolute, age } from '../../src/agentctl_core/web/static/kernel/time.js';
+} from '../../src/orberad/web/static/kernel/points.js';
+import { createRouter, pageRoute, parse } from '../../src/orberad/web/static/kernel/router.js';
+import { createServices, fits } from '../../src/orberad/web/static/kernel/services.js';
+import { createStore } from '../../src/orberad/web/static/kernel/store.js';
+import { absolute, age } from '../../src/orberad/web/static/kernel/time.js';
 
 test('a subscriber is called only when what it selected changes', () => {
   const store = createStore({ a: { n: 1 }, b: 0, x: {} });

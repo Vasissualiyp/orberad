@@ -2,8 +2,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import * as plan from '../../src/agentctl_core/web/static/workspaces/plan.js';
-import { panels } from '../../src/agentctl_core/web/static/workspaces/tree.js';
+import * as plan from '../../src/orberad/web/static/workspaces/plan.js';
+import { panels } from '../../src/orberad/web/static/workspaces/tree.js';
 
 const p = (name, panel = 'list', state = {}) => ({
   type: 'panel',

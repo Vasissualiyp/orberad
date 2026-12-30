@@ -3,8 +3,8 @@ import threading
 
 import pytest
 
-from agentctl_core.web import bodies
-from agentctl_core.web.http import HttpError
+from orberad.web import bodies
+from orberad.web.http import HttpError
 
 
 def _reader(*messages: dict, limit: int = 100, timeout: float = 1.0) -> bodies.BodyReader:

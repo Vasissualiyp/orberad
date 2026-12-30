@@ -5,11 +5,11 @@ import shlex
 
 import pytest
 
-from agentctl_core.harness.claude import HARNESS
-from agentctl_core.kernel.errors import HarnessError
-from agentctl_core.model.types import LaunchSpec
+from orberad.harness.claude import HARNESS
+from orberad.kernel.errors import HarnessError
+from orberad.model.types import LaunchSpec
 
-HOOK = ("/opt/my tools/python", "-m", "agentctl_core.hook")
+HOOK = ("/opt/my tools/python", "-m", "orberad.hook")
 RUN = "/srv/run/claude-0123456789ab"
 SETTINGS = f"{RUN}/claude-settings.json"
 
@@ -93,18 +93,18 @@ def test_settings_file_keeps_unicode() -> None:
 
 
 def test_mcp_server_file() -> None:
-    mcp = {"name": "actl", "command": ["/opt/py", "-m", "agentctl_core", "mcp"], "env": {"A": "b"}}
-    env = {"ACTL_HOME": "/srv/actl", "XDG_STATE_HOME": "/srv/state", "TOKEN": "no"}
+    mcp = {"name": "orberad", "command": ["/opt/py", "-m", "orberad", "mcp"], "env": {"A": "b"}}
+    env = {"ORBERAD_HOME": "/srv/orberad", "XDG_STATE_HOME": "/srv/state", "TOKEN": "no"}
     launch = HARNESS.launch(spec(mcp=mcp, env=env, model="m1"))
     path = f"{RUN}/claude-mcp.json"
     assert launch.argv == ("claude", "--settings", SETTINGS, "--mcp-config", path, "--model", "m1")
     assert json.loads(launch.files["claude-mcp.json"]) == {
         "mcpServers": {
-            "actl": {
+            "orberad": {
                 "type": "stdio",
                 "command": "/opt/py",
-                "args": ["-m", "agentctl_core", "mcp"],
-                "env": {"A": "b", "ACTL_HOME": "/srv/actl", "XDG_STATE_HOME": "/srv/state"},
+                "args": ["-m", "orberad", "mcp"],
+                "env": {"A": "b", "ORBERAD_HOME": "/srv/orberad", "XDG_STATE_HOME": "/srv/state"},
             }
         }
     }

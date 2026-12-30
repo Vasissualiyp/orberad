@@ -9,10 +9,10 @@ import sys
 
 import pytest
 
-from agentctl_core import builtin
-from agentctl_core.kernel import config as configs
-from agentctl_core.kernel.paths import Paths
-from agentctl_core.plugins import safe
+from orberad import builtin
+from orberad.kernel import config as configs
+from orberad.kernel.paths import Paths
+from orberad.plugins import safe
 
 STARTED = "2030-01-01T12:00:00+00:00"
 
@@ -46,8 +46,8 @@ def dead_pid() -> int:
 @pytest.mark.parametrize("surface", ["cli", "web"])
 def test_without_a_marker_only_the_environment_counts(paths: Paths, surface: str) -> None:
     assert safe.decide(paths, {}, surface) == (False, "")
-    assert safe.decide(paths, {"ACTL_SAFE": "0"}, surface) == (False, "")
-    assert safe.decide(paths, {"ACTL_SAFE": "1"}, surface) == (True, "ACTL_SAFE=1")
+    assert safe.decide(paths, {"ORBERAD_SAFE": "0"}, surface) == (False, "")
+    assert safe.decide(paths, {"ORBERAD_SAFE": "1"}, surface) == (True, "ORBERAD_SAFE=1")
 
 
 def test_a_first_start_is_marked_loading_and_is_not_safe(paths: Paths) -> None:
@@ -104,16 +104,16 @@ def test_up_leaves_the_marker_of_another_process(paths: Paths, dead_pid: int) ->
     assert safe.decide(paths, {}, "web") == (False, "")
 
 
-def test_actl_safe_is_the_reason_the_marker_keeps(
+def test_orberad_safe_is_the_reason_the_marker_keeps(
     paths: Paths, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setenv("ACTL_SAFE", "1")
+    monkeypatch.setenv("ORBERAD_SAFE", "1")
     safe.begin(paths)
-    assert safe.decide(paths, {}, "web") == (True, "ACTL_SAFE=1")
+    assert safe.decide(paths, {}, "web") == (True, "ORBERAD_SAFE=1")
 
 
 def test_web_safe_mode_leaves_out_extra_entries_too(paths: Paths, dead_pid: int) -> None:
-    env = {"ACTL_CONTRIB": "no.such.module:plugin", "ACTL_HOME": str(paths.home)}
+    env = {"ORBERAD_CONTRIB": "no.such.module:plugin", "ORBERAD_HOME": str(paths.home)}
     settings = configs.load(paths)
 
     def extras(surface: str) -> list[str]:

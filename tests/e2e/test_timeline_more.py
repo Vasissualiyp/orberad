@@ -12,11 +12,11 @@ from typing import Any
 import pytest
 from playwright.sync_api import expect
 
-from agentctl_core.kernel.clock import iso
-from agentctl_core.kernel.journal import Journal
-from agentctl_core.kernel.paths import Paths
-from agentctl_core.kernel.types import Event
-from agentctl_core.testing import browser, plugins, web
+from orberad.kernel.clock import iso
+from orberad.kernel.journal import Journal
+from orberad.kernel.paths import Paths
+from orberad.kernel.types import Event
+from orberad.testing import browser, plugins, web
 
 from .conftest import App, graph_page, node, wait_idle
 from .test_graph_drag import DEMO, REFS, disc
@@ -195,7 +195,7 @@ PING = """class Plugin:
     id = owner = "sample"
 
     def register(self, api):
-        from agentctl_core.kernel.contrib import TimelineKind
+        from orberad.kernel.contrib import TimelineKind
 
         fields = {"type": "object", "properties": {"note": {"type": "string"}}}
         kind = TimelineKind("x.sample.ping", fields, glyph="Ψ")
@@ -209,7 +209,7 @@ def test_a_plugins_kind_shows_with_its_glyph_and_words(
 ) -> None:
     ref, _ = agent
     tree = plugins.make_tree(tmp_path / "sample", "sample", body=PING)
-    plugins.home_with(tree, Path(os.environ["ACTL_HOME"]))
+    plugins.home_with(tree, Path(os.environ["ORBERAD_HOME"]))
     hour_ago = iso(time.time() - 3600)
     Journal(Paths.from_env().journal_dir).append(
         Event("x.sample.ping", {"note": "from the plugin"}, ts=hour_ago, scope=ref)

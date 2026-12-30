@@ -8,7 +8,7 @@ import {
   edgeBack,
   pullOutcome,
   swipeOutcome,
-} from '../../src/agentctl_core/web/static/ui/gesture.js';
+} from '../../src/orberad/web/static/ui/gesture.js';
 
 const axis = (x, y) => {
   const lock = createAxisLock();

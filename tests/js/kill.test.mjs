@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { needsTyping, sidMatches } from '../../src/agentctl_core/web/static/actions/kill-logic.js';
+import { needsTyping, sidMatches } from '../../src/orberad/web/static/actions/kill-logic.js';
 
 const card = { sid: 'abcde', key: 'claude-fx03', ref: 'box1/claude-fx03', word: 'working' };
 

@@ -6,11 +6,11 @@ from pathlib import Path
 
 import pytest
 
-from agentctl_core.kernel.errors import Refused
-from agentctl_core.kernel.paths import Paths
-from agentctl_core.plugins import trial
-from agentctl_core.testing import plugins as helpers
-from agentctl_core.web import restart
+from orberad.kernel.errors import Refused
+from orberad.kernel.paths import Paths
+from orberad.plugins import trial
+from orberad.testing import plugins as helpers
+from orberad.web import restart
 
 
 def entry(ident: str, status: str = "ok", reason: str = "") -> dict:

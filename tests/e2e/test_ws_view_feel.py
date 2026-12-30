@@ -9,7 +9,7 @@ from typing import Any
 import pytest
 from playwright.sync_api import expect
 
-from agentctl_core.web.fixture import agent_refs
+from orberad.web.fixture import agent_refs
 
 from .conftest import App, phone_page
 from .test_ws_view import THREE, mount, pane

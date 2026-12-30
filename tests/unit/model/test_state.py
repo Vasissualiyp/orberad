@@ -4,9 +4,9 @@ from dataclasses import replace
 
 import pytest
 
-from agentctl_core.kernel.clock import FakeClock, iso
-from agentctl_core.model import state
-from agentctl_core.model.types import (
+from orberad.kernel.clock import FakeClock, iso
+from orberad.model import state
+from orberad.model.types import (
     STATES,
     Agent,
     Card,
@@ -302,7 +302,7 @@ def test_patches_without_order_are_not_ordered() -> None:
 
 
 def test_secrets_in_what_the_agent_asks_are_redacted_and_labels_kept() -> None:
-    from agentctl_core.model.types import Option
+    from orberad.model.types import Option
 
     options = (Option(1, "Yes, API_KEY=abc123"), Option(2, "No"))
     asked = Permission(text="Bash: export API_KEY=abc123", options=options, id="h1")

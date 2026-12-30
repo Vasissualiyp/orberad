@@ -14,10 +14,10 @@ from pathlib import Path
 
 import pytest
 
-from agentctl_core.harness.fake import HARNESS, log
-from agentctl_core.harness.fake.agent import Messages
-from agentctl_core.model.types import LaunchSpec, Option
-from agentctl_core.testing.harness_contract import hook_calls, write_hook_script
+from orberad.harness.fake import HARNESS, log
+from orberad.harness.fake.agent import Messages
+from orberad.model.types import LaunchSpec, Option
+from orberad.testing.harness_contract import hook_calls, write_hook_script
 
 
 class Running:

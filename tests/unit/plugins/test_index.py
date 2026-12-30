@@ -11,14 +11,14 @@ from pathlib import Path
 
 import pytest
 
-from agentctl_core.kernel import config as configs
-from agentctl_core.kernel.errors import NotFound, Refused
-from agentctl_core.kernel.paths import Paths
-from agentctl_core.plugins import gitsafe, index, installcmd, ops, status
-from agentctl_core.testing import plugins as helpers
+from orberad.kernel import config as configs
+from orberad.kernel.errors import NotFound, Refused
+from orberad.kernel.paths import Paths
+from orberad.plugins import gitsafe, index, installcmd, ops, status
+from orberad.testing import plugins as helpers
 
-DEMO = "https://example.com/actl-demo.git"
-OTHER = "https://example.com/fork/actl-demo.git"
+DEMO = "https://example.com/orberad-demo.git"
+OTHER = "https://example.com/fork/orberad-demo.git"
 
 
 def plugin(ident: str = "demo", url: str = DEMO, **more: object) -> str:
@@ -106,9 +106,9 @@ def test_a_copy_is_fetched_again_only_when_it_is_old(env) -> None:
 @pytest.mark.parametrize(
     "url",
     [
-        "/tmp/actl-demo",
-        "./actl-demo",
-        "file:///tmp/actl-demo",
+        "/tmp/orberad-demo",
+        "./orberad-demo",
+        "file:///tmp/orberad-demo",
         "http://example.com/x.git",
         "ext::sh -c id",
         "https://alice:secret@example.com/x.git",

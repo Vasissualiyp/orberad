@@ -1,0 +1,170 @@
+/* The Plugins page. The sections are those of the settings, one below the other. */
+.plugins,
+.plugins-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s4);
+  min-width: 0;
+}
+
+.plugins {
+  max-width: var(--sheet-wide);
+  margin: 0 auto;
+  overflow-wrap: anywhere;
+}
+
+/* what is going on stays in sight however far down the person pressed */
+.plugins-top {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  background: var(--bg);
+}
+
+.plugins-top p:empty {
+  display: none;
+}
+
+.plugins-body .setting-part,
+.plugins-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+  min-width: 0;
+}
+
+.plugins-body h3,
+.plugins-sheet h3 {
+  margin: 0;
+  font-size: var(--t-md);
+}
+
+.plugins-body ul {
+  margin: 0;
+  padding-left: var(--s4);
+}
+
+.plugin-head,
+.plugin-actions,
+.plugin-step,
+.plugins-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2);
+}
+
+.plugins-banner,
+.plugin-step {
+  justify-content: space-between;
+  padding: var(--s3);
+  border: 1px solid var(--w-limited);
+  border-radius: var(--r-sm);
+}
+
+.plugins-banner[data-safe],
+.plugin-step[data-tone='bad'] {
+  border-color: var(--w-error);
+}
+
+.plugin-step[data-tone='off'],
+.plugin-step[data-tone='ok'] {
+  border-color: var(--border);
+}
+
+.plugin-step p,
+.plugins-banner p {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+
+/* the word says the state; the frame's colour only repeats it */
+.plugin-chip {
+  border: 1px solid var(--border-control);
+}
+
+.plugin-chip[data-tone='ok'] {
+  border-color: var(--w-done);
+}
+
+.plugin-chip[data-tone='wait'] {
+  border-color: var(--w-limited);
+}
+
+.plugin-chip[data-tone='bad'] {
+  border-color: var(--w-error);
+}
+
+.plugins-body .muted {
+  font-size: var(--t-sm);
+}
+
+.plugins-body .btn {
+  align-self: center;
+}
+
+.plugin-notice {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  min-width: 0;
+  text-align: left;
+  font: var(--t-xs) / var(--lh-sm) var(--font-mono);
+}
+
+/* a wrapped line goes on further in than any line begins */
+.notice-line {
+  padding-left: 12ch;
+  text-indent: -12ch;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+/* the warning is prose of orberad's own: nothing in it could pass for a field */
+.notice-line[data-prose] {
+  padding-left: var(--s2);
+  text-indent: 0;
+}
+
+/* a command to copy stays in one piece where it fits on a line of its own */
+.plugin-machines code {
+  display: inline-block;
+}
+
+.notice-line[data-warn] {
+  border-left: 3px solid var(--w-error);
+  background: var(--surface-2);
+  font-weight: 600;
+}
+
+.plugin-offers {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-wrap: anywhere;
+}
+
+.plugin-offers li {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s1);
+  padding-bottom: var(--s3);
+  border-bottom: 1px solid var(--border);
+}
+
+.plugins-sheet {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 719px) {
+  .plugins-body .btn,
+  .plugins-sheet .btn {
+    min-height: var(--hit-lg);
+  }
+}

@@ -4,10 +4,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { NEUTRAL } from '../../src/agentctl_core/web/static/timeline/lanes.js';
-import { paintRows } from '../../src/agentctl_core/web/static/timeline/paint.js';
-import { rowTops } from '../../src/agentctl_core/web/static/timeline/logic.js';
-import { scale } from '../../src/agentctl_core/web/static/timeline/scale.js';
+import { NEUTRAL } from '../../src/orberad/web/static/timeline/lanes.js';
+import { paintRows } from '../../src/orberad/web/static/timeline/paint.js';
+import { rowTops } from '../../src/orberad/web/static/timeline/logic.js';
+import { scale } from '../../src/orberad/web/static/timeline/scale.js';
 
 class Path {
   rects = [];

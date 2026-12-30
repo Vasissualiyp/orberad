@@ -7,14 +7,14 @@ from types import SimpleNamespace
 
 import pytest
 
-from agentctl_core.agents import records
-from agentctl_core.groups import contrib, hub, store
-from agentctl_core.hosts import fleet, node, sweep
-from agentctl_core.kernel.clock import FakeClock, iso
-from agentctl_core.kernel.errors import Refused
-from agentctl_core.kernel.store import JsonStore
-from agentctl_core.model.types import Actor, Agent
-from agentctl_core.testing.agents import make_context
+from orberad.agents import records
+from orberad.groups import contrib, hub, store
+from orberad.hosts import fleet, node, sweep
+from orberad.kernel.clock import FakeClock, iso
+from orberad.kernel.errors import Refused
+from orberad.kernel.store import JsonStore
+from orberad.model.types import Actor, Agent
+from orberad.testing.agents import make_context
 
 PERSON = Actor("web", human=True, via="click")
 THERE = "box2/claude-there"
@@ -24,7 +24,7 @@ STOP = threading.Event()
 
 @pytest.fixture
 def world(tmp_path, monkeypatch, request):
-    config = tmp_path / "actl" / "config"
+    config = tmp_path / "orberad" / "config"
     config.mkdir(parents=True)
     hub_name = getattr(request, "param", "box1")
     (config / "config.toml").write_text(f'[[hosts]]\nname = "box2"\n[fleet]\nhub = "{hub_name}"\n')
@@ -133,7 +133,7 @@ def test_replay_pass_sends_pending_moves(world, monkeypatch):
     assert sent[0] == "groups.apply" and hub.pending() == 0
 
 
-def test_passes_swallow_an_actl_error(world, monkeypatch):
+def test_passes_swallow_an_orberad_error(world, monkeypatch):
     def fail(*args, **kwargs):
         raise Refused("planned", "no")
 

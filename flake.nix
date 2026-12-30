@@ -1,5 +1,5 @@
 {
-  description = "agentctl-core: development shell";
+  description = "orberad: development shell";
 
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/c555305170f8bdcc9d420912c04cdf3d6d61d08c";
 

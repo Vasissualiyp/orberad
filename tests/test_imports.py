@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-PKG = Path(__file__).resolve().parent.parent / "src" / "agentctl_core"
+PKG = Path(__file__).resolve().parent.parent / "src" / "orberad"
 ORDER = ["kernel", "model", "tmux", "harness", "agents", "hosts", "groups", "timeline"]
 SURFACES = {"web", "tui", "cli", "mcp"}
 EVERYTHING = set(ORDER) | SURFACES | {"workspaces", "notify", "auth", "plugins", "testing", "hook"}
@@ -32,7 +32,7 @@ ALLOWED |= {
 }
 # The server boots the contributors itself: the one module of a surface that may see the list.
 # `plugin push` sends a plugin to another machine: reaching one is the one thing plugins/ borrows.
-COMPOSES = {("agentctl_core.web.serve", "builtin"), ("agentctl_core.plugins.push", "hosts")}
+COMPOSES = {("orberad.web.serve", "builtin"), ("orberad.plugins.push", "hosts")}
 THIRD_PARTY = {
     "web": {"starlette", "uvicorn", "segno"},
     "auth": {"cryptography", "fido2"},
@@ -42,13 +42,13 @@ THIRD_PARTY = {
     "testing": {"pytest", "playwright"},
 }
 # What one module may import and the rest of its area may not.
-MODULE_THIRD_PARTY = {"agentctl_core.plugins.pydeps": {"packaging"}}
+MODULE_THIRD_PARTY = {"orberad.plugins.pydeps": {"packaging"}}
 # Inside web, only the adapter and the listeners know Starlette and uvicorn.
-ADAPTERS = {"agentctl_core.web.app", "agentctl_core.web.listeners"}
+ADAPTERS = {"orberad.web.app", "orberad.web.listeners"}
 HOOK_HARNESS = {
-    "agentctl_core.harness",
-    "agentctl_core.harness.base",
-    "agentctl_core.harness.registry",
+    "orberad.harness",
+    "orberad.harness.base",
+    "orberad.harness.registry",
 }
 
 
@@ -61,7 +61,7 @@ def module_name(path: Path) -> str:
 
 def is_module(name: str) -> bool:
     parts = name.split(".")
-    if parts[0] != "agentctl_core" or len(parts) < 2:
+    if parts[0] != "orberad" or len(parts) < 2:
         return False
     target = PKG.joinpath(*parts[1:])
     return target.with_suffix(".py").is_file() or (target / "__init__.py").is_file()
@@ -95,7 +95,7 @@ def imports(path: Path) -> list[tuple[str, int]]:
 
 def area(name: str) -> str | None:
     parts = name.split(".")
-    return parts[1] if parts[0] == "agentctl_core" and len(parts) > 1 else None
+    return parts[1] if parts[0] == "orberad" and len(parts) > 1 else None
 
 
 def violations() -> list[str]:
@@ -108,13 +108,13 @@ def violations() -> list[str]:
         for name, line in imports(path):
             top = name.split(".")[0]
             where = f"{path.relative_to(PKG.parent)}:{line}: {me} imports {name}"
-            if top == "agentctl_core":
+            if top == "orberad":
                 other = area(name)
                 if other is None or other == mine:
-                    rails = me == "agentctl_core.agents.rails" and other == "agents"
+                    rails = me == "orberad.agents.rails" and other == "agents"
                     if rails and name not in {
-                        "agentctl_core.agents",
-                        "agentctl_core.agents.records",
+                        "orberad.agents",
+                        "orberad.agents.records",
                     }:
                         found.append(where + " (agents.rails may use only agents.records)")
                     continue
@@ -148,42 +148,42 @@ def test_rule_table_is_complete() -> None:
 @pytest.mark.parametrize(
     ("module", "source", "refused"),
     [
-        ("kernel/x.py", "from agentctl_core import model", True),
+        ("kernel/x.py", "from orberad import model", True),
         ("kernel/x.py", "from .. import model", True),
-        ("kernel/x.py", "import agentctl_core.model", True),
-        ("kernel/x.py", "from agentctl_core import __version__", False),
+        ("kernel/x.py", "import orberad.model", True),
+        ("kernel/x.py", "from orberad import __version__", False),
         ("kernel/x.py", "import yaml", True),
-        ("model/x.py", "from agentctl_core import kernel", False),
-        ("agents/rails.py", "from agentctl_core.agents import records", False),
-        ("agents/rails.py", "from agentctl_core.agents import send", True),
-        ("hook.py", "from agentctl_core.harness import registry", False),
-        ("hook.py", "from agentctl_core.harness import claude", True),
+        ("model/x.py", "from orberad import kernel", False),
+        ("agents/rails.py", "from orberad.agents import records", False),
+        ("agents/rails.py", "from orberad.agents import send", True),
+        ("hook.py", "from orberad.harness import registry", False),
+        ("hook.py", "from orberad.harness import claude", True),
         ("web/app.py", "import starlette", False),
         ("web/listeners.py", "import uvicorn", False),
         ("web/routes/x.py", "import starlette", True),
         ("web/http.py", "from uvicorn import Server", True),
         ("web/cmd.py", "import segno", False),
-        ("web/serve.py", "from agentctl_core import builtin", False),
-        ("web/app.py", "from agentctl_core import builtin", True),
-        ("web/serve.py", "from agentctl_core import entry", True),
-        ("cli/x.py", "from agentctl_core import builtin", True),
-        ("entry.py", "from agentctl_core import builtin, web, cli", False),
-        ("__main__.py", "from agentctl_core.entry import main", False),
-        ("__main__.py", "from agentctl_core import cli", True),
-        ("plugins/x.py", "from agentctl_core import kernel", False),
-        ("plugins/x.py", "from agentctl_core import builtin", True),
+        ("web/serve.py", "from orberad import builtin", False),
+        ("web/app.py", "from orberad import builtin", True),
+        ("web/serve.py", "from orberad import entry", True),
+        ("cli/x.py", "from orberad import builtin", True),
+        ("entry.py", "from orberad import builtin, web, cli", False),
+        ("__main__.py", "from orberad.entry import main", False),
+        ("__main__.py", "from orberad import cli", True),
+        ("plugins/x.py", "from orberad import kernel", False),
+        ("plugins/x.py", "from orberad import builtin", True),
         ("plugins/x.py", "import packaging", True),
         ("plugins/pydeps.py", "import packaging", False),
-        ("plugins/push.py", "from agentctl_core import hosts", False),
-        ("plugins/x.py", "from agentctl_core import hosts", True),
-        ("cli/x.py", "from agentctl_core import plugins", False),
-        ("kernel/x.py", "from agentctl_core import plugins", True),
+        ("plugins/push.py", "from orberad import hosts", False),
+        ("plugins/x.py", "from orberad import hosts", True),
+        ("cli/x.py", "from orberad import plugins", False),
+        ("kernel/x.py", "from orberad import plugins", True),
     ],
 )
 def test_the_checker(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, module: str, source: str, refused: bool
 ) -> None:
-    package = tmp_path / "agentctl_core"
+    package = tmp_path / "orberad"
     modules = [
         "kernel",
         "model",

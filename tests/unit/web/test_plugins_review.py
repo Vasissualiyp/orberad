@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 from tests.unit.web.test_plugins_routes import URL, Env, env, finished, post, remotes, server
 
-from agentctl_core.plugins import gitsafe
+from orberad.plugins import gitsafe
 
 __all__ = ["env", "remotes", "server"]  # fixtures
 

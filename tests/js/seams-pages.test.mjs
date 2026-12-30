@@ -2,13 +2,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { words } from '../../src/agentctl_core/web/static/sdk/index.js';
-import * as logic from '../../src/agentctl_core/web/static/settings/logic.js';
-import { buildFields } from '../../src/agentctl_core/web/static/settings/form.js';
-import { followPlugins, pageIcon } from '../../src/agentctl_core/web/static/shell/rail.js';
-import { toast } from '../../src/agentctl_core/web/static/shell/ui.js';
-import { targetOn } from '../../src/agentctl_core/web/static/ui/drag.js';
-import { mountTitled, titledItems } from '../../src/agentctl_core/web/static/ui/titled.js';
+import { words } from '../../src/orberad/web/static/sdk/index.js';
+import * as logic from '../../src/orberad/web/static/settings/logic.js';
+import { buildFields } from '../../src/orberad/web/static/settings/form.js';
+import { followPlugins, pageIcon } from '../../src/orberad/web/static/shell/rail.js';
+import { toast } from '../../src/orberad/web/static/shell/ui.js';
+import { targetOn } from '../../src/orberad/web/static/ui/drag.js';
+import { mountTitled, titledItems } from '../../src/orberad/web/static/ui/titled.js';
 import { Element, installDom } from './fakedom.mjs';
 
 test("a section's title may follow its context", () => {

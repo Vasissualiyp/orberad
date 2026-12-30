@@ -11,7 +11,7 @@ pytest.importorskip("playwright.sync_api")
 
 from playwright.sync_api import expect
 
-from agentctl_core.testing import browser
+from orberad.testing import browser
 
 from .test_seams_browser import paired
 
@@ -37,8 +37,8 @@ _FIRST_PAINT = (
 def test_the_page_is_not_painted_before_a_slow_file_of_its_look(slow: str) -> None:
     with paired("desktop", LOOK) as page:
         page.evaluate(
-            "() => { localStorage.setItem('actl.look', 'sample-e');"
-            " localStorage.setItem('actl.theme', 'dark'); }"
+            "() => { localStorage.setItem('orberad.look', 'sample-e');"
+            " localStorage.setItem('orberad.theme', 'dark'); }"
         )
         cdp = page.context.new_cdp_session(page)
         held: list[str] = []
@@ -94,15 +94,15 @@ def test_a_look_is_fetched_and_applied_only_when_chosen() -> None:
         address = page.url
         page.goto(address + "?look=base")
         expect(html).to_have_attribute("data-look", "base")
-        assert page.evaluate("() => localStorage.getItem('actl.look')") == "sample-e"
+        assert page.evaluate("() => localStorage.getItem('orberad.look')") == "sample-e"
         page.goto(address)
         expect(html).to_have_attribute("data-look", "sample-e")
 
         # one that is not installed any more is forgotten
-        page.evaluate("() => localStorage.setItem('actl.look', 'gone')")
+        page.evaluate("() => localStorage.setItem('orberad.look', 'gone')")
         page.reload()
         expect(html).to_have_attribute("data-look", "base")
-        assert page.evaluate("() => localStorage.getItem('actl.look')") is None
+        assert page.evaluate("() => localStorage.getItem('orberad.look')") is None
 
 
 def test_a_phone_chooses_the_design_in_its_more_sheet() -> None:

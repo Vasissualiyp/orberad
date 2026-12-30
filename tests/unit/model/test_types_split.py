@@ -5,9 +5,9 @@ from __future__ import annotations
 import ast
 from pathlib import Path
 
-from agentctl_core.kernel import types as kernel_types
-from agentctl_core.model import actions, agent, fleet, history, lifecycle, turns
-from agentctl_core.model import types as model_types
+from orberad.kernel import types as kernel_types
+from orberad.model import actions, agent, fleet, history, lifecycle, turns
+from orberad.model import types as model_types
 
 SUBJECTS = (agent, turns, actions, fleet, history, lifecycle)
 

@@ -9,9 +9,9 @@ from pathlib import Path
 
 import pytest
 
-from agentctl_core.agents import rails, taps
-from agentctl_core.kernel.errors import Refused
-from agentctl_core.model.types import Answer
+from orberad.agents import rails, taps
+from orberad.kernel.errors import Refused
+from orberad.model.types import Answer
 
 
 def tap() -> taps.Tap:

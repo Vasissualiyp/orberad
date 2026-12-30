@@ -11,23 +11,23 @@ from types import SimpleNamespace
 
 import pytest
 
-from agentctl_core import builtin, timeline, workspaces
-from agentctl_core.hosts import ops
-from agentctl_core.kernel.boot import boot
-from agentctl_core.kernel.bus import Bus
-from agentctl_core.kernel.config import Config, View
-from agentctl_core.kernel.contrib import NotifyChannel
-from agentctl_core.kernel.corepoints import define_core_points
-from agentctl_core.kernel.paths import Paths
-from agentctl_core.kernel.points import Points
-from agentctl_core.kernel.services import Services
-from agentctl_core.model.types import Actor, Event, Fleet, Page
-from agentctl_core.timeline import remote
-from agentctl_core.web.backend import Backend
-from agentctl_core.web.fixture import FixtureBackend, past
-from agentctl_core.web.realbackend import AgentsBackend
-from agentctl_core.web.sse import Hub
-from agentctl_core.workspaces import hub as workspaces_hub
+from orberad import builtin, timeline, workspaces
+from orberad.hosts import ops
+from orberad.kernel.boot import boot
+from orberad.kernel.bus import Bus
+from orberad.kernel.config import Config, View
+from orberad.kernel.contrib import NotifyChannel
+from orberad.kernel.corepoints import define_core_points
+from orberad.kernel.paths import Paths
+from orberad.kernel.points import Points
+from orberad.kernel.services import Services
+from orberad.model.types import Actor, Event, Fleet, Page
+from orberad.timeline import remote
+from orberad.web.backend import Backend
+from orberad.web.fixture import FixtureBackend, past
+from orberad.web.realbackend import AgentsBackend
+from orberad.web.sse import Hub
+from orberad.workspaces import hub as workspaces_hub
 
 NEW = ("timeline_lanes", "workspace_delete", "workspace_order")
 TESTS = Path(__file__).resolve().parent.parent
@@ -68,7 +68,7 @@ def test_the_real_backend_passes_on(monkeypatch: pytest.MonkeyPatch) -> None:
 
 def test_the_packages_name_functions() -> None:
     # importing the module of the same name must not replace the function
-    importlib.import_module("agentctl_core.timeline.lanes")
+    importlib.import_module("orberad.timeline.lanes")
     assert timeline.lanes is remote.lanes and timeline.query is remote.query
     assert workspaces.list is workspaces_hub.view and workspaces.save is workspaces_hub.save
 
@@ -86,7 +86,7 @@ def test_the_sample_plugin_boots_with_the_built_ins(
 ) -> None:
     monkeypatch.syspath_prepend(str(TESTS))
     config = Config(None)
-    entries = {"ACTL_CONTRIB": "sample_ext.c:CONTRIBUTOR"}
+    entries = {"ORBERAD_CONTRIB": "sample_ext.c:CONTRIBUTOR"}
     found = boot(
         builtin.contributors(config=config, env=entries, backend=backend),
         paths=Paths.from_env(),

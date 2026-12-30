@@ -8,17 +8,17 @@ from pathlib import Path
 
 import pytest
 
-from agentctl_core import builtin
-from agentctl_core.kernel.boot import boot
-from agentctl_core.kernel.config import Config
-from agentctl_core.kernel.paths import Paths
-from agentctl_core.testing import fakessh, plugins
-from agentctl_core.testing.tmux import wait_for
-from agentctl_core.testing.web import ServerProcess, pair
+from orberad import builtin
+from orberad.kernel.boot import boot
+from orberad.kernel.config import Config
+from orberad.kernel.paths import Paths
+from orberad.testing import fakessh, plugins
+from orberad.testing.tmux import wait_for
+from orberad.testing.web import ServerProcess, pair
 
 SECRET = "canary"  # in every value that a viewer may not see
 BODY = """
-from agentctl_core.kernel.contrib import SettingsSchema
+from orberad.kernel.contrib import SettingsSchema
 
 HIDDEN = {"type": "string", "x-file-only": True, "default": "/opt/canary-default"}
 BOX = {"type": "object", "properties": {"path": HIDDEN, "label": {"type": "string"}}}
@@ -68,7 +68,7 @@ rows = [{ path = "/opt/canary-row", label = "two", other = "canary-other" }]
 def home(real_tmux_bin, tmp_path: Path, monkeypatch) -> Path:
     body = {"sample": BODY, "broken": BROKEN}
     trees = [plugins.make_tree(tmp_path / f"canary-{i}", i, body=b) for i, b in body.items()]
-    home = plugins.home_with(trees, tmp_path / "actl")
+    home = plugins.home_with(trees, tmp_path / "orberad")
     (home / "config" / "config.toml").write_text(CONFIG)
     fakessh.install(tmp_path, monkeypatch, {})  # it knows no machine, and says which it was asked
     return home
@@ -84,7 +84,7 @@ def get_routes() -> list[str]:
 
 def test_a_viewer_reads_nothing_of_the_config_file(home: Path, tmp_path: Path) -> None:
     routes = get_routes()
-    with ServerProcess(env={"ACTL_HOME": str(home)}) as server:
+    with ServerProcess(env={"ORBERAD_HOME": str(home)}) as server:
         owner = pair(server.url, server.pair_link)
         link = owner.post("/api/pair", {"via": "click", "viewer": True}).json()["link"]
         viewer = pair(server.url, link)

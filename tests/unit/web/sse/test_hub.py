@@ -8,17 +8,17 @@ from types import SimpleNamespace
 
 import pytest
 
-from agentctl_core.kernel.bus import Bus
-from agentctl_core.kernel.config import View
-from agentctl_core.kernel.contrib import SseEvent
-from agentctl_core.kernel.corepoints import define_core_points
-from agentctl_core.kernel.errors import NotFound, PointError
-from agentctl_core.kernel.points import Points
-from agentctl_core.kernel.services import Services
-from agentctl_core.model.types import Card, Event, Fleet, Turn, TurnPage
-from agentctl_core.web.http import HttpError
-from agentctl_core.web.sse import Hub
-from agentctl_core.web.sse.stream import QUEUE
+from orberad.kernel.bus import Bus
+from orberad.kernel.config import View
+from orberad.kernel.contrib import SseEvent
+from orberad.kernel.corepoints import define_core_points
+from orberad.kernel.errors import NotFound, PointError
+from orberad.kernel.points import Points
+from orberad.kernel.services import Services
+from orberad.model.types import Card, Event, Fleet, Turn, TurnPage
+from orberad.web.http import HttpError
+from orberad.web.sse import Hub
+from orberad.web.sse.stream import QUEUE
 
 
 class Backend:

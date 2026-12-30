@@ -10,13 +10,13 @@ import time
 
 import pytest
 
-from agentctl_core import builtin
-from agentctl_core.kernel import config as configs
-from agentctl_core.kernel.boot import boot
-from agentctl_core.kernel.errors import ActlError, NotFound, Refused
-from agentctl_core.kernel.paths import Paths
-from agentctl_core.plugins import manager, pydeps
-from agentctl_core.testing import plugins as helpers
+from orberad import builtin
+from orberad.kernel import config as configs
+from orberad.kernel.boot import boot
+from orberad.kernel.errors import NotFound, OrberadError, Refused
+from orberad.kernel.paths import Paths
+from orberad.plugins import manager, pydeps
+from orberad.testing import plugins as helpers
 
 
 class Env:
@@ -93,7 +93,7 @@ def test_ended_jobs_are_forgotten_by_age_and_by_number(env: Env) -> None:
     ("error", "expected"),
     [
         (Refused("trial_failed", "demo did not start"), ("trial_failed", "demo did not start")),
-        (ActlError("the disk is full"), ("error", "the disk is full")),
+        (OrberadError("the disk is full"), ("error", "the disk is full")),
         (
             OSError("cannot write /home/alice/secret"),
             ("internal", "internal error; see the server log"),
@@ -134,9 +134,9 @@ def test_without_a_way_to_restart_it_says_so(env: Env) -> None:
 def test_a_running_job_does_not_keep_the_process(env: Env) -> None:
     code = (
         "import threading, time\n"
-        "from agentctl_core.kernel import config\n"
-        "from agentctl_core.kernel.paths import Paths\n"
-        "from agentctl_core.plugins import manager\n"
+        "from orberad.kernel import config\n"
+        "from orberad.kernel.paths import Paths\n"
+        "from orberad.plugins import manager\n"
         "manager.RESTART_DELAY_S = 0.0\n"
         "started = threading.Event()\n"
         "def stuck():\n"
@@ -189,7 +189,7 @@ def test_the_real_server_gets_the_service(tmp_path) -> None:
         tmp_path / "demo",
         "demo",
         body=(
-            "from agentctl_core.kernel.contrib import SettingsSchema\n\n\n"
+            "from orberad.kernel.contrib import SettingsSchema\n\n\n"
             "class Plugin:\n"
             "    id = owner = 'demo'\n\n"
             "    def register(self, api):\n"

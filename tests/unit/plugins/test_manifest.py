@@ -8,8 +8,8 @@ from pathlib import Path
 
 import pytest
 
-from agentctl_core.plugins import manifest
-from agentctl_core.plugins.manifest import ManifestError, Need
+from orberad.plugins import manifest
+from orberad.plugins.manifest import ManifestError, Need
 
 # The example of plugin contract version 0, which stays valid as written.
 V0 = """
@@ -28,7 +28,7 @@ dependencies = []
 commands = []
 services = []
 [entry]
-python = "actl_sample:contributor"
+python = "orberad_sample:contributor"
 """
 
 
@@ -44,7 +44,7 @@ def changed(old: str, new: str) -> str:
 def test_contract_v0_example_parses() -> None:
     m = parse()
     assert (m.id, m.name, m.version, m.core) == ("sample", "Sample", "0.1.0", ">=1,<2")
-    assert m.entry == "actl_sample:contributor"
+    assert m.entry == "orberad_sample:contributor"
     assert m.requires == m.optional == {}
     assert m.python == m.commands == m.services == m.warnings == ()
     assert (m.homepage, m.node_entry) == ("", "")
@@ -62,7 +62,7 @@ def test_contract_v0_example_parses() -> None:
         ('description = "One plain sentence."', "description"),
         ('license = "AGPL-3.0-or-later"', "license"),
         ('core = ">=1,<2"', "requires.core"),
-        ('python = "actl_sample:contributor"', "entry.python"),
+        ('python = "orberad_sample:contributor"', "entry.python"),
     ],
 )
 def test_a_missing_required_key_is_named(line: str, key: str) -> None:
@@ -90,10 +90,10 @@ def test_a_missing_required_key_is_named(line: str, key: str) -> None:
         ('core = ">=1,<2"', 'core = ">=1"\nsample = ""', "requires.sample"),
         ('core = ">=1,<2"', 'core = ">=1"\nother = "1.x"', "requires.other"),
         ("[optional]", '[optional]\ncore = ""', "optional.core"),
-        ('"actl_sample:contributor"', '"actl_other:contributor"', "entry.python"),
-        ('"actl_sample:contributor"', '"actl_sampler:contributor"', "entry.python"),
-        ('"actl_sample:contributor"', '"actl_sample"', "entry.python"),
-        ('"actl_sample:contributor"', '"actl_sample:c"\nnode = "os:system"', "entry.node"),
+        ('"orberad_sample:contributor"', '"orberad_other:contributor"', "entry.python"),
+        ('"orberad_sample:contributor"', '"orberad_sampler:contributor"', "entry.python"),
+        ('"orberad_sample:contributor"', '"orberad_sample"', "entry.python"),
+        ('"orberad_sample:contributor"', '"orberad_sample:c"\nnode = "os:system"', "entry.node"),
         ("commands = []", 'commands = [{name = "tmux"}]', r"system.commands\[0\].reason"),
         (
             "commands = []",
@@ -148,7 +148,7 @@ def test_full_manifest() -> None:
     )
     text = text.replace('core = ">=1,<2"', 'core = ">=1,<2"\nhomebox = ">=0.2,<1"')
     text = text.replace("[optional]", '[optional]\nvoice = ""')
-    text = text.replace(':contributor"', ':contributor"\nnode = "actl_sample.node:contributor"')
+    text = text.replace(':contributor"', ':contributor"\nnode = "orberad_sample.node:contributor"')
     text += '[uses]\nnetwork = ["api.example.com"]\nprograms = ["tmux"]\n'
     m = parse(text)
     assert m.requires == {"homebox": ">=0.2,<1"}
@@ -158,7 +158,7 @@ def test_full_manifest() -> None:
         Need("rclone", "to sync", optional=True, check=("rclone", "version")),
     )
     assert m.services == (Need("Home Assistant"), Need("Store", "to save", setting="url"))
-    assert m.node_entry == "actl_sample.node:contributor"
+    assert m.node_entry == "orberad_sample.node:contributor"
     assert m.uses == {"network": ("api.example.com",), "files": (), "programs": ("tmux",)}
     data = manifest.to_dict(m)
     assert data["root"] == "/tree"
@@ -225,7 +225,7 @@ def test_fits_refuses_bad_input(version: str, spec: str) -> None:
 
 
 def test_ids_and_package_names() -> None:
-    assert manifest.package_name("homebox-xr") == "actl_homebox_xr"
+    assert manifest.package_name("homebox-xr") == "orberad_homebox_xr"
     manifest.check_id("a" * 40)
     manifest.check_id("web", reserved=False)
     for bad in ["", "a" * 41, "1a", "a_b", "a\n", "web"]:

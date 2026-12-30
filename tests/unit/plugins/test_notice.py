@@ -6,11 +6,11 @@ from pathlib import Path
 
 import pytest
 
-from agentctl_core.plugins import asking, manifest, notice
+from orberad.plugins import asking, manifest, notice
 
 COMMIT = "0123456789abcdef0123456789abcdef01234567"
 OLD = "f" * 40
-URL = "https://example.com/actl-sample.git"
+URL = "https://example.com/orberad-sample.git"
 MANIFEST = """
 manifest = 1
 id = "sample"
@@ -28,7 +28,7 @@ dependencies = ["httpx>=0.27", "idna"]
 commands = ["tmux", {name = "rclone", reason = "to sync files"}]
 services = [{name = "Home Assistant", reason = "to switch lamps", setting = "url"}]
 [entry]
-python = "actl_sample:contributor"
+python = "orberad_sample:contributor"
 [uses]
 network = ["api.example.com"]
 programs = ["tmux"]
@@ -68,13 +68,13 @@ def test_the_text_of_an_add() -> None:
         '          2030-01-01 12:00 UTC  "Add the hello page"',
         "Requires: core >=1,<2; homebox >=0.2,<1 (installed 0.3.0); voice any (not installed)",
         "Python:   httpx>=0.27, idna (installed into the plugins' own directory, "
-        "never into actl's)",
+        "never into orberad's)",
         "Commands: tmux; missing: rclone (to sync files)",
         "Services: Home Assistant (to switch lamps; needs setting url)",
         "Uses, as its author says (not checked or enforced): network: api.example.com; "
         "programs: tmux",
         "Warning:  Missing command: rclone (to sync files)",
-        "Warning:  Requires voice, which is not installed: actl plugin add voice",
+        "Warning:  Requires voice, which is not installed: orberad plugin add voice",
         *WARNING,
     ]
     assert done["warnings"] == [line[10:] for line in done["lines"] if line.startswith("Warn")]
@@ -88,7 +88,7 @@ def test_the_text_of_an_add() -> None:
 
 def test_empty_fields_have_no_line_and_the_default_branch_is_named() -> None:
     bare = MANIFEST.split("[python]", 1)[0].replace('homebox = ">=0.2,<1"\nvoice = ""\n', "")
-    text = bare + '[entry]\npython = "actl_sample:contributor"\n'
+    text = bare + '[entry]\npython = "orberad_sample:contributor"\n'
     done = build(parsed(text), source={"kind": "git", "url": URL, "ref": ""})
 
     assert done["lines"][1] == f"Source:   {URL} (ref default branch)"

@@ -13,13 +13,13 @@ from typing import Any
 
 import pytest
 
-from agentctl_core.cli import main, output, version
-from agentctl_core.kernel import about, errors
-from agentctl_core.kernel.boot import Booted, boot
-from agentctl_core.kernel.config import Config
-from agentctl_core.kernel.contrib import CliCommand
-from agentctl_core.kernel.corepoints import CorePoints
-from agentctl_core.kernel.paths import Paths
+from orberad.cli import main, output, version
+from orberad.kernel import about, errors
+from orberad.kernel.boot import Booted, boot
+from orberad.kernel.config import Config
+from orberad.kernel.contrib import CliCommand
+from orberad.kernel.corepoints import CorePoints
+from orberad.kernel.paths import Paths
 
 MODULE = "sample_command_for_tests"
 
@@ -108,7 +108,7 @@ def test_an_unexpected_error_names_an_id_and_logs_it(
 ) -> None:
     booted = probe(monkeypatch, raising(ValueError("secret detail")))
     status, _, err = run(booted, "probe")
-    assert status == 1 and err.startswith("actl: internal error (") and "see the log" in err
+    assert status == 1 and err.startswith("orberad: internal error (") and "see the log" in err
     ident = err.split("(")[1].split(")")[0]
     assert ident in caplog.text and "Traceback" in caplog.text
 
@@ -123,8 +123,8 @@ def test_interrupts_and_exits(
 
 
 def test_a_reader_that_goes_away_is_quiet(tmp_path: Path) -> None:
-    code = "import sys\nfrom agentctl_core.entry import main\nsys.exit(main(['--help']))"
-    booted_env = {**os.environ, "ACTL_HOME": str(tmp_path / "h")}
+    code = "import sys\nfrom orberad.entry import main\nsys.exit(main(['--help']))"
+    booted_env = {**os.environ, "ORBERAD_HOME": str(tmp_path / "h")}
     command = f'"{sys.executable}" -c "{code}" | true'
     done = subprocess.run(
         ["/bin/sh", "-c", command], env=booted_env, capture_output=True, text=True, check=False
@@ -144,11 +144,11 @@ def test_json_is_taken_before_and_after_the_command(monkeypatch: pytest.MonkeyPa
 def test_a_command_refused_inside_an_agent(monkeypatch: pytest.MonkeyPatch) -> None:
     ran = []
     booted = probe(monkeypatch, lambda args, out: ran.append(1), inside_agent="refuse")
-    monkeypatch.setenv("ACTL_AGENT", "fake-000000000001")
+    monkeypatch.setenv("ORBERAD_AGENT", "fake-000000000001")
     status, _, err = run(booted, "probe", "--json")
     assert status == 3 and json.loads(err)["code"] == "inside_agent" and ran == []
-    monkeypatch.delenv("ACTL_AGENT")
-    from agentctl_core.agents import rails
+    monkeypatch.delenv("ORBERAD_AGENT")
+    from orberad.agents import rails
 
     monkeypatch.setattr(rails, "_under_harness", lambda pid, proc: False)
     assert run(booted, "probe")[0] == 0 and ran == [1]
@@ -171,11 +171,11 @@ def test_only_the_chosen_command_is_imported(monkeypatch: pytest.MonkeyPatch) ->
 
 def test_no_command_prints_the_help(monkeypatch: pytest.MonkeyPatch) -> None:
     status, out, _ = run(probe(monkeypatch, lambda *a: 0))
-    assert status == 2 and "usage: actl" in out
+    assert status == 2 and "usage: orberad" in out
 
 
 def test_the_hook_command_calls_the_hook(monkeypatch: pytest.MonkeyPatch) -> None:
-    booted = booted_with(CliCommand("hook", "h", "agentctl_core.cli.main:HookCommand"))
+    booted = booted_with(CliCommand("hook", "h", "orberad.cli.main:HookCommand"))
     assert run(booted, "--json", "hook", "claude", "Stop")[0] == 0
 
 
@@ -190,9 +190,9 @@ def test_version_text(capsys: pytest.CaptureFixture, monkeypatch: pytest.MonkeyP
     monkeypatch.setattr(version, "source_url", lambda: None)
     assert version.run(as_json=False) == 0
     first, licence, source = capsys.readouterr().out.splitlines()
-    assert first == "agentctl-core 0.1.0.dev0 (interface 1.18)"
+    assert first == "orberad 0.1.0.dev0 (interface 1.18)"
     assert "AGPL-3.0-or-later" in licence and "no warranty" in licence
-    assert source == "Source: run `actl web serve` and open /about/source.tar.gz"
+    assert source == "Source: run `orberad web serve` and open /about/source.tar.gz"
 
 
 @pytest.mark.parametrize(
@@ -233,10 +233,10 @@ def test_version_boots_nothing_even_with_a_broken_config() -> None:
     paths.config_dir.mkdir(parents=True)
     paths.config_file.write_text("not [ toml")
     code = (
-        "import sys\nfrom agentctl_core.entry import main\n"
+        "import sys\nfrom orberad.entry import main\n"
         "assert main(['--version', '--json']) == 0\n"
         "for name in ('cli.contrib', 'harness.contrib', 'cli.main', 'web.contrib'):\n"
-        "    assert 'agentctl_core.' + name not in sys.modules, name\n"
+        "    assert 'orberad.' + name not in sys.modules, name\n"
     )
     assert json.loads(python(code).stdout)["license"] == "AGPL-3.0-or-later"
 
@@ -244,7 +244,7 @@ def test_version_boots_nothing_even_with_a_broken_config() -> None:
 def test_listing_imports_no_server_and_no_route_handler() -> None:
     # sys.modules, not -X importtime: that does not report importlib.import_module.
     code = (
-        "import json, sys\nfrom agentctl_core.entry import main\n"
+        "import json, sys\nfrom orberad.entry import main\n"
         "assert main(['ls', '--json']) == 0\n"
         "print(json.dumps(sorted(sys.modules)))\n"
     )
@@ -253,12 +253,12 @@ def test_listing_imports_no_server_and_no_route_handler() -> None:
     assert body["cards"] == []
     assert [(h["name"], h["local"]) for h in body["hosts"]] == [("box1", True)]
     imported = set(json.loads(modules))
-    assert "agentctl_core.cli.ls" in imported
+    assert "orberad.cli.ls" in imported
     heavy = {"starlette", "uvicorn", "segno", "textual"}
     assert not {n for n in imported if n.split(".")[0] in heavy}
-    assert "agentctl_core.web.app" not in imported
+    assert "orberad.web.app" not in imported
     # builtin imports the modules that declare the routes; no other handler module comes with them
-    routes = {n for n in imported if n.startswith("agentctl_core.web.routes.")}
+    routes = {n for n in imported if n.startswith("orberad.web.routes.")}
     assert routes <= {
-        f"agentctl_core.web.routes.{name}" for name in ("contrib", "account", "notify", "plugins")
+        f"orberad.web.routes.{name}" for name in ("contrib", "account", "notify", "plugins")
     }

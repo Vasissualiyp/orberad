@@ -26,8 +26,8 @@ ROOT = Path(__file__).resolve().parent.parent
 if (venv := ROOT / ".venv" / "bin" / "python").exists() and sys.prefix != str(ROOT / ".venv"):
     os.execv(venv, [str(venv), __file__, *sys.argv[1:]])
 
-from agentctl_core.testing import browser, web  # noqa: E402
-from agentctl_core.web.fixture import agent_refs  # noqa: E402
+from orberad.testing import browser, web  # noqa: E402
+from orberad.web.fixture import agent_refs  # noqa: E402
 
 KB = 1024
 # name -> (what, budget, unit)
@@ -65,7 +65,7 @@ def size(data: bytes) -> float:
 @contextmanager
 def served(work: Path, crowd: int) -> Iterator[Any]:
     """A fixture server with `crowd` extra agents, its home inside `work`."""
-    env = {"ACTL_HOME": str(work / f"home-{crowd}"), "ACTL_HOST_NAME": "box1"}
+    env = {"ORBERAD_HOME": str(work / f"home-{crowd}"), "ORBERAD_HOST_NAME": "box1"}
     args = ("--fixture", "--seed", "0", "--clock", "manual", "--crowd", str(crowd))
     with web.ServerProcess(*args, env=env) as server:
         yield server
@@ -118,7 +118,7 @@ def delta_size(session: Any) -> float:
 
 def open_app(server: Any, page: Any) -> None:
     """Paired, on the list, which this device has chosen."""
-    page.add_init_script("localStorage.setItem('actl.view', JSON.stringify('list'))")
+    page.add_init_script("localStorage.setItem('orberad.view', JSON.stringify('list'))")
     browser.paired_page(server, page)
     page.locator(".card").first.wait_for()
 
@@ -234,7 +234,7 @@ def main() -> int:
     if unknown := [name for name in wanted if name not in MEASURES]:
         parser.error(f"unknown measure: {', '.join(unknown)}")
 
-    work = Path(tempfile.mkdtemp(prefix="actl-bench-"))
+    work = Path(tempfile.mkdtemp(prefix="orberad-bench-"))
     try:
         found = measure(work, wanted)
     finally:

@@ -10,13 +10,13 @@ import threading
 
 import pytest
 
-from agentctl_core import agents
-from agentctl_core.agents import rails, taps
-from agentctl_core.agents.shown import digest
-from agentctl_core.auth.channels import PromptChanged
-from agentctl_core.hosts import route
-from agentctl_core.kernel.errors import Refused
-from agentctl_core.model.types import Actor, Answer, Option, Question, QuestionPart
+from orberad import agents
+from orberad.agents import rails, taps
+from orberad.agents.shown import digest
+from orberad.auth.channels import PromptChanged
+from orberad.hosts import route
+from orberad.kernel.errors import Refused
+from orberad.model.types import Actor, Answer, Option, Question, QuestionPart
 
 from .conftest import CHANNEL, SUBJECT, permission
 
@@ -183,7 +183,7 @@ def test_two_taps_at_once_type_one_answer(chat, monkeypatch) -> None:
 
 def between_check_and_lock(chat, monkeypatch, do) -> None:
     """Run `do` after the first check of an answer, before the one under the lock."""
-    module = importlib.import_module("agentctl_core.agents.answer")
+    module = importlib.import_module("orberad.agents.answer")
 
     lock = module._lock
 

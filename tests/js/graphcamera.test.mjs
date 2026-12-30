@@ -7,8 +7,8 @@ import {
   screenToWorld,
   worldToScreen,
   zoomAt,
-} from '../../src/agentctl_core/web/static/graph/camera.js';
-import { createTweens } from '../../src/agentctl_core/web/static/graph/sim.js';
+} from '../../src/orberad/web/static/graph/camera.js';
+import { createTweens } from '../../src/orberad/web/static/graph/sim.js';
 
 const view = { x: 120, y: -40, k: 1.3 };
 const close = (a, b) => assert.ok(Math.abs(a.x - b.x) < 1e-9 && Math.abs(a.y - b.y) < 1e-9);

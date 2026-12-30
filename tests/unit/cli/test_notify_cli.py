@@ -1,24 +1,24 @@
-"""`actl notify`: the devices and a test push, without a server."""
+"""`orberad notify`: the devices and a test push, without a server."""
 
 import io
 import json
 
 import pytest
 
-from agentctl_core.auth.sessions import SessionStore
-from agentctl_core.auth.types import Identity
-from agentctl_core.cli import main
-from agentctl_core.kernel import config
-from agentctl_core.kernel.boot import boot
-from agentctl_core.kernel.corepoints import CorePoints
-from agentctl_core.kernel.paths import Paths
-from agentctl_core.notify import contrib, store
-from agentctl_core.testing.fakepush import FakePush
+from orberad.auth.sessions import SessionStore
+from orberad.auth.types import Identity
+from orberad.cli import main
+from orberad.kernel import config
+from orberad.kernel.boot import boot
+from orberad.kernel.corepoints import CorePoints
+from orberad.kernel.paths import Paths
+from orberad.notify import contrib, store
+from orberad.testing.fakepush import FakePush
 
 
 @pytest.fixture
 def booted(monkeypatch):
-    monkeypatch.setenv("ACTL_PUSH_LOOPBACK", "1")
+    monkeypatch.setenv("ORBERAD_PUSH_LOOPBACK", "1")
     paths = Paths.from_env()
     paths.ensure()
     out = boot([CorePoints(), contrib.Notify()], paths=paths, config=config.Config({}))

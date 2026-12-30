@@ -1,9 +1,9 @@
 import pytest
 
-from agentctl_core import agents
-from agentctl_core.agents import models, names
-from agentctl_core.kernel.errors import Refused
-from agentctl_core.model.types import Actor, DuplicateSpec
+from orberad import agents
+from orberad.agents import models, names
+from orberad.kernel.errors import Refused
+from orberad.model.types import Actor, DuplicateSpec
 
 PERSON = Actor("cli", human=True)
 

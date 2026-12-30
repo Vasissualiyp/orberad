@@ -1,7 +1,7 @@
 import pytest
 
-from agentctl_core.testing.web import exchange, fake_context
-from agentctl_core.web.pipeline import host
+from orberad.testing.web import exchange, fake_context
+from orberad.web.pipeline import host
 
 
 @pytest.mark.parametrize(

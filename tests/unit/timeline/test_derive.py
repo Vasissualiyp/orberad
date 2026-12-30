@@ -2,10 +2,10 @@ from __future__ import annotations
 
 import pytest
 
-from agentctl_core.kernel.contrib import TimelineKind
-from agentctl_core.kernel.types import Event
-from agentctl_core.model.types import TimelineEvent
-from agentctl_core.timeline.derive import BUILTIN, DeriveCtx, derive, retention_of, summary
+from orberad.kernel.contrib import TimelineKind
+from orberad.kernel.types import Event
+from orberad.model.types import TimelineEvent
+from orberad.timeline.derive import BUILTIN, DeriveCtx, derive, retention_of, summary
 
 PING = TimelineKind(
     "x.sample.ping",

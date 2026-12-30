@@ -5,20 +5,20 @@ import sys
 
 import pytest
 
-from agentctl_core import agents
-from agentctl_core.agents import records
-from agentctl_core.auth.contrib import Auth
-from agentctl_core.kernel.boot import boot
-from agentctl_core.kernel.bus import Bus
-from agentctl_core.kernel.corepoints import CorePoints
-from agentctl_core.kernel.journal import Tailer
-from agentctl_core.model.types import Agent
-from agentctl_core.testing import backend_contract as contract
-from agentctl_core.testing.tmux import wait_for
-from agentctl_core.web import tail
-from agentctl_core.web.contrib import WebCore
-from agentctl_core.web.realbackend import AgentsBackend
-from agentctl_core.web.settingsfile import SettingsFile
+from orberad import agents
+from orberad.agents import records
+from orberad.auth.contrib import Auth
+from orberad.kernel.boot import boot
+from orberad.kernel.bus import Bus
+from orberad.kernel.corepoints import CorePoints
+from orberad.kernel.journal import Tailer
+from orberad.model.types import Agent
+from orberad.testing import backend_contract as contract
+from orberad.testing.tmux import wait_for
+from orberad.web import tail
+from orberad.web.contrib import WebCore
+from orberad.web.realbackend import AgentsBackend
+from orberad.web.settingsfile import SettingsFile
 
 # What the contract needs of Claude Code to resume it: the hooks of one finished turn, then a
 # terminal that stays open.
@@ -54,7 +54,7 @@ class TestRealBackend(contract.BackendContract):
         claude = tmp_path / "claude-stand-in"
         claude.write_text(f"#!{sys.executable}\n{STAND_IN}")
         claude.chmod(0o700)
-        config = tmp_path / "actl" / "config" / "config.toml"
+        config = tmp_path / "orberad" / "config" / "config.toml"
         config.parent.mkdir(parents=True, exist_ok=True)
         config.write_text(f'[harness.claude]\ncommand = ["{claude}"]\n')
         ctx = records.context()

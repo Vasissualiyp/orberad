@@ -6,11 +6,11 @@ from pathlib import Path
 
 import pytest
 
-from agentctl_core import agents
-from agentctl_core.agents import records
-from agentctl_core.kernel.errors import HarnessError, Refused
-from agentctl_core.model.types import Actor, StartSpec
-from agentctl_core.testing.agents import FakeTmux, InMemoryHarness, install_harness, make_context
+from orberad import agents
+from orberad.agents import records
+from orberad.kernel.errors import HarnessError, Refused
+from orberad.model.types import Actor, StartSpec
+from orberad.testing.agents import FakeTmux, InMemoryHarness, install_harness, make_context
 
 
 def git(cwd, *args: str) -> str:

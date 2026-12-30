@@ -4,11 +4,11 @@ from pathlib import Path
 
 import pytest
 
-from agentctl_core.kernel.errors import TmuxError
-from agentctl_core.model.types import TmuxLoc
-from agentctl_core.testing.tmux import FakeRunner
-from agentctl_core.tmux import PaneInfo, TmuxServer
-from agentctl_core.tmux.panes import FORMAT, SEP, parse
+from orberad.kernel.errors import TmuxError
+from orberad.model.types import TmuxLoc
+from orberad.testing.tmux import FakeRunner
+from orberad.tmux import PaneInfo, TmuxServer
+from orberad.tmux.panes import FORMAT, SEP, parse
 
 GOOD = ["%1", "10", "s", "2", "a window: with spaces", "1", "42", "cat", "/a dir", "99", "0"]
 

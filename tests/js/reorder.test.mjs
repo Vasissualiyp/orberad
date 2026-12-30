@@ -2,10 +2,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import {
-  anchorDelta,
-  reorderPlan,
-} from '../../src/agentctl_core/web/static/agents/list/reorder.js';
+import { anchorDelta, reorderPlan } from '../../src/orberad/web/static/agents/list/reorder.js';
 
 function applied(oldKeys, newKeys) {
   const { remove, moves } = reorderPlan(oldKeys, newKeys);

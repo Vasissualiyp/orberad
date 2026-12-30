@@ -2,8 +2,8 @@ from pathlib import Path
 
 import pytest
 
-from agentctl_core.agents import gitx, worktree
-from agentctl_core.kernel.errors import Refused
+from orberad.agents import gitx, worktree
+from orberad.kernel.errors import Refused
 
 CHECKOUT = ("reset", "--hard", "--quiet", "--no-recurse-submodules")
 
@@ -80,7 +80,7 @@ def test_a_configured_root_and_an_existing_path(env, git, tmp_path) -> None:
     git()
     env.ctx.paths.config_file.parent.mkdir(parents=True, exist_ok=True)
     env.ctx.paths.config_file.write_text(f'[agents]\nworktree_root = "{tmp_path}/trees"\n')
-    from agentctl_core.kernel import config
+    from orberad.kernel import config
 
     env.ctx.config = config.load(env.ctx.paths)
     assert worktree.create(str(env.project), "b").endswith("/trees/demo-project/b")

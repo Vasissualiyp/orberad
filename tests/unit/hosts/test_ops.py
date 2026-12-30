@@ -6,14 +6,14 @@ from types import SimpleNamespace
 
 import pytest
 
-from agentctl_core import INTERFACE_VERSION, __version__, agents
-from agentctl_core.agents import records, startcap
-from agentctl_core.hosts import node, ops, protocol
-from agentctl_core.kernel.clock import FakeClock
-from agentctl_core.kernel.errors import NotFound, RateLimited, Refused
-from agentctl_core.kernel.paths import Paths
-from agentctl_core.model.types import Turn, TurnPage
-from agentctl_core.testing.agents import FakeTmux, InMemoryHarness, install_harness, make_context
+from orberad import INTERFACE_VERSION, __version__, agents
+from orberad.agents import records, startcap
+from orberad.hosts import node, ops, protocol
+from orberad.kernel.clock import FakeClock
+from orberad.kernel.errors import NotFound, RateLimited, Refused
+from orberad.kernel.paths import Paths
+from orberad.model.types import Turn, TurnPage
+from orberad.testing.agents import FakeTmux, InMemoryHarness, install_harness, make_context
 
 PERSON = {"surface": "cli", "human": True, "agent": None, "role": "owner"}
 VIEWER = {**PERSON, "human": False, "role": "viewer"}
@@ -103,7 +103,7 @@ def test_start_uses_payload_actor_and_ignores_host_and_join(world) -> None:
 
 
 def test_a_relayed_start_proves_no_person_and_no_plugin(world) -> None:
-    """All this machine sees is a command line, `actl node call`: any process can run it."""
+    """All this machine sees is a command line, `orberad node call`: any process can run it."""
     web = {**PERSON, "surface": "web"}
     labels = {"origin": "templates", "refs": {"templates": "t-1"}}
     made = world.start(actor=web, **labels)  # the machine that relays has checked the labels
@@ -154,7 +154,7 @@ def test_act_send_kill_set_user_fields(world) -> None:
 
 
 def test_a_message_as_written_names_the_refs(world, monkeypatch) -> None:
-    send = importlib.import_module("agentctl_core.agents.send")
+    send = importlib.import_module("orberad.agents.send")
     monkeypatch.setattr(send, "_ref_prefixes", {"job"})
     key = world.start()["key"]
     act("send", key, text="@job:1 and data @job:2", typed="@job:1")
@@ -268,6 +268,6 @@ def test_lifecycle_actions_pass_their_arguments(world, monkeypatch) -> None:
 
 
 def test_sweep_runs_the_local_sweep(world, monkeypatch) -> None:
-    sweep = pytest.importorskip("agentctl_core.hosts.sweep")
+    sweep = pytest.importorskip("orberad.hosts.sweep")
     monkeypatch.setattr(sweep, "local_sweep", lambda payload: {"dry_run": payload["dry_run"]})
     assert ask("sweep", dry_run=False) == {"dry_run": False}

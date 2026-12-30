@@ -13,16 +13,16 @@ from types import SimpleNamespace
 
 import pytest
 
-from agentctl_core.kernel import config as configs
-from agentctl_core.kernel.errors import ActlError, NotFound, Refused
-from agentctl_core.kernel.paths import Paths
-from agentctl_core.kernel.store import JsonStore
-from agentctl_core.plugins import lock, ops
+from orberad.kernel import config as configs
+from orberad.kernel.errors import NotFound, OrberadError, Refused
+from orberad.kernel.paths import Paths
+from orberad.kernel.store import JsonStore
+from orberad.plugins import lock, ops
 
 
 def make_tree(root: Path, ident: str, *, requires: dict | None = None, extra: str = "") -> Path:
-    tree = root / f"actl-{ident}"
-    package = tree / "src" / f"actl_{ident.replace('-', '_')}"
+    tree = root / f"orberad-{ident}"
+    package = tree / "src" / f"orberad_{ident.replace('-', '_')}"
     package.mkdir(parents=True)
     (package / "__init__.py").write_text(
         f"class Plugin:\n    id = owner = {ident!r}\n\n"
@@ -154,7 +154,7 @@ def test_link_refuses_modules_beside_the_package(env) -> None:
     tree = make_tree(env.trees, "mine")
     (tree / "src" / "json.py").write_text("")
     error = refused("bad_request", ops.link, env.paths, env.config(), tree, yes=True)
-    assert "src/ may hold only actl_mine, not json.py" in str(error)
+    assert "src/ may hold only orberad_mine, not json.py" in str(error)
     assert not (env.paths.plugins_dir / "lock.json").exists()
 
 
@@ -236,7 +236,7 @@ def test_trial_sees_the_candidate_and_a_failure_changes_nothing(env) -> None:
 
 def _git_entry(env, ident: str, commits: tuple[str, ...]) -> Path:
     def change(data: dict) -> dict:
-        source = {"kind": "git", "url": "https://example.com/actl-x.git", "ref": ""}
+        source = {"kind": "git", "url": "https://example.com/orberad-x.git", "ref": ""}
         data["plugins"][ident] = {
             "source": source,
             "commit": commits[0],
@@ -246,7 +246,7 @@ def _git_entry(env, ident: str, commits: tuple[str, ...]) -> Path:
         }
         return data
 
-    importlib.import_module("agentctl_core.plugins.lock").store(env.paths).update(change)
+    importlib.import_module("orberad.plugins.lock").store(env.paths).update(change)
     directory = env.paths.plugins_dir / ident
     for name in ("repo.git", *(commit[:12] for commit in commits)):
         sub = directory / name / "src"
@@ -288,7 +288,7 @@ def test_remove_never_follows_a_linked_plugin_directory(env, tmp_path) -> None:
     outside = tmp_path / "outside"
     outside.mkdir()
     (outside / "keep").write_text("x")
-    source = {"kind": "git", "url": "https://example.com/actl-x.git", "ref": ""}
+    source = {"kind": "git", "url": "https://example.com/orberad-x.git", "ref": ""}
     entry = {"source": source, "commit": "a" * 40, "tree": "sha256:0", "enabled": True}
     lock.update(env.paths, lambda data: {**data, "plugins": {"pinned": entry}})
     directory = env.paths.plugins_dir / "pinned"
@@ -299,7 +299,7 @@ def test_remove_never_follows_a_linked_plugin_directory(env, tmp_path) -> None:
 
 
 def test_remove_takes_only_plugin_ids(env) -> None:
-    with pytest.raises(ActlError) as caught:
+    with pytest.raises(OrberadError) as caught:
         ops.remove(env.paths, env.config(), "../state")
     assert caught.value.code == "manifest"
 
@@ -320,7 +320,7 @@ def test_remove_with_dependants_and_purge(env) -> None:
     assert done["purged"] and "[plugins.base]" in done["config"]
     assert not state.exists() and settings.read()["items"] == {"top": {"b": 2}}
     assert not env.enabled("top") and "base" not in env.lock()["plugins"]
-    assert (env.trees / "actl-base" / "plugin.toml").exists()  # a linked directory stays
+    assert (env.trees / "orberad-base" / "plugin.toml").exists()  # a linked directory stays
 
 
 def test_remove_leaves_config_plugins_to_the_config(env) -> None:
@@ -356,7 +356,7 @@ def test_a_check_runs_only_after_agreement(env, monkeypatch, tmp_path) -> None:
 
 
 def test_the_packages_of_an_enabled_plugin_are_tried_and_written(env, monkeypatch) -> None:
-    from agentctl_core.plugins import pydeps, pyenv
+    from orberad.plugins import pydeps, pyenv
 
     env.add("mine", extra='[python]\ndependencies = ["packaging"]\n')
     ops.disable(env.paths, env.config(), ["mine"])

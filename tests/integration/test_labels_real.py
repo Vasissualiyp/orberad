@@ -14,12 +14,12 @@ from typing import Any
 
 import pytest
 
-from agentctl_core.kernel.paths import Paths
-from agentctl_core.testing.tmux import wait_for
-from agentctl_core.tmux.server import default_server
+from orberad.kernel.paths import Paths
+from orberad.testing.tmux import wait_for
+from orberad.tmux.server import default_server
 
 KEY = "fake-000000000001"
-ACTL = [sys.executable, "-P", "-m", "agentctl_core"]
+ORBERAD = [sys.executable, "-P", "-m", "orberad"]
 CLAIMS = [
     {"surface": "web", "human": True, "agent": None, "role": "owner"},
     {"surface": "plugin:planner", "human": False, "agent": None, "role": "owner"},
@@ -35,21 +35,21 @@ def work(real_tmux_bin: str, tmp_path: Path) -> Iterator[Path]:
 
 
 def run(how: str, work: Path, *argv: str, given: str = "") -> tuple[int, str]:
-    """(exit code, what it said) of `actl` run by "key", "harness" or "hidden"."""
-    env = {k: v for k, v in os.environ.items() if k != "ACTL_AGENT"}
+    """(exit code, what it said) of `orberad` run by "key", "harness" or "hidden"."""
+    env = {k: v for k, v in os.environ.items() if k != "ORBERAD_AGENT"}
     if how == "key":
-        env["ACTL_AGENT"] = KEY
+        env["ORBERAD_AGENT"] = KEY
     if how == "hidden":  # no key, and no kin: the shell that started it is gone
         said, code = work.parent / "said", work.parent / "code"
         code.unlink(missing_ok=True)
         (work.parent / "given").write_text(given)
         inner = '(setsid "$@" <given >said 2>&1; echo $? >code.new; mv code.new code) &'
         subprocess.run(
-            ["sh", "-c", inner, "sh", *ACTL, *argv], cwd=work.parent, env=env, check=True
+            ["sh", "-c", inner, "sh", *ORBERAD, *argv], cwd=work.parent, env=env, check=True
         )
         wait_for(code.exists, timeout=60)
         return int(code.read_text()), said.read_text()
-    command = [*ACTL, *argv]
+    command = [*ORBERAD, *argv]
     if how == "harness":  # `exit` keeps the shell, whose name is the harness's, above it
         command = ["claude", "-c", '"$@"; exit $?', "sh", *command]
     program = "/bin/sh" if how == "harness" else None
@@ -75,7 +75,7 @@ def new(how: str, work: Path, *more: str) -> tuple[int, dict]:
 def node(how: str, work: Path, actor: dict, op: str = "start", **payload: Any) -> dict:
     sent = {"v": 1, "op": op, "from": "box2", "payload": {**payload, "actor": actor}}
     _, said = run(how, work, "node", "call", op, given=json.dumps(sent))
-    (line,) = [row for row in said.splitlines() if row.startswith("ACTL-NODE ")]
+    (line,) = [row for row in said.splitlines() if row.startswith("ORBERAD-NODE ")]
     return json.loads(line.split(" ", 2)[2])
 
 

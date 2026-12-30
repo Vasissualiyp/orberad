@@ -10,8 +10,8 @@ from typing import Any
 import pytest
 from playwright.sync_api import expect
 
-from agentctl_core.testing import browser
-from agentctl_core.web.fixture import agent_refs
+from orberad.testing import browser
+from orberad.web.fixture import agent_refs
 
 from .conftest import (
     App,
@@ -31,7 +31,7 @@ from .conftest import (
     wait_idle,
 )
 
-STATIC = Path(__file__).parents[2] / "src" / "agentctl_core" / "web" / "static"
+STATIC = Path(__file__).parents[2] / "src" / "orberad" / "web" / "static"
 # these need the key dispatcher and the filter's fields, not the plain first versions of both
 needs_keys = pytest.mark.skipif(
     not (STATIC / "shell" / "keys-logic.js").exists(), reason="no command dispatcher"
@@ -54,7 +54,7 @@ PLUGIN = """
 from pathlib import Path
 from typing import Any
 
-from agentctl_core.kernel.contrib import AssetBundle
+from orberad.kernel.contrib import AssetBundle
 
 
 class Plugin:
@@ -311,7 +311,7 @@ def test_subagents_nest_under_their_parent(app: App) -> None:
         order = shown_refs(page)
         at = order.index(refs["parent"])
         assert set(order[at + 1 : at + 3]) == {refs["subagent"], refs["subagent2"]}
-        assert page.evaluate("() => localStorage['actl.list.kids']") == f'["{refs["parent"]}"]'
+        assert page.evaluate("() => localStorage['orberad.list.kids']") == f'["{refs["parent"]}"]'
 
 
 def test_sections_fold_and_the_choice_is_kept(app: App) -> None:
@@ -452,7 +452,7 @@ class TestPlugin:
             "PYTHONPATH": os.pathsep.join(
                 filter(None, [str(package.parent), os.environ.get("PYTHONPATH")])
             ),
-            "ACTL_CONTRIB": "badger_plugin:CONTRIBUTOR",
+            "ORBERAD_CONTRIB": "badger_plugin:CONTRIBUTOR",
         }
 
     def test_the_badges_of_a_plugin_are_on_the_cards(self, app: App) -> None:
@@ -521,7 +521,7 @@ def test_the_draft_chip_is_whole_or_gone(app: App, size) -> None:
         page.locator(".card").first.wait_for()
         ref = shown_refs(page)[0]
         page.evaluate(
-            "ref => localStorage.setItem('actl.drafts',"
+            "ref => localStorage.setItem('orberad.drafts',"
             " JSON.stringify({[ref]: {t: 'half a thought', at: Date.now()}}))",
             ref,
         )

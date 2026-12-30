@@ -7,19 +7,19 @@ from collections.abc import Iterator
 
 import pytest
 
-from agentctl_core.agents import records
-from agentctl_core.kernel.boot import boot
-from agentctl_core.kernel.clock import iso, parse
-from agentctl_core.kernel.config import Config
-from agentctl_core.kernel.corepoints import CorePoints
-from agentctl_core.kernel.errors import Refused
-from agentctl_core.kernel.types import Event
-from agentctl_core.model.types import Agent, TimelineEvent
-from agentctl_core.testing.agents import make_context
-from agentctl_core.timeline.contrib import Timeline, index_pass, retention_pass
+from orberad.agents import records
+from orberad.kernel.boot import boot
+from orberad.kernel.clock import iso, parse
+from orberad.kernel.config import Config
+from orberad.kernel.corepoints import CorePoints
+from orberad.kernel.errors import Refused
+from orberad.kernel.types import Event
+from orberad.model.types import Agent, TimelineEvent
+from orberad.testing.agents import make_context
+from orberad.timeline.contrib import Timeline, index_pass, retention_pass
 
 # `timeline.query` is the package's function; the module is wanted here.
-query = importlib.import_module("agentctl_core.timeline.query")
+query = importlib.import_module("orberad.timeline.query")
 
 BASE = 1_767_348_000.0  # 2026-01-02T10:00:00Z
 WINDOW = (BASE - 100, BASE + 1000)
@@ -197,7 +197,7 @@ def test_progress_counts_lines(context, monkeypatch: pytest.MonkeyPatch) -> None
     big(context, 6000)
     index = query.open_index()
     clock = iter(range(0, 10_000))
-    from agentctl_core.timeline import index as module
+    from orberad.timeline import index as module
 
     monkeypatch.setattr(module.time, "monotonic", lambda: float(next(clock)))
     seen: list = []
@@ -252,7 +252,7 @@ def test_the_contributor_and_its_workers(context, tmp_path) -> None:
 
 
 def test_plugin_kinds_reach_the_index(context) -> None:
-    from agentctl_core.kernel.contrib import TimelineKind
+    from orberad.kernel.contrib import TimelineKind
 
     class Plugin:
         id = owner = "sample"

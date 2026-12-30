@@ -14,10 +14,10 @@ from typing import Any
 import pytest
 from playwright.sync_api import expect
 
-from agentctl_core import agents
-from agentctl_core.agents import records
-from agentctl_core.model.types import Actor, Answer, StartSpec
-from agentctl_core.testing import browser, web
+from orberad import agents
+from orberad.agents import records
+from orberad.model.types import Actor, Answer, StartSpec
+from orberad.testing import browser, web
 
 from .conftest import menu_item, sheet, toast
 
@@ -100,7 +100,7 @@ def test_a_message_with_a_reference_shows_once_and_an_equal_one_beside_it(
     agent: tuple[str, str],
 ) -> None:
     path = os.pathsep.join(filter(None, [str(TESTS), os.environ.get("PYTHONPATH")]))
-    env = {"PYTHONPATH": path, "ACTL_CONTRIB": "sample_ext.h:CONTRIBUTOR"}
+    env = {"PYTHONPATH": path, "ORBERAD_CONTRIB": "sample_ext.h:CONTRIBUTOR"}
     with web.ServerProcess(env=env) as server, browser.browser_page() as page:
         watch = browser.watch_console(page)
         browser.paired_page(server, page)

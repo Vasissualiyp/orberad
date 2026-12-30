@@ -8,13 +8,13 @@ from dataclasses import dataclass, replace
 
 import pytest
 
-from agentctl_core.agents import records
-from agentctl_core.kernel.clock import FakeClock, iso, parse
-from agentctl_core.kernel.errors import Refused
-from agentctl_core.model.codec import to_dict
-from agentctl_core.model.types import Card, Fleet, Group, Page, Registry, TimelineEvent
-from agentctl_core.testing.agents import make_context
-from agentctl_core.timeline import groupmap, remote
+from orberad.agents import records
+from orberad.kernel.clock import FakeClock, iso, parse
+from orberad.kernel.errors import Refused
+from orberad.model.codec import to_dict
+from orberad.model.types import Card, Fleet, Group, Page, Registry, TimelineEvent
+from orberad.testing.agents import make_context
+from orberad.timeline import groupmap, remote
 
 NOW = 1_767_268_800.0
 HOSTS = '[[hosts]]\nname = "box2"\n[[hosts]]\nname = "box3"\n'
@@ -140,12 +140,12 @@ class World:
 
 @pytest.fixture
 def world(tmp_path, monkeypatch):
-    config = tmp_path / "actl" / "config"
+    config = tmp_path / "orberad" / "config"
     config.mkdir(parents=True)
     (config / "config.toml").write_text(HOSTS)
     restore = records.use(make_context(tmp_path, clock=FakeClock(NOW)))
     w = World()
-    query = types.ModuleType("agentctl_core.timeline.query")
+    query = types.ModuleType("orberad.timeline.query")
     query.Scope, query.parse_scope, query.parse_window = Scope, parse_scope, parse_window
     query.encode_cursor = lambda t, ident: f"{t:.6f}|{ident}"
     query.decode_cursor = lambda text: (float(text.split("|")[0]), text.split("|")[1])

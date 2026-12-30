@@ -4,8 +4,8 @@ import threading
 
 import pytest
 
-from agentctl_core.auth.challenges import ChallengeStore
-from agentctl_core.kernel.clock import FakeClock
+from orberad.auth.challenges import ChallengeStore
+from orberad.kernel.clock import FakeClock
 
 MADE_FOR = {"purpose": "login", "origin": "http://localhost:8790", "rp_id": "localhost"}
 

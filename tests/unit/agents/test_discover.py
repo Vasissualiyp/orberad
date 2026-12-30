@@ -4,14 +4,14 @@ import socket
 
 import pytest
 
-from agentctl_core import agents
-from agentctl_core.agents import watch
-from agentctl_core.kernel import config
-from agentctl_core.kernel.errors import Refused
-from agentctl_core.model.types import Actor
-from agentctl_core.tmux.panes import PaneInfo
+from orberad import agents
+from orberad.agents import watch
+from orberad.kernel import config
+from orberad.kernel.errors import Refused
+from orberad.model.types import Actor
+from orberad.tmux.panes import PaneInfo
 
-discover = importlib.import_module("agentctl_core.agents.discover")
+discover = importlib.import_module("orberad.agents.discover")
 
 
 def pane(number: int, command: str, activity: int = 1) -> PaneInfo:
@@ -29,7 +29,7 @@ def extra(env, tmp_path, monkeypatch):
         f'[discover]\nextra_sockets = ["{path}", "/nonexistent"]\n'
     )
     env.ctx.config = config.load(env.ctx.paths)
-    from agentctl_core.testing.agents import FakeTmux
+    from orberad.testing.agents import FakeTmux
 
     fake = FakeTmux(path)
     fake.run = lambda *args: "node: opencode session\n"

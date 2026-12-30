@@ -10,7 +10,7 @@ from .conftest import App, mouse_drag, toast
 
 # a card to drag: the New page holds none, so the test makes a source of its own
 _SOURCE = """async (ref) => {
-  const sdk = await import('@actl/sdk');
+  const sdk = await import('@orberad/sdk');
   const card = sdk.state.get().fleet.cards[ref];
   const source = document.createElement('button');
   source.className = 'drag-source';

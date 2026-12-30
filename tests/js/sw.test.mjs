@@ -7,10 +7,7 @@ import test from 'node:test';
 import vm from 'node:vm';
 
 const read = (name) =>
-  readFileSync(
-    new URL(`../../src/agentctl_core/web/static/notify/${name}`, import.meta.url),
-    'utf8',
-  );
+  readFileSync(new URL(`../../src/orberad/web/static/notify/${name}`, import.meta.url), 'utf8');
 const source =
   read('swlogic.js').replace(/^export /gm, '') + read('sw.js').replaceAll('__BUILD__', 'testbuild');
 // objects made inside the vm have another realm's prototypes
@@ -149,7 +146,7 @@ test('malformed or empty pushes still show something', async () => {
   for (const event of events) {
     const w = worker();
     await w.fire('push', event);
-    assert.equal(w.shown[0].title, 'agentctl');
+    assert.equal(w.shown[0].title, 'Orberad');
     assert.equal(w.shown[0].options.body, 'Open the app');
   }
 });
@@ -178,7 +175,7 @@ test('click: Mark seen posts with the CSRF token and the state it saw; nothing o
   const [path, , body, headers] = posts(w)[0];
   assert.equal(path, '/api/agents/box1/a1/seen');
   assert.deepEqual(JSON.parse(body), { expect_since: 'S' });
-  assert.equal(headers['x-actl-csrf'], 'CSRF');
+  assert.equal(headers['x-orberad-csrf'], 'CSRF');
   assert.deepEqual([w.posted, w.opened, w.calls], [[], [], []]);
 });
 

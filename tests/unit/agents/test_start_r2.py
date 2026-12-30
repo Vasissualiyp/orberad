@@ -4,11 +4,11 @@ from pathlib import Path
 
 import pytest
 
-from agentctl_core.kernel import config
-from agentctl_core.kernel.errors import HarnessError, Refused
-from agentctl_core.model.types import Actor, Launch
+from orberad.kernel import config
+from orberad.kernel.errors import HarnessError, Refused
+from orberad.model.types import Actor, Launch
 
-start_module = importlib.import_module("agentctl_core.agents.start")
+start_module = importlib.import_module("orberad.agents.start")
 
 
 def configure(env, text: str) -> None:
@@ -24,7 +24,7 @@ def test_no_value_reaches_the_tmux_command(env) -> None:
     assert window["env"] == {} and secret not in " ".join(window["argv"])
     script = (Path(rec.run_dir) / "launch.sh").read_text()
     assert f"export TOKEN={shlex.quote(secret)}\n" in script
-    assert script.index("export ACTL_AGENT=") < script.index("\nexec ")
+    assert script.index("export ORBERAD_AGENT=") < script.index("\nexec ")
 
 
 def test_a_variable_name_the_shell_cannot_export_is_refused(env) -> None:
@@ -82,7 +82,7 @@ def test_a_denied_model_is_refused_before_anything_is_created(env, monkeypatch) 
 def test_the_pretrust_marker(env, kind, setting, actor, marked) -> None:
     configure(env, f"[harness.claude]\npretrust = {setting}\n")
     env.harness.id = kind
-    from agentctl_core.testing.agents import install_harness
+    from orberad.testing.agents import install_harness
 
     restore = install_harness(env.harness)
     try:

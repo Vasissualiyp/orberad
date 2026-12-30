@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from agentctl_core.auth import client_key
+from orberad.auth import client_key
 
 
 @pytest.mark.parametrize(

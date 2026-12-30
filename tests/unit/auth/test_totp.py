@@ -3,8 +3,8 @@ from urllib.parse import parse_qs, urlsplit
 
 import pytest
 
-from agentctl_core.auth import totp
-from agentctl_core.auth.types import PAIR_ALPHABET
+from orberad.auth import totp
+from orberad.auth.types import PAIR_ALPHABET
 
 # The SHA1 secret of the RFC 6238 test vectors.
 SECRET = base64.b32encode(b"12345678901234567890").decode()
@@ -35,10 +35,10 @@ def test_a_new_secret_is_160_bits_of_base32_without_padding() -> None:
 def test_the_link_names_the_account_and_the_parameters() -> None:
     link = urlsplit(totp.uri("ABCD", "owner@box1.example.com"))
     assert (link.scheme, link.netloc) == ("otpauth", "totp")
-    assert link.path == "/agentctl-core:owner@box1.example.com"
+    assert link.path == "/orberad:owner@box1.example.com"
     assert parse_qs(link.query) == {
         "secret": ["ABCD"],
-        "issuer": ["agentctl-core"],
+        "issuer": ["orberad"],
         "algorithm": ["SHA1"],
         "digits": ["6"],
         "period": ["30"],

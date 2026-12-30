@@ -14,12 +14,12 @@ from typing import Any
 
 import pytest
 
-from agentctl_core import builtin, entry
-from agentctl_core.harness import registry
-from agentctl_core.kernel.boot import Booted, boot
-from agentctl_core.kernel.config import Config
-from agentctl_core.kernel.errors import ConfigError, HarnessError
-from agentctl_core.kernel.paths import Paths
+from orberad import builtin, entry
+from orberad.harness import registry
+from orberad.kernel.boot import Booted, boot
+from orberad.kernel.config import Config
+from orberad.kernel.errors import ConfigError, HarnessError
+from orberad.kernel.paths import Paths
 
 # (module, class, id, owner) in the order of the contract
 TABLE = [
@@ -60,7 +60,7 @@ def stand_in(module: str, name: str, ident: str, owner: str) -> types.ModuleType
 def parts(monkeypatch: pytest.MonkeyPatch) -> None:
     """Real contributor classes where they exist, stand-ins elsewhere."""
     for module, name, ident, owner in [*TABLE, FIXTURE_ROW]:
-        full = f"agentctl_core.{module}"
+        full = f"orberad.{module}"
         exists = importlib.util.find_spec(full) is not None
         if not exists or not hasattr(importlib.import_module(full), name):
             monkeypatch.setitem(sys.modules, full, stand_in(full, name, ident, owner))
@@ -136,7 +136,7 @@ def test_the_fixture_takes_the_place_of_the_real_backend() -> None:
 
 
 def test_the_fixture_arguments_are_passed_on(monkeypatch: pytest.MonkeyPatch) -> None:
-    full = "agentctl_core.web.fixture"
+    full = "orberad.web.fixture"
     monkeypatch.setitem(sys.modules, full, stand_in(full, "Fixture", "fixture", "fixture"))
     found = make(backend="fixture", fixture={"seed": 3, "clock": "manual", "speed": 2.0})
     assert found[-2].kwargs == {"seed": 3, "clock": "manual", "speed": 2.0}
@@ -144,7 +144,7 @@ def test_the_fixture_arguments_are_passed_on(monkeypatch: pytest.MonkeyPatch) ->
 
 def test_extras_come_from_objects_then_config_then_environment(plugins: str) -> None:
     config = Config({"plugins": {"extra": [f"{plugins}:two", f"{plugins}:factory"]}})
-    env = {"ACTL_CONTRIB": f" {plugins}:Klass , ,{plugins}:Cls"}
+    env = {"ORBERAD_CONTRIB": f" {plugins}:Klass , ,{plugins}:Cls"}
     direct = stand_in("m", "D", "direct", "direct").D()
     found = make(config=config, env=env, extra=[direct])
     assert ids(extras(found)) == ["direct", "two-a", "two-b", "made", "called", "cls"]
@@ -153,7 +153,7 @@ def test_extras_come_from_objects_then_config_then_environment(plugins: str) -> 
 
 
 def test_no_extras_without_config_or_environment() -> None:
-    assert extras(make(env={"ACTL_CONTRIB": ""})) == []
+    assert extras(make(env={"ORBERAD_CONTRIB": ""})) == []
 
 
 @pytest.mark.parametrize(
@@ -171,7 +171,7 @@ def test_no_extras_without_config_or_environment() -> None:
     ],
 )
 def test_a_bad_entry_is_a_failed_boot_entry(plugins: str, entry_: str, reason: str) -> None:
-    found = make(env={"ACTL_CONTRIB": f"{entry_},{plugins}:one"})
+    found = make(env={"ORBERAD_CONTRIB": f"{entry_},{plugins}:one"})
     report = boot_report(found)
     owner, status, text = report[entry_]
     assert (owner, status) == ("unknown", "failed") and reason in text
@@ -179,7 +179,7 @@ def test_a_bad_entry_is_a_failed_boot_entry(plugins: str, entry_: str, reason: s
 
 
 def test_one_bad_item_of_a_list_leaves_the_others(plugins: str) -> None:
-    report = boot_report(make(env={"ACTL_CONTRIB": f"{plugins}:mixed"}))
+    report = boot_report(make(env={"ORBERAD_CONTRIB": f"{plugins}:mixed"}))
     assert report["ok-item"][1] == "ok"
     assert "not a contributor" in report[f"{plugins}:mixed#2"][2]
     assert "not a plugin id" in report[f"{plugins}:mixed#3"][2]
@@ -209,8 +209,8 @@ def test_disabled_owners() -> None:
 
 def test_light_contributors_import_no_third_party_module() -> None:
     code = (
-        "import sys; from agentctl_core import builtin; "
-        "from agentctl_core.kernel.config import Config; "
+        "import sys; from orberad import builtin; "
+        "from orberad.kernel.config import Config; "
         "builtin.light_contributors(config=Config({}, ()), env={}); "
         "bad = [m for m in ('starlette', 'uvicorn', 'cryptography', 'fido2', 'segno', "
         "'textual') if m in sys.modules]; print(bad)"
@@ -259,10 +259,10 @@ def cli(monkeypatch: pytest.MonkeyPatch) -> list[tuple[str, Any]]:
         return 0
 
     for name, attributes in (("main", {"run": run}), ("version", {"run": version})):
-        made = types.ModuleType(f"agentctl_core.cli.{name}")
+        made = types.ModuleType(f"orberad.cli.{name}")
         made.__dict__.update(attributes)
         monkeypatch.setitem(sys.modules, made.__name__, made)
-        package = importlib.import_module("agentctl_core.cli")
+        package = importlib.import_module("orberad.cli")
         monkeypatch.setattr(package, name, made, raising=False)
     return seen
 
@@ -287,10 +287,10 @@ def test_a_command_boots_and_reaches_the_command_line(
     asked = only_points(monkeypatch)
     (isolated / "config").mkdir(parents=True)
     (isolated / "config" / "config.toml").write_text('[plugins]\ndisabled = ["one"]\n')
-    monkeypatch.setenv("ACTL_CONTRIB", f"{plugins}:one")
+    monkeypatch.setenv("ORBERAD_CONTRIB", f"{plugins}:one")
     assert entry.main(["ls", "--json"]) == 7
     ((_, (argv, booted)),) = cli
-    assert argv == ["ls", "--json"] and asked[0]["env"]["ACTL_CONTRIB"]
+    assert argv == ["ls", "--json"] and asked[0]["env"]["ORBERAD_CONTRIB"]
     assert [(e.id, e.reason) for e in booted.report[1:]] == [("one", "disabled in config")]
 
 
@@ -330,14 +330,14 @@ def test_a_broken_config_is_one_line_and_exit_2(
     if as_json:
         assert json.loads(err)["code"] == "config"
     else:
-        assert err.startswith("actl: ")
+        assert err.startswith("orberad: ")
 
 
 CHATTY = """
 import subprocess, sys
-from agentctl_core import entry
-from agentctl_core.hosts import node
-from agentctl_core.mcp import server
+from orberad import entry
+from orberad.hosts import node
+from orberad.mcp import server
 
 def chatty(*streams):
     print("chatter from a plugin")

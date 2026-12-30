@@ -5,9 +5,9 @@ from pathlib import Path
 
 import pytest
 
-from agentctl_core.kernel.errors import TmuxError
-from agentctl_core.testing.tmux import FakeRunner
-from agentctl_core.tmux import TmuxServer
+from orberad.kernel.errors import TmuxError
+from orberad.testing.tmux import FakeRunner
+from orberad.tmux import TmuxServer
 
 
 @pytest.fixture
@@ -33,7 +33,7 @@ def test_long_or_multi_line_text_is_pasted(
     server.send_text("%1", text)
     load, paste = runner.commands
     name = load[2]
-    assert re.fullmatch(r"actl-[0-9a-f]{32}", name)
+    assert re.fullmatch(r"orberad-[0-9a-f]{32}", name)
     assert load == ["load-buffer", "-b", name, "-"]
     assert runner.inputs[0] == text.encode()
     assert paste == ["paste-buffer", "-d", "-p", "-b", name, "-t", "%1"]

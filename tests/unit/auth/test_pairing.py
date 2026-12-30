@@ -7,11 +7,11 @@ import threading
 
 import pytest
 
-from agentctl_core.auth.pairing import MAX_FAILS, Pairing, link
-from agentctl_core.auth.types import PAIR_ALPHABET
-from agentctl_core.kernel.clock import FakeClock
-from agentctl_core.kernel.errors import Refused
-from agentctl_core.kernel.paths import Paths
+from orberad.auth.pairing import MAX_FAILS, Pairing, link
+from orberad.auth.types import PAIR_ALPHABET
+from orberad.kernel.clock import FakeClock
+from orberad.kernel.errors import Refused
+from orberad.kernel.paths import Paths
 
 WRONG = "22222222"
 

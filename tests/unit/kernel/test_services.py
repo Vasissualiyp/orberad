@@ -1,7 +1,7 @@
 import pytest
 
-from agentctl_core.kernel.errors import FrozenError, PointError, ServiceMissing
-from agentctl_core.kernel.services import Services
+from orberad.kernel.errors import FrozenError, PointError, ServiceMissing
+from orberad.kernel.services import Services
 
 
 @pytest.fixture

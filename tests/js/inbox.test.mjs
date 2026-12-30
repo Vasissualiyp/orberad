@@ -2,11 +2,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { bulkPlan, inboxRows } from '../../src/agentctl_core/web/static/agents/inbox/model.js';
-import { arrange, pinnedOrder } from '../../src/agentctl_core/web/static/agents/inbox/order.js';
-import { kindOf, saidOf } from '../../src/agentctl_core/web/static/agents/inbox/row.js';
-import { register } from '../../src/agentctl_core/web/static/builtins/inbox.js';
-import { createPoints, withCorePoints } from '../../src/agentctl_core/web/static/kernel/points.js';
+import { bulkPlan, inboxRows } from '../../src/orberad/web/static/agents/inbox/model.js';
+import { arrange, pinnedOrder } from '../../src/orberad/web/static/agents/inbox/order.js';
+import { kindOf, saidOf } from '../../src/orberad/web/static/agents/inbox/row.js';
+import { register } from '../../src/orberad/web/static/builtins/inbox.js';
+import { createPoints, withCorePoints } from '../../src/orberad/web/static/kernel/points.js';
 import { installDom } from './fakedom.mjs';
 
 const card = (ref, word, minute, more = {}) => ({
@@ -129,7 +129,7 @@ test('the built-in commands of the inbox act on the handle', () => {
 });
 
 test('the marks of the inbox run the agent actions, as the list does', async () => {
-  const sdk = await import('../../src/agentctl_core/web/static/sdk/index.js');
+  const sdk = await import('../../src/orberad/web/static/sdk/index.js');
   const points = withCorePoints(createPoints());
   register(points);
   const ran = [];
@@ -160,8 +160,8 @@ test('an empty fleet says that nothing needs you', async (t) => {
     setItem: (key, value) => stored.set(key, value),
   });
   const el = installDom();
-  const { createInbox } = await import('../../src/agentctl_core/web/static/agents/inbox/index.js');
-  const { state } = await import('../../src/agentctl_core/web/static/sdk/index.js');
+  const { createInbox } = await import('../../src/orberad/web/static/agents/inbox/index.js');
+  const { state } = await import('../../src/orberad/web/static/sdk/index.js');
   const fleet = state.slice('fleet');
   fleet.set({ ...fleet.get(), loaded: true });
   t.mock.method(globalThis, 'setInterval', () => 0);

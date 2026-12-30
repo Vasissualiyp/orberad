@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createPoints, withCorePoints } from '../../src/agentctl_core/web/static/kernel/points.js';
+import { createPoints, withCorePoints } from '../../src/orberad/web/static/kernel/points.js';
 
-const at = '../../src/agentctl_core/web/static/builtins/';
+const at = '../../src/orberad/web/static/builtins/';
 const { register: workspaces } = await import(`${at}workspaces.js`);
 const { register: timeline } = await import(`${at}timeline.js`);
 

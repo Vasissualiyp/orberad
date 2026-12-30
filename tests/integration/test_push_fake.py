@@ -6,10 +6,10 @@ import time
 
 import pytest
 
-from agentctl_core.agents import records
-from agentctl_core.model.types import Actor, StartSpec
-from agentctl_core.testing import web
-from agentctl_core.testing.fakepush import FakePush
+from orberad.agents import records
+from orberad.model.types import Actor, StartSpec
+from orberad.testing import web
+from orberad.testing.fakepush import FakePush
 
 
 @pytest.fixture
@@ -29,7 +29,7 @@ def until(done, timeout=20.0):
 
 
 def start(context, tmp_path, name):
-    from agentctl_core import agents
+    from orberad import agents
 
     spec = StartSpec(kind="fake", cwd=str(tmp_path), name=name, actor=Actor("cli", human=True))
     rec = agents.start(spec)
@@ -39,7 +39,7 @@ def start(context, tmp_path, name):
 
 def test_a_question_is_pushed(context, tmp_path):
     refs = [start(context, tmp_path, name) for name in ("alice-one", "alice-two", "alice-three")]
-    with FakePush() as push, web.ServerProcess(env={"ACTL_PUSH_LOOPBACK": "1"}) as server:
+    with FakePush() as push, web.ServerProcess(env={"ORBERAD_PUSH_LOOPBACK": "1"}) as server:
         http = web.pair(server.url, server.pair_link)
         private, p256dh, auth = push.browser_keys()
         sub = {"endpoint": push.endpoint("t"), "keys": {"p256dh": p256dh, "auth": auth}}

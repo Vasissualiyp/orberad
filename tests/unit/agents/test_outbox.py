@@ -3,10 +3,10 @@ import tempfile
 
 import pytest
 
-from agentctl_core.agents import outbox
-from agentctl_core.kernel.errors import NotFound, Refused
-from agentctl_core.model import ids
-from agentctl_core.model.types import Actor
+from orberad.agents import outbox
+from orberad.kernel.errors import NotFound, Refused
+from orberad.model import ids
+from orberad.model.types import Actor
 
 
 def itself(rec) -> Actor:
@@ -22,7 +22,7 @@ def refused(code, call):
 def test_list_and_open(env, monkeypatch) -> None:
     rec = env.start()
     assert outbox.outbox_list(rec) == ()
-    box = env.project / ".actl" / "outbox"
+    box = env.project / ".orberad" / "outbox"
     (box / "sub").mkdir(parents=True)
     for name in ("good.txt", ".hidden", "big.bin"):
         (box / name).write_bytes(b"12345" if name == "big.bin" else b"abc")
@@ -45,12 +45,12 @@ def test_publish(env, tmp_path, monkeypatch) -> None:
     monkeypatch.setattr(tempfile, "tempdir", str(tmp_path / "temp"))
     (env.project / "r.txt").write_text("hi")
     done = outbox.outbox_publish("r.txt", actor=itself(rec))
-    assert done == {"name": "r.txt", "bytes": 2, "rel": ".actl/outbox/r.txt"}
+    assert done == {"name": "r.txt", "bytes": 2, "rel": ".orberad/outbox/r.txt"}
     assert outbox.outbox_publish("r.txt", actor=itself(rec))["name"] == "r-1.txt"
     assert any("agent.published" in line for line in env.journal())
     (tmp_path / "outside").write_text("no")
     (env.project / "way-out").symlink_to(tmp_path / "outside")
-    for path in (str(tmp_path / "outside"), "way-out", ".actl/outbox/r.txt", "none", "."):
+    for path in (str(tmp_path / "outside"), "way-out", ".orberad/outbox/r.txt", "none", "."):
         refused("bad_request", lambda path=path: outbox.outbox_publish(path, actor=itself(rec)))
     (tmp_path / "temp" / "t").write_text("x")
     moved = outbox.outbox_publish(str(tmp_path / "temp" / "t"), actor=itself(rec), move=True)

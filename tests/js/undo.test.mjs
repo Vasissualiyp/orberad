@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { createUndo } from '../../src/agentctl_core/web/static/kernel/undo.js';
+import { createUndo } from '../../src/orberad/web/static/kernel/undo.js';
 
 test('the newest is taken back first, and each only once', async () => {
   const done = [];

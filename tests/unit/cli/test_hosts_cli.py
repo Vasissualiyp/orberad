@@ -1,4 +1,4 @@
-"""`actl hosts`: the list, `check` and `setup`, with a fake ssh and a real node."""
+"""`orberad hosts`: the list, `check` and `setup`, with a fake ssh and a real node."""
 
 from __future__ import annotations
 
@@ -11,20 +11,20 @@ from types import SimpleNamespace
 
 import pytest
 
-from agentctl_core.agents import rails, records
-from agentctl_core.auth.contrib import Auth
-from agentctl_core.cli import main
-from agentctl_core.cli.contrib import COMMANDS, Commands
-from agentctl_core.harness.contrib import Harnesses
-from agentctl_core.hosts import fleet, node
-from agentctl_core.kernel.boot import boot
-from agentctl_core.kernel.contrib import CliCommand
-from agentctl_core.kernel.corepoints import CorePoints
-from agentctl_core.kernel.errors import Refused
-from agentctl_core.testing import fakessh
-from agentctl_core.testing.agents import FakeTmux, make_context
+from orberad.agents import rails, records
+from orberad.auth.contrib import Auth
+from orberad.cli import main
+from orberad.cli.contrib import COMMANDS, Commands
+from orberad.harness.contrib import Harnesses
+from orberad.hosts import fleet, node
+from orberad.kernel.boot import boot
+from orberad.kernel.contrib import CliCommand
+from orberad.kernel.corepoints import CorePoints
+from orberad.kernel.errors import Refused
+from orberad.testing import fakessh
+from orberad.testing.agents import FakeTmux, make_context
 
-NODE = 'node = ["python3", "-P", "-m", "agentctl_core"]'
+NODE = 'node = ["python3", "-P", "-m", "orberad"]'
 CONFIG = f"""\
 [[hosts]]
 name = "box2"
@@ -52,7 +52,7 @@ class Extra:
 
     def register(self, api) -> None:
         if "hosts" not in dict(COMMANDS):
-            command = CliCommand("hosts", "machines", "agentctl_core.cli.hosts:Command")
+            command = CliCommand("hosts", "machines", "orberad.cli.hosts:Command")
             api.points.contribute("core.cli", command)
 
 
@@ -60,8 +60,8 @@ class Extra:
 def env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[SimpleNamespace]:
     monkeypatch.setattr(rails, "_under_harness", lambda pid, proc: False)
     monkeypatch.setattr(sys, "stdin", io.StringIO())
-    (tmp_path / "actl" / "config").mkdir(parents=True)
-    (tmp_path / "actl" / "config" / "config.toml").write_text(CONFIG)
+    (tmp_path / "orberad" / "config").mkdir(parents=True)
+    (tmp_path / "orberad" / "config" / "config.toml").write_text(CONFIG)
     ctx = make_context(tmp_path, tmux=FakeTmux())
     restore = records.use(ctx)
     fleet.forget()
@@ -139,7 +139,7 @@ def test_fresh_before_ls_is_kept(env, monkeypatch) -> None:
 def test_check_ok_and_down_exit_codes(env) -> None:
     good = env.run("hosts", "check", "box2")
     assert good.status == 0, good.err
-    assert good.out.startswith("box2: ok, actl ") and "protocol 1, tmux " in good.out
+    assert good.out.startswith("box2: ok, orberad ") and "protocol 1, tmux " in good.out
     answer = json.loads(env.run("hosts", "check", "box2", "--json").out)
     assert answer["host"] == "box2" and answer["ok"] and answer["info"]["protocol"] == 1
 
@@ -177,9 +177,10 @@ def test_setup_with_yes_installs(env) -> None:
     done = env.run("hosts", "setup", "box4", "--yes")
     assert done.status == 0, done.err
     assert (
-        done.out.startswith("box4: node ") and "installed at .local/share/actl/node.pyz" in done.out
+        done.out.startswith("box4: node ")
+        and "installed at .local/share/orberad/node.pyz" in done.out
     )
-    assert (env.homes["box4"] / ".local/share/actl/node.pyz").is_file()
+    assert (env.homes["box4"] / ".local/share/orberad/node.pyz").is_file()
     answer = json.loads(env.run("hosts", "setup", "box4", "--json", stdin="y\n").out)
     assert answer["host"] == "box4" and answer["version"] and answer["python"]
 
@@ -188,7 +189,7 @@ def test_check_prints_one_line_whatever_the_node_says(env, monkeypatch) -> None:
     info = {"version": "1\nbox9: ok\x1b[2J", "python": "3", "protocol": 1, "tmux": False}
     monkeypatch.setattr(node, "call", lambda host, op, payload, timeout=20.0: info)
     done = env.run("hosts", "check", "box2")
-    assert done.out == "box2: ok, actl 1 box9: ok, Python 3, protocol 1, tmux no\n"
+    assert done.out == "box2: ok, orberad 1 box9: ok, Python 3, protocol 1, tmux no\n"
 
 
 def test_check_reports_a_machine_that_calls_itself_by_another_name(env, monkeypatch) -> None:

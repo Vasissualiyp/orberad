@@ -3,11 +3,11 @@ from dataclasses import replace
 
 import pytest
 
-from agentctl_core import agents
-from agentctl_core.agents import names, records
-from agentctl_core.kernel import config as configuration
-from agentctl_core.kernel.errors import Ambiguous, NotFound, Refused
-from agentctl_core.model.types import Actor, Agent
+from orberad import agents
+from orberad.agents import names, records
+from orberad.kernel import config as configuration
+from orberad.kernel.errors import Ambiguous, NotFound, Refused
+from orberad.model.types import Actor, Agent
 
 PERSON = Actor("cli", human=True)
 

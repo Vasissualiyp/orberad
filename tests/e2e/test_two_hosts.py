@@ -15,7 +15,7 @@ pytest.importorskip("playwright.sync_api")
 
 from playwright.sync_api import expect
 
-from agentctl_core.testing import browser, twohosts, web
+from orberad.testing import browser, twohosts, web
 
 from .conftest import App, card, get, menu_item, open_agent, post, sheet, toast
 
@@ -95,7 +95,7 @@ def unseen_ssh(th: twohosts.TwoHosts) -> None:
     """From now on the stand-in ssh is no ssh that box2 can see: its requests have no mark."""
     script = th.root / "bin" / "ssh"
     code = (
-        "import sys; from agentctl_core.testing import fakessh as f; "
+        "import sys; from orberad.testing import fakessh as f; "
         "f.RELAY_MARK = f.RELAY_MARK / 'none'; sys.exit(f.main())"
     )
     script.write_text(f'#!/bin/sh\nexec {shlex.quote(sys.executable)} -P -c "{code}" "$@"\n')

@@ -1,6 +1,6 @@
 import pytest
 
-from agentctl_core.mcp import schema, tools
+from orberad.mcp import schema, tools
 
 
 def test_types_bool_not_int() -> None:

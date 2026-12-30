@@ -6,13 +6,13 @@ from urllib.parse import quote
 
 import pytest
 
-from agentctl_core.kernel.clock import iso, parse
-from agentctl_core.kernel.errors import NotFound, Refused
-from agentctl_core.model.types import Page, TimelineEvent, Turn, TurnPage
-from agentctl_core.testing import web
-from agentctl_core.timeline import remote
-from agentctl_core.web.fixture import Fixture
-from agentctl_core.web.routes.contrib import ApiRoutes
+from orberad.kernel.clock import iso, parse
+from orberad.kernel.errors import NotFound, Refused
+from orberad.model.types import Page, TimelineEvent, Turn, TurnPage
+from orberad.testing import web
+from orberad.timeline import remote
+from orberad.web.fixture import Fixture
+from orberad.web.routes.contrib import ApiRoutes
 
 
 def served(backend):
@@ -128,7 +128,7 @@ def test_over_the_made_up_fleet():
 
 
 def test_over_the_real_backend(monkeypatch):
-    from agentctl_core.web.realbackend import AgentsBackend
+    from orberad.web.realbackend import AgentsBackend
 
     def page(scope, window, kinds, limit, cursor):
         if cursor == "bad":
@@ -138,7 +138,7 @@ def test_over_the_real_backend(monkeypatch):
         return Page((event,))
 
     monkeypatch.setattr(remote, "page", page)
-    query = types.ModuleType("agentctl_core.timeline.query")
+    query = types.ModuleType("orberad.timeline.query")
     monkeypatch.setitem(sys.modules, query.__name__, query)
     backend = AgentsBackend.__new__(AgentsBackend)
     backend.subscribe = lambda fn: lambda: None

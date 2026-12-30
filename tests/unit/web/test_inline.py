@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import pytest
 
-from agentctl_core.testing.web import exchange
-from agentctl_core.web.http import Response
-from agentctl_core.web.pipeline import headers
+from orberad.testing.web import exchange
+from orberad.web.http import Response
+from orberad.web.pipeline import headers
 
 
 def _apply(response: Response) -> dict[str, str]:

@@ -5,7 +5,7 @@ import { join, relative } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-const root = fileURLToPath(new URL('../../src/agentctl_core/web/static/', import.meta.url));
+const root = fileURLToPath(new URL('../../src/orberad/web/static/', import.meta.url));
 const files = (dir) =>
   readdirSync(dir, { withFileTypes: true }).flatMap((entry) =>
     entry.isDirectory() ? files(join(dir, entry.name)) : [join(dir, entry.name)],

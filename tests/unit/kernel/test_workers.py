@@ -4,10 +4,10 @@ import time
 
 import pytest
 
-from agentctl_core.kernel.clock import FakeClock
-from agentctl_core.kernel.contrib import Worker
-from agentctl_core.kernel.points import Points
-from agentctl_core.kernel.workers import Supervisor
+from orberad.kernel.clock import FakeClock
+from orberad.kernel.contrib import Worker
+from orberad.kernel.points import Points
+from orberad.kernel.workers import Supervisor
 
 
 def _until(condition, timeout: float = 5.0) -> None:
@@ -42,7 +42,7 @@ def _supervisor(*items: Worker, limit: int = 1000, **options):
     supervisor = Supervisor(
         points,
         clock,
-        logging.getLogger("actl.test"),
+        logging.getLogger("orberad.test"),
         wait=waits,
         on_change=lambda: changes.append(1),
         **options,
@@ -156,9 +156,9 @@ def test_stop_does_not_wait_for_a_stuck_worker() -> None:
     points = Points()
     points.define("core.workers", Worker, owner="core", key="id")
     points.contribute("core.workers", Worker("stuck", lambda stop: release.wait()), owner="core")
-    from agentctl_core.kernel.clock import SystemClock
+    from orberad.kernel.clock import SystemClock
 
-    supervisor = Supervisor(points, SystemClock(), logging.getLogger("actl.test"))
+    supervisor = Supervisor(points, SystemClock(), logging.getLogger("orberad.test"))
     supervisor.start()
     started = time.monotonic()
     supervisor.stop(0.2)

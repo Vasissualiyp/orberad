@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import * as z from '../../src/agentctl_core/web/static/workspaces/zones.js';
+import * as z from '../../src/orberad/web/static/workspaces/zones.js';
 
 const rect = { x: 10, y: 20, w: 200, h: 100 };
 

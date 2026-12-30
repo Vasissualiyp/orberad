@@ -6,13 +6,13 @@ from collections.abc import Callable
 
 import pytest
 
-from agentctl_core.harness.claude import HARNESS, questions
-from agentctl_core.harness.claude import answer as answering
-from agentctl_core.kernel.clock import FakeClock
-from agentctl_core.kernel.errors import HarnessError, Refused
-from agentctl_core.model.types import Agent, Answer, Question, QuestionPart, TmuxLoc
-from agentctl_core.testing.menus import MenuPane
-from agentctl_core.tmux import server as tmux
+from orberad.harness.claude import HARNESS, questions
+from orberad.harness.claude import answer as answering
+from orberad.kernel.clock import FakeClock
+from orberad.kernel.errors import HarnessError, Refused
+from orberad.model.types import Agent, Answer, Question, QuestionPart, TmuxLoc
+from orberad.testing.menus import MenuPane
+from orberad.tmux import server as tmux
 
 PERMISSION = ["Yes", "Yes, and don't ask again for touch commands", "Yes, and switch to auto", "No"]
 

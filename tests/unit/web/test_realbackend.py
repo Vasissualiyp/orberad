@@ -2,15 +2,15 @@
 
 import pytest
 
-from agentctl_core.agents import records
-from agentctl_core.kernel.boot import boot
-from agentctl_core.kernel.bus import Bus
-from agentctl_core.kernel.corepoints import CorePoints
-from agentctl_core.kernel.errors import NotFound, Refused, TmuxError
-from agentctl_core.kernel.types import Event
-from agentctl_core.model.types import Actor, Patch, StartSpec
-from agentctl_core.testing.agents import FakeTmux, InMemoryHarness, install_harness, make_context
-from agentctl_core.web.realbackend import AgentsBackend, RealBackend
+from orberad.agents import records
+from orberad.kernel.boot import boot
+from orberad.kernel.bus import Bus
+from orberad.kernel.corepoints import CorePoints
+from orberad.kernel.errors import NotFound, Refused, TmuxError
+from orberad.kernel.types import Event
+from orberad.model.types import Actor, Patch, StartSpec
+from orberad.testing.agents import FakeTmux, InMemoryHarness, install_harness, make_context
+from orberad.web.realbackend import AgentsBackend, RealBackend
 
 WEB = Actor("web", human=True, device="d1", via="click")
 

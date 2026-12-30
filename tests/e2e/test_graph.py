@@ -15,9 +15,9 @@ pytest.importorskip("playwright.sync_api")
 
 from playwright.sync_api import expect
 
-from agentctl_core import web
-from agentctl_core.testing import browser
-from agentctl_core.web.fixture import agent_refs
+from orberad import web
+from orberad.testing import browser
+from orberad.web.fixture import agent_refs
 
 from .conftest import App, node, post
 
@@ -164,8 +164,8 @@ def test_projects_subagents_and_the_filter(app: App) -> None:
 def test_a_phone(app: App) -> None:
     def far_off(page: Any) -> None:
         page.add_init_script(
-            "if (!localStorage.getItem('actl.graph.view')) localStorage.setItem("
-            "'actl.graph.view', JSON.stringify({x: 40, y: 40, k: 0.3, fitted: false}))"
+            "if (!localStorage.getItem('orberad.graph.view')) localStorage.setItem("
+            "'orberad.graph.view', JSON.stringify({x: 40, y: 40, k: 0.3, fitted: false}))"
         )
 
     with opened(app, browser.PHONE, far_off) as page:
@@ -224,7 +224,7 @@ def test_a_tap_on_a_phone(app: App) -> None:
 
 def test_two_hundred_agents_render_at_once(crowd_app: App) -> None:
     with crowd_app.page(pair=False, size=browser.DESKTOP) as (page, _):
-        page.add_init_script("localStorage.setItem('actl.view', JSON.stringify('list'))")
+        page.add_init_script("localStorage.setItem('orberad.view', JSON.stringify('list'))")
         page.goto(crowd_app.server.pair_link)
         page.locator(".list .card").first.wait_for()
         took = page.evaluate(

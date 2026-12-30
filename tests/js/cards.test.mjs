@@ -8,7 +8,7 @@ import {
   inboxCount,
   isActive,
   needsYouCount,
-} from '../../src/agentctl_core/web/static/kernel/cards.js';
+} from '../../src/orberad/web/static/kernel/cards.js';
 
 const card = (ref, more = {}) => ({ ref, word: 'idle', main: true, ...more });
 

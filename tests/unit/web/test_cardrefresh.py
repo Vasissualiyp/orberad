@@ -6,14 +6,14 @@ import threading
 
 import pytest
 
-from agentctl_core.kernel.bus import Bus
-from agentctl_core.kernel.contrib import CardField
-from agentctl_core.kernel.corepoints import define_core_points
-from agentctl_core.kernel.errors import PointError
-from agentctl_core.kernel.points import Points
-from agentctl_core.model.types import Agent, Event
-from agentctl_core.web.cardfields import REFS_MAX, CardFields, Refresher, refs_of
-from agentctl_core.web.realbackend import AgentsBackend
+from orberad.kernel.bus import Bus
+from orberad.kernel.contrib import CardField
+from orberad.kernel.corepoints import define_core_points
+from orberad.kernel.errors import PointError
+from orberad.kernel.points import Points
+from orberad.model.types import Agent, Event
+from orberad.web.cardfields import REFS_MAX, CardFields, Refresher, refs_of
+from orberad.web.realbackend import AgentsBackend
 
 
 def agent(key: str) -> Agent:

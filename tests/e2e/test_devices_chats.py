@@ -7,9 +7,9 @@ from pathlib import Path
 import pytest
 from playwright.sync_api import expect
 
-from agentctl_core.auth.links import LinkStore
-from agentctl_core.kernel.paths import Paths
-from agentctl_core.testing import plugins
+from orberad.auth.links import LinkStore
+from orberad.kernel.paths import Paths
+from orberad.testing import plugins
 
 from .conftest import App, get
 from .test_devices import SIZES, look
@@ -27,9 +27,9 @@ license = "AGPL-3.0-or-later"
 core = ">=1.16,<2"
 
 [entry]
-python = "actl_sample_chat:contributor"
+python = "orberad_sample_chat:contributor"
 """
-PLUGIN = """from agentctl_core.kernel.contrib import PersonChannel
+PLUGIN = """from orberad.kernel.contrib import PersonChannel
 
 
 class Plugin:
@@ -49,12 +49,12 @@ def contributor():
 @pytest.fixture
 def app_env(tmp_path: Path) -> dict[str, str]:
     tree = tmp_path / "sample-chat"
-    package = tree / "src" / "actl_sample_chat"
+    package = tree / "src" / "orberad_sample_chat"
     package.mkdir(parents=True)
     (tree / "plugin.toml").write_text(MANIFEST)
     (package / "__init__.py").write_text(PLUGIN)
-    home = plugins.home_with(tree, tmp_path / "actl")
-    paths = Paths.from_env({"ACTL_HOME": str(home)})
+    home = plugins.home_with(tree, tmp_path / "orberad")
+    paths = Paths.from_env({"ORBERAD_HOME": str(home)})
     paths.config_dir.mkdir(parents=True, exist_ok=True)
     paths.config_file.write_text(f'[agents]\nanswer_from = ["{CHANNEL}"]\n')
     return {}

@@ -1,4 +1,4 @@
-"""`actl doctor`: the exposure line, and `--exposure` in detail."""
+"""`orberad doctor`: the exposure line, and `--exposure` in detail."""
 
 from __future__ import annotations
 
@@ -13,16 +13,16 @@ from typing import Any
 
 import pytest
 
-from agentctl_core.auth.contrib import Auth
-from agentctl_core.auth.exposure import TAILNET_SUFFIX, TAILNET_V4, Enrolled
-from agentctl_core.auth.login import LoginService
-from agentctl_core.cli import doctor, exposure, main
-from agentctl_core.cli.contrib import Commands
-from agentctl_core.harness.contrib import Harnesses
-from agentctl_core.kernel.boot import Booted, boot
-from agentctl_core.kernel.config import Config
-from agentctl_core.kernel.corepoints import CorePoints
-from agentctl_core.kernel.paths import Paths
+from orberad.auth.contrib import Auth
+from orberad.auth.exposure import TAILNET_SUFFIX, TAILNET_V4, Enrolled
+from orberad.auth.login import LoginService
+from orberad.cli import doctor, exposure, main
+from orberad.cli.contrib import Commands
+from orberad.harness.contrib import Harnesses
+from orberad.kernel.boot import Booted, boot
+from orberad.kernel.config import Config
+from orberad.kernel.corepoints import CorePoints
+from orberad.kernel.paths import Paths
 
 URL = "https://agents.example.com"
 TS = str(TAILNET_V4[7])
@@ -56,7 +56,7 @@ def test_the_summary_line() -> None:
     assert exposure.summary(booted()) == doctor.Check("exposure", "ok", "local: may start")
     check = exposure.summary(booted(public_url=URL))
     assert (check.status, check.detail) == ("fail", "public: No sign-in method fits the internet.")
-    assert "actl web login add password --totp" in check.fix and "\n" not in check.fix
+    assert "orberad web login add password --totp" in check.fix and "\n" not in check.fix
     check = exposure.summary(booted(listen=[{"address": "box1:1"}]))
     assert check.status == "fail" and "name cannot be listened on" in check.detail
 
@@ -258,6 +258,6 @@ def test_a_fix_of_several_lines_is_printed_line_under_line() -> None:
     lines = text.splitlines()
     at = next(i for i, line in enumerate(lines) if "fix: run in this terminal:" in line)
     start = lines[at].index("run in this terminal:")
-    assert lines[at].endswith("actl web login add password --totp")
+    assert lines[at].endswith("orberad web login add password --totp")
     assert lines[at + 1][:start].strip() == ""
     assert lines[at + 1][start:].startswith("or add a passkey:")

@@ -3,10 +3,10 @@ from pathlib import Path
 
 import pytest
 
-from agentctl_core.agents import rates, records
-from agentctl_core.kernel.clock import FakeClock
-from agentctl_core.kernel.errors import RateLimited
-from agentctl_core.testing.agents import make_context
+from orberad.agents import rates, records
+from orberad.kernel.clock import FakeClock
+from orberad.kernel.errors import RateLimited
+from orberad.testing.agents import make_context
 
 NOON = datetime(2026, 1, 2, 12, tzinfo=UTC).timestamp()
 

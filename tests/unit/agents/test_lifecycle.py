@@ -4,11 +4,11 @@ from pathlib import Path
 
 import pytest
 
-from agentctl_core import agents
-from agentctl_core.kernel.errors import NotFound, Refused
-from agentctl_core.model.types import Actor, Agent, Limit, Question, StartSpec, Turn, TurnPage
+from orberad import agents
+from orberad.kernel.errors import NotFound, Refused
+from orberad.model.types import Actor, Agent, Limit, Question, StartSpec, Turn, TurnPage
 
-lifecycle = importlib.import_module("agentctl_core.agents.lifecycle")
+lifecycle = importlib.import_module("orberad.agents.lifecycle")
 PERSON = Actor("cli", human=True)
 
 

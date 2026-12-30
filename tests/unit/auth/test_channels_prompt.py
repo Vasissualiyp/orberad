@@ -8,14 +8,14 @@ import tracemalloc
 
 import pytest
 
-from agentctl_core.agents.shown import digest, prompt
-from agentctl_core.harness import prompts
-from agentctl_core.harness.claude import hooks as claude
-from agentctl_core.harness.codex import hooks as codex
-from agentctl_core.harness.opencode import hooks as opencode
-from agentctl_core.model import state
-from agentctl_core.model.card import card_of, record_view
-from agentctl_core.model.types import Agent, Option, Permission, Question, QuestionPart
+from orberad.agents.shown import digest, prompt
+from orberad.harness import prompts
+from orberad.harness.claude import hooks as claude
+from orberad.harness.codex import hooks as codex
+from orberad.harness.opencode import hooks as opencode
+from orberad.model import state
+from orberad.model.card import card_of, record_view
+from orberad.model.types import Agent, Option, Permission, Question, QuestionPart
 
 SECRET = "ghp_" + "a1" * 18
 

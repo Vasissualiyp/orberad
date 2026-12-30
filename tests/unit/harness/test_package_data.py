@@ -7,8 +7,8 @@ from pathlib import Path
 
 import pytest
 
-import agentctl_core
-from agentctl_core.harness import opencode
+import orberad
+from orberad.harness import opencode
 
 
 def test_plugin_file_sits_next_to_the_module() -> None:
@@ -18,9 +18,7 @@ def test_plugin_file_sits_next_to_the_module() -> None:
 
 @pytest.mark.parametrize("category", ["animals", "birds", "trees"])
 def test_word_lists_sit_next_to_the_package(category: str) -> None:
-    words = (
-        Path(agentctl_core.__file__).resolve().parent / "agents" / "wordlists" / f"{category}.txt"
-    )
+    words = Path(orberad.__file__).resolve().parent / "agents" / "wordlists" / f"{category}.txt"
     assert words.is_file() and words.stat().st_size > 0
 
 

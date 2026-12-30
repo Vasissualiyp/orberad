@@ -1,6 +1,6 @@
 // A plugin's own page: no frame, its own markup, started with startPage.
 
-import { startPage, state } from '@actl/sdk';
+import { startPage, state } from '@orberad/sdk';
 
 export function register() {}
 

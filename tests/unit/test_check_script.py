@@ -25,7 +25,7 @@ exit "${STUB_RC:-0}"
 @pytest.fixture
 def neighbour():
     """A directory that looks like the script's own, made by someone else: it must survive."""
-    path = Path(tempfile.mkdtemp(prefix="actl-ck.", dir="/tmp"))
+    path = Path(tempfile.mkdtemp(prefix="orberad-ck.", dir="/tmp"))
     (path / "keep").write_text("x")
     yield path
     shutil.rmtree(path, ignore_errors=True)
@@ -61,7 +61,7 @@ def test_the_run_leaves_nothing_behind(
     assert run.returncode == int(code), run.stderr
     tmpdir, cache, argv = _record(tmp_path)
     assert tmpdir.parent == Path("/tmp")
-    assert tmpdir.name.startswith("actl-ck.")
+    assert tmpdir.name.startswith("orberad-ck.")
     assert cache.parent == tmpdir
     if mode == "unit":
         basetemp = Path(argv.split("--basetemp=")[1].split()[0])
@@ -94,7 +94,7 @@ def test_a_nested_run_uses_its_parents_directory_and_leaves_it(tmp_path: Path) -
     parent.mkdir()
     run = subprocess.run(
         [str(CHECK), "size"],
-        env=_env(tmp_path, ACTL_CHECK_TMP=str(parent)),
+        env=_env(tmp_path, ORBERAD_CHECK_TMP=str(parent)),
         capture_output=True,
         timeout=60,
         check=False,

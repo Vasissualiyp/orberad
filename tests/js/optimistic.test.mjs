@@ -2,16 +2,16 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import * as agent from '../../src/agentctl_core/web/static/actions/agent.js';
+import * as agent from '../../src/orberad/web/static/actions/agent.js';
 import {
   apply,
   confirm,
   rollback,
   sweep,
-} from '../../src/agentctl_core/web/static/actions/optimistic.js';
-import { cardOf } from '../../src/agentctl_core/web/static/kernel/cards.js';
-import { applyFleet } from '../../src/agentctl_core/web/static/kernel/fleet.js';
-import { createStore, emptyFleet } from '../../src/agentctl_core/web/static/kernel/store.js';
+} from '../../src/orberad/web/static/actions/optimistic.js';
+import { cardOf } from '../../src/orberad/web/static/kernel/cards.js';
+import { applyFleet } from '../../src/orberad/web/static/kernel/fleet.js';
+import { createStore, emptyFleet } from '../../src/orberad/web/static/kernel/store.js';
 
 const CARD = { ref: 'box1/a', sid: 'a', word: 'done', pinned: false, state_since: 's1' };
 

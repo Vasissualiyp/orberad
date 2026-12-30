@@ -15,13 +15,13 @@ from cryptography.hazmat.primitives.asymmetric.utils import encode_dss_signature
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from cryptography.hazmat.primitives.kdf.hkdf import HKDF
 
-from agentctl_core import builtin
-from agentctl_core.kernel.boot import boot
-from agentctl_core.kernel.clock import FakeClock
-from agentctl_core.kernel.config import Config
-from agentctl_core.kernel.paths import Paths
-from agentctl_core.notify import send, webpush
-from agentctl_core.notify.store import PushStore
+from orberad import builtin
+from orberad.kernel.boot import boot
+from orberad.kernel.clock import FakeClock
+from orberad.kernel.config import Config
+from orberad.kernel.paths import Paths
+from orberad.notify import send, webpush
+from orberad.notify.store import PushStore
 
 # The worked example of RFC 8291, section 5 and appendix A.
 PLAIN = b"When I grow up, I want to be a watermelon"
@@ -166,7 +166,7 @@ def test_without_the_library(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def store_with_browser(tmp_path: Path) -> tuple[PushStore, object, str]:
-    store = PushStore(Paths.from_env({"ACTL_HOME": str(tmp_path)}), clock=FakeClock())
+    store = PushStore(Paths.from_env({"ORBERAD_HOME": str(tmp_path)}), clock=FakeClock())
     key, p256dh, auth = browser()
     store.subscribe("d1", {"endpoint": ENDPOINT, "keys": {"p256dh": p256dh, "auth": auth}}, "ua")
     return store, key, auth
@@ -246,7 +246,7 @@ def test_the_contributor(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Non
     monkeypatch.setattr(webpush, "subject", webpush.PLACEHOLDER_SUBJECT)
     monkeypatch.setattr(send, "allowed_hosts", ())
     config = Config({"notify": {"subject": "mailto:a@example.com", "push_hosts": ["example.com"]}})
-    paths = Paths.from_env({"ACTL_HOME": str(tmp_path)})
+    paths = Paths.from_env({"ORBERAD_HOME": str(tmp_path)})
     found = boot(builtin.contributors(config=config, env={}), paths=paths, config=config)
     kinds_found = {k.id for k in found.points.items("core.notify_kinds")}
     assert {"permission", "question", "error", "done", "handoff", "limited", "device", "test"} <= (
@@ -255,7 +255,7 @@ def test_the_contributor(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Non
     channel = next(c for c in found.points.items("core.notify_channels") if c.id == "webpush")
     assert channel.per_device
     command = next(c for c in found.points.items("core.cli") if c.name == "notify")
-    assert command.target == "agentctl_core.cli.notify:Command"
+    assert command.target == "orberad.cli.notify:Command"
     assert webpush.subject == "mailto:a@example.com" and send.allowed_hosts == ("example.com",)
     calls: list = []
     monkeypatch.setattr(webpush, "push", lambda *a, **kw: calls.append((a[1], kw)))
@@ -272,7 +272,7 @@ def test_the_server_warns_of_the_loopback_switch(tmp_path, monkeypatch, caplog, 
     else:
         monkeypatch.delenv(send.LOOPBACK_ENV, raising=False)
     config = Config()
-    paths = Paths.from_env({"ACTL_HOME": str(tmp_path)})
+    paths = Paths.from_env({"ORBERAD_HOME": str(tmp_path)})
     found = boot(builtin.contributors(config=config, env={}), paths=paths, config=config)
     workers = {w.id: w for w in found.points.items("core.workers")}
     assert ("notify-loopback" in workers) is on

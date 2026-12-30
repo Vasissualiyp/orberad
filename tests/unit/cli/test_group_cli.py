@@ -1,4 +1,4 @@
-"""`actl group`: every operation by name, on the hub and away from it."""
+"""`orberad group`: every operation by name, on the hub and away from it."""
 
 from __future__ import annotations
 
@@ -11,21 +11,21 @@ from types import SimpleNamespace
 
 import pytest
 
-from agentctl_core import groups
-from agentctl_core.agents import rails, records
-from agentctl_core.auth.contrib import Auth
-from agentctl_core.cli import group, main
-from agentctl_core.cli.contrib import COMMANDS, Commands
-from agentctl_core.groups import hub
-from agentctl_core.harness.contrib import Harnesses
-from agentctl_core.hosts import fleet, node
-from agentctl_core.kernel.boot import boot
-from agentctl_core.kernel.contrib import CliCommand
-from agentctl_core.kernel.corepoints import CorePoints
-from agentctl_core.kernel.errors import Ambiguous
-from agentctl_core.model.types import Actor, Agent, Project, Registry
-from agentctl_core.testing import fakessh
-from agentctl_core.testing.agents import FakeTmux, InMemoryHarness, install_harness, make_context
+from orberad import groups
+from orberad.agents import rails, records
+from orberad.auth.contrib import Auth
+from orberad.cli import group, main
+from orberad.cli.contrib import COMMANDS, Commands
+from orberad.groups import hub
+from orberad.harness.contrib import Harnesses
+from orberad.hosts import fleet, node
+from orberad.kernel.boot import boot
+from orberad.kernel.contrib import CliCommand
+from orberad.kernel.corepoints import CorePoints
+from orberad.kernel.errors import Ambiguous
+from orberad.model.types import Actor, Agent, Project, Registry
+from orberad.testing import fakessh
+from orberad.testing.agents import FakeTmux, InMemoryHarness, install_harness, make_context
 
 PERSON = Actor("cli", human=True)
 ONE, TWO = "box1/memory-one", "box1/memory-two"
@@ -34,7 +34,7 @@ AWAY = """\
 hub = "box2"
 [[hosts]]
 name = "box2"
-node = ["python3", "-P", "-m", "agentctl_core"]
+node = ["python3", "-P", "-m", "orberad"]
 """
 
 
@@ -53,7 +53,7 @@ class Extra:
 
     def register(self, api) -> None:
         if "group" not in dict(COMMANDS):
-            command = CliCommand("group", "groups", "agentctl_core.cli.group:Command")
+            command = CliCommand("group", "groups", "orberad.cli.group:Command")
             api.points.contribute("core.cli", command)
 
 
@@ -65,8 +65,8 @@ def make(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator:
     restores = []
 
     def build(config: str = "") -> SimpleNamespace:
-        (tmp_path / "actl" / "config").mkdir(parents=True)
-        (tmp_path / "actl" / "config" / "config.toml").write_text(config)
+        (tmp_path / "orberad" / "config").mkdir(parents=True)
+        (tmp_path / "orberad" / "config" / "config.toml").write_text(config)
         ctx = make_context(tmp_path, tmux=FakeTmux())
         restores.extend([records.use(ctx), install_harness(InMemoryHarness())])
         for ident in ("one", "two"):
@@ -273,7 +273,7 @@ def test_set_while_hub_down_is_queued_and_sync_sends_it(make, monkeypatch) -> No
     queued = env.run("set", "lab", "memory-one")
     assert queued.status == 0, queued.err
     assert queued.out == (
-        "queued: the hub does not answer; the move is sent when it is back (actl group sync)\n"
+        "queued: the hub does not answer; the move is sent when it is back (orberad group sync)\n"
     )
     refused = env.run("new", "more")
     assert refused.status == 3 and "other changes must wait" in refused.err

@@ -13,10 +13,10 @@ from urllib.parse import parse_qs, urlencode, urlsplit
 import pytest
 from playwright.sync_api import expect
 
-from agentctl_core.auth.pairing import Pairing
-from agentctl_core.testing import browser, web
-from agentctl_core.web.cmd import new_pairing
-from agentctl_core.web.fixture import agent_refs
+from orberad.auth.pairing import Pairing
+from orberad.testing import browser, web
+from orberad.web.cmd import new_pairing
+from orberad.web.fixture import agent_refs
 
 from .conftest import App, _served, get, post, sheet, toast, touch_drag, wait_idle
 from .test_login import host_paths
@@ -28,8 +28,8 @@ pytestmark = pytest.mark.usefixtures("one_browser")  # one browser for the modul
 @pytest.fixture(scope="module")
 def shared(tmp_path_factory: pytest.TempPathFactory) -> Iterator[App]:
     """One fixture server for the tests of this file, which change nothing that lasts."""
-    home = tmp_path_factory.mktemp("timeline") / "actl"
-    with _served({"ACTL_HOME": str(home), "ACTL_HOST_NAME": "box1"}) as served:
+    home = tmp_path_factory.mktemp("timeline") / "orberad"
+    with _served({"ORBERAD_HOME": str(home), "ORBERAD_HOST_NAME": "box1"}) as served:
         yield served
 
 

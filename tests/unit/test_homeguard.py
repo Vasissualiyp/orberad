@@ -11,8 +11,8 @@ from pathlib import Path
 
 import pytest
 
-from agentctl_core.testing import homeguard
-from agentctl_core.testing.homeguard import RealHome, without_home
+from orberad.testing import homeguard
+from orberad.testing.homeguard import RealHome, without_home
 
 OUTSIDE = "/srv/kite"
 PATH = os.environ.get("PATH", "")
@@ -95,7 +95,7 @@ def test_a_program_after_a_fork(tmp_path):
     [
         ["true", f"HOME={OUTSIDE}"],
         ["true", "-e", f"CODEX_HOME={OUTSIDE}"],
-        ["sh", "-c", f"true; ACTL_HOME='{OUTSIDE}' true"],
+        ["sh", "-c", f"true; ORBERAD_HOME='{OUTSIDE}' true"],
     ],
 )
 def test_a_home_among_the_arguments(command, tmp_path):
@@ -125,7 +125,7 @@ def test_basetemp_elsewhere_than_tmpdir_and_beside_a_guard_of_the_plugins_own(tm
     (tmpdir := tmp_path / "tmpdir").mkdir()
     (suite := tmp_path / "suite").mkdir()
     (suite / "homeguard.py").write_text("OWN = True\n")
-    names = '["agentctl_core.testing.isolation", "agentctl_core.testing.homeguard"]'
+    names = '["orberad.testing.isolation", "orberad.testing.homeguard"]'
     (suite / "conftest.py").write_text(f"import homeguard\npytest_plugins = {names}\n")
     (suite / "test_it.py").write_text(SUITE)
     command = [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", str(suite)]

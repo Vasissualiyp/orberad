@@ -7,10 +7,10 @@ from typing import Any
 import pytest
 from tests.unit.auth.test_login import CTX, Methods, Provider, World, login
 
-from agentctl_core.auth.exposure import Enrolled
-from agentctl_core.auth.login import counted_as
-from agentctl_core.auth.types import Availability, Identity
-from agentctl_core.kernel.errors import Denied
+from orberad.auth.exposure import Enrolled
+from orberad.auth.login import counted_as
+from orberad.auth.types import Availability, Identity
+from orberad.kernel.errors import Denied
 
 
 @pytest.fixture

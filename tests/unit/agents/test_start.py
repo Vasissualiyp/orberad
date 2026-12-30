@@ -9,12 +9,12 @@ from pathlib import Path
 
 import pytest
 
-from agentctl_core import agents
-from agentctl_core.agents import records
-from agentctl_core.kernel.config import Config
-from agentctl_core.kernel.errors import HarnessError, NotFound, Refused, TmuxError
-from agentctl_core.model import ids
-from agentctl_core.model.types import Actor, Launch
+from orberad import agents
+from orberad.agents import records
+from orberad.kernel.config import Config
+from orberad.kernel.errors import HarnessError, NotFound, Refused, TmuxError
+from orberad.model import ids
+from orberad.model.types import Actor, Launch
 
 PERSON = Actor("cli", human=True)
 
@@ -53,7 +53,7 @@ def test_an_idle_start(env, tmp_path: Path) -> None:
     assert rec.pid == 5000
     assert (rec.tmux.pane_id, rec.tmux.socket) == ("%0", str(env.tmux.socket))
     window = env.tmux.windows[0]
-    assert window["session"] == "actl-demo-project"
+    assert window["session"] == "orberad-demo-project"
     assert window["name"] == "memory:demo-project"
     script = Path(rec.run_dir) / "launch.sh"
     assert window["argv"] == ("/bin/sh", str(script))
@@ -63,7 +63,7 @@ def test_an_idle_start(env, tmp_path: Path) -> None:
     assert window["cwd"] == rec.cwd
     assert mode(Path(rec.run_dir)) == 0o700
     launch = env.harness.launches[0]
-    assert launch.hook_argv == (sys.executable, "-P", "-m", "agentctl_core.hook")
+    assert launch.hook_argv == (sys.executable, "-P", "-m", "orberad.hook")
     assert (launch.ref, launch.run_dir) == (f"box1/{rec.key}", rec.run_dir)
 
 
@@ -129,20 +129,20 @@ def test_prompt_control_characters_are_removed(env) -> None:
 
 def test_the_environment_of_the_window(env, monkeypatch) -> None:
     env.ctx.paths.config_file.parent.mkdir(parents=True, exist_ok=True)
-    from agentctl_core.kernel import config
+    from orberad.kernel import config
 
     env.ctx.paths.config_file.write_text(
-        '[agents.env]\nFROM_CONFIG = "c"\nBOTH = "c"\nACTL_AGENT = "claude-evil"\n'
+        '[agents.env]\nFROM_CONFIG = "c"\nBOTH = "c"\nORBERAD_AGENT = "claude-evil"\n'
         "[harness.memory]\nwork_s = 1.5\n"
     )
     env.ctx.config = config.load(env.ctx.paths)
-    rec = env.start(env={"BOTH": "s", "ACTL_HOST_NAME": "other", "ACTL_AGENT": "claude-evil"})
+    rec = env.start(env={"BOTH": "s", "ORBERAD_HOST_NAME": "other", "ORBERAD_AGENT": "claude-evil"})
     sent = exports(rec)
     assert env.tmux.windows[0]["env"] == {}
-    assert sent["ACTL_AGENT"] == rec.key
-    assert env.harness.launches[0].env["ACTL_AGENT"] == rec.key
-    assert sent["ACTL_HOST_NAME"] == "other"  # StartSpec.env is the last word on everything else
-    assert sent["ACTL_HOME"] == str(env.ctx.paths.home)
+    assert sent["ORBERAD_AGENT"] == rec.key
+    assert env.harness.launches[0].env["ORBERAD_AGENT"] == rec.key
+    assert sent["ORBERAD_HOST_NAME"] == "other"  # StartSpec.env is the last word on everything else
+    assert sent["ORBERAD_HOME"] == str(env.ctx.paths.home)
     assert sent["XDG_STATE_HOME"] == os.environ["XDG_STATE_HOME"]
     assert (sent["FROM_CONFIG"], sent["BOTH"]) == ("c", "s")
     assert env.harness.launches[0].settings == {"work_s": 1.5}
@@ -312,7 +312,7 @@ def fake_mcp(monkeypatch, result) -> None:
     real = importlib.util.find_spec
 
     def find_spec(name, *args):
-        if name != "agentctl_core.mcp.server":
+        if name != "orberad.mcp.server":
             return real(name, *args)
         if isinstance(result, Exception):
             raise result
@@ -321,7 +321,7 @@ def fake_mcp(monkeypatch, result) -> None:
     monkeypatch.setattr(importlib.util, "find_spec", find_spec)
 
 
-@pytest.mark.parametrize("missing", [None, ModuleNotFoundError("agentctl_core.mcp")])
+@pytest.mark.parametrize("missing", [None, ModuleNotFoundError("orberad.mcp")])
 def test_no_mcp_server_is_injected_while_there_is_none(env, monkeypatch, missing) -> None:
     fake_mcp(monkeypatch, missing)
     env.start()
@@ -331,8 +331,8 @@ def test_no_mcp_server_is_injected_while_there_is_none(env, monkeypatch, missing
 def test_the_mcp_server_is_injected_when_it_exists(env, monkeypatch) -> None:
     fake_mcp(monkeypatch, object())
     env.start()
-    command = [sys.executable, "-P", "-m", "agentctl_core", "mcp"]
-    assert env.harness.launches[0].mcp == {"name": "actl", "command": command, "env": {}}
+    command = [sys.executable, "-P", "-m", "orberad", "mcp"]
+    assert env.harness.launches[0].mcp == {"name": "orberad", "command": command, "env": {}}
 
 
 def test_mcp_can_be_switched_off(env, monkeypatch) -> None:

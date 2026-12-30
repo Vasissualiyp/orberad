@@ -36,7 +36,7 @@ hub = "box1"
 ```
 
 While the hub does not answer, other machines show the copy they last saw. Moving agents (`set`) is kept and sent when
-the hub is back; `actl group sync` sends it at once. Everything else is refused until then.
+the hub is back; `orberad group sync` sends it at once. Everything else is refused until then.
 
 ## Commands
 
@@ -44,33 +44,33 @@ Groups and projects are named by id or by name (case does not matter); agents by
 
 | Command | Does |
 |---|---|
-| `actl group ls` | list the groups |
-| `actl group show GROUP` | rules, agents and projects of one group |
-| `actl group new NAME` | make a group (`--colour`, `--description`) |
-| `actl group set GROUP REF...` | move agents (`--remember` adds rules for them) |
-| `actl group set --auto REF...` | forget what was set by hand |
-| `actl group rename GROUP NEW` | rename |
-| `actl group merge FROM INTO` | move everything of one group into another |
-| `actl group rm GROUP` | remove, after asking |
-| `actl group rule GROUP add TYPE VALUE` | add a rule; `rm` instead of `add` removes it |
-| `actl group order GROUP 1` | set a group's place |
-| `actl group reorder GROUP...` | put these first, in this order |
-| `actl group describe GROUP` | set `--description` and `--keywords` |
-| `actl group project new NAME GROUP REF...` | make a project (`--master REF`; `-` as GROUP: none) |
-| `actl group project add PROJECT REF...` | add agents; `remove` takes them out |
-| `actl group project master PROJECT REF` | name the master; `-` for none |
-| `actl group project move PROJECT GROUP` | move it to another group |
-| `actl group project rename PROJECT NAME` | rename; `rm` removes, `collapse` folds |
-| `actl group sync` | send the moves kept while the hub was away |
+| `orberad group ls` | list the groups |
+| `orberad group show GROUP` | rules, agents and projects of one group |
+| `orberad group new NAME` | make a group (`--colour`, `--description`) |
+| `orberad group set GROUP REF...` | move agents (`--remember` adds rules for them) |
+| `orberad group set --auto REF...` | forget what was set by hand |
+| `orberad group rename GROUP NEW` | rename |
+| `orberad group merge FROM INTO` | move everything of one group into another |
+| `orberad group rm GROUP` | remove, after asking |
+| `orberad group rule GROUP add TYPE VALUE` | add a rule; `rm` instead of `add` removes it |
+| `orberad group order GROUP 1` | set a group's place |
+| `orberad group reorder GROUP...` | put these first, in this order |
+| `orberad group describe GROUP` | set `--description` and `--keywords` |
+| `orberad group project new NAME GROUP REF...` | make a project (`--master REF`; `-` as GROUP: none) |
+| `orberad group project add PROJECT REF...` | add agents; `remove` takes them out |
+| `orberad group project master PROJECT REF` | name the master; `-` for none |
+| `orberad group project move PROJECT GROUP` | move it to another group |
+| `orberad group project rename PROJECT NAME` | rename; `rm` removes, `collapse` folds |
+| `orberad group sync` | send the moves kept while the hub was away |
 
 A move with `--auto` lets the rules and the neighbours decide again, so the agent may land in a group again.
 
 ## Examples
 
 ```sh
-actl group new web --colour 39
-actl group rule web add cwd_prefix '~/code/shop'
-actl group set web box2/fake-000000000001
+orberad group new web --colour 39
+orberad group rule web add cwd_prefix '~/code/shop'
+orberad group set web box2/fake-000000000001
 ```
 
-`actl new` takes `--group` and `--join-project` to place an agent as it starts.
+`orberad new` takes `--group` and `--join-project` to place an agent as it starts.

@@ -10,14 +10,14 @@ from typing import Any
 
 import pytest
 
-from agentctl_core.kernel import config
-from agentctl_core.kernel.boot import boot
-from agentctl_core.kernel.corepoints import CorePoints
-from agentctl_core.kernel.paths import Paths
-from agentctl_core.model.types import Event
-from agentctl_core.testing import plugins, web
-from agentctl_core.web.fixture import CONTROL, Fixture, agent_refs, control
-from agentctl_core.web.http import HttpError
+from orberad.kernel import config
+from orberad.kernel.boot import boot
+from orberad.kernel.corepoints import CorePoints
+from orberad.kernel.paths import Paths
+from orberad.model.types import Event
+from orberad.testing import plugins, web
+from orberad.web.fixture import CONTROL, Fixture, agent_refs, control
+from orberad.web.http import HttpError
 
 REFS = agent_refs()
 
@@ -133,7 +133,7 @@ def test_a_card_field_is_computed_again_on_its_refresh_event(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     body = """
-from agentctl_core.kernel.contrib import CardField
+from orberad.kernel.contrib import CardField
 
 
 class Plugin:
@@ -149,7 +149,7 @@ class Plugin:
     tree = plugins.make_tree(tmp_path / "t", "demo", body=body)
     monkeypatch.setattr(sys, "path", list(sys.path))
     booted = plugins.boot_with(tree)
-    for name in [n for n in sys.modules if n.startswith("actl_demo")]:
+    for name in [n for n in sys.modules if n.startswith("orberad_demo")]:
         del sys.modules[name]
     backend = booted.services.require("core.backend")
     heard = threading.Event()

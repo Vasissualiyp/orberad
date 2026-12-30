@@ -2,8 +2,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { grabFile } from '../../src/agentctl_core/web/static/chat/agent-file.js';
-import { toolPath } from '../../src/agentctl_core/web/static/chat/tools.js';
+import { grabFile } from '../../src/orberad/web/static/chat/agent-file.js';
+import { toolPath } from '../../src/orberad/web/static/chat/tools.js';
 
 test('a reading or editing tool names its file', () => {
   const of = (kind, input) => toolPath(/** @type {any} */ ({ kind, input }));

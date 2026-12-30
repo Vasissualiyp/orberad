@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import * as logic from '../../src/agentctl_core/web/static/settings/logic.js';
+import * as logic from '../../src/orberad/web/static/settings/logic.js';
 
 const SCHEMA = {
   properties: {
@@ -88,7 +88,7 @@ test('a refusal names its field, and a failure says what happened', () => {
 
 test('a setting only the config file changes is shown read-only, and says why', async () => {
   const { installDom } = await import('./fakedom.mjs');
-  const { buildFields } = await import('../../src/agentctl_core/web/static/settings/form.js');
+  const { buildFields } = await import('../../src/orberad/web/static/settings/form.js');
   installDom();
   const fields = logic.fieldsOf({
     properties: {

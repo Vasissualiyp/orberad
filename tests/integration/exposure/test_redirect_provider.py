@@ -18,27 +18,27 @@ from urllib.parse import parse_qsl, urlsplit
 import pytest
 from tests.integration.exposure.sample_redirect import ISSUER, SUB, SampleSso
 
-from agentctl_core.auth.audit import Audit
-from agentctl_core.auth.contrib import Auth
-from agentctl_core.auth.identities import Identities
-from agentctl_core.kernel.paths import Paths
-from agentctl_core.testing.web import HttpSession, InProcessServer, ServerProcess, StubBackend
-from agentctl_core.web.assets import AssetIndex
-from agentctl_core.web.contrib import WebCore
-from agentctl_core.web.pages import Pages
-from agentctl_core.web.routes.contrib import ApiRoutes
+from orberad.auth.audit import Audit
+from orberad.auth.contrib import Auth
+from orberad.auth.identities import Identities
+from orberad.kernel.paths import Paths
+from orberad.testing.web import HttpSession, InProcessServer, ServerProcess, StubBackend
+from orberad.web.assets import AssetIndex
+from orberad.web.contrib import WebCore
+from orberad.web.pages import Pages
+from orberad.web.routes.contrib import ApiRoutes
 
 HERE = Path(__file__).parent
 SUBJECT = f"{ISSUER} {SUB}"
 
 
-# The tests may run inside an agent, which `actl` would find among the parents of the process
-# and refuse. This starts a person's command, which looks no further than ACTL_AGENT.
+# The tests may run inside an agent, which `orberad` would find among the parents of the process
+# and refuse. This starts a person's command, which looks no further than ORBERAD_AGENT.
 PERSON = (
     "import sys\n"
-    "from agentctl_core.agents import rails\n"
+    "from orberad.agents import rails\n"
     "rails._under_harness = lambda pid, proc: False\n"
-    "from agentctl_core.entry import main\n"
+    "from orberad.entry import main\n"
     "sys.exit(main(sys.argv[1:]))\n"
 )
 
@@ -46,7 +46,7 @@ PERSON = (
 def _with_the_sample() -> dict[str, str]:
     """The environment of a process that loads the sample plugin."""
     path = [str(HERE), os.environ.get("PYTHONPATH", "")]
-    return {"ACTL_CONTRIB": "sample_redirect:CONTRIBUTOR", "PYTHONPATH": os.pathsep.join(path)}
+    return {"ORBERAD_CONTRIB": "sample_redirect:CONTRIBUTOR", "PYTHONPATH": os.pathsep.join(path)}
 
 
 class Backend(StubBackend):
@@ -195,7 +195,7 @@ def _post(connection: http.client.HTTPConnection, host: str, origin: str) -> int
 @pytest.fixture
 def behind_a_proxy() -> Iterator[tuple[ServerProcess, str]]:
     """A real server with a loopback listener and a unix socket a proxy would use."""
-    directory = tempfile.mkdtemp(prefix="actl-px-", dir="/tmp")  # socket paths are short
+    directory = tempfile.mkdtemp(prefix="orberad-px-", dir="/tmp")  # socket paths are short
     path = f"{directory}/proxy.sock"
     paths = Paths.from_env()
     paths.ensure()

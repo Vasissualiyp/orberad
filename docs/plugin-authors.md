@@ -9,67 +9,67 @@ A plugin is code that runs with all the rights of the person who installs it. No
 ## Start from the template
 
 ```
-actl plugin new demo
-actl plugin check ./actl-demo
-actl plugin add ./actl-demo --yes
-actl demo hello alice
+orberad plugin new demo
+orberad plugin check ./orberad-demo
+orberad plugin add ./orberad-demo --yes
+orberad demo hello alice
 ```
 
-`new ID [DIR]` writes `./actl-<id>` unless a directory is given, and refuses one that is not empty. It runs no
+`new ID [DIR]` writes `./orberad-<id>` unless a directory is given, and refuses one that is not empty. It runs no
 `git init`. The last command needs no restart; a running web server does, to show the page. Here the plugin is
-**linked**: what is in `./actl-demo` is what runs.
+**linked**: what is in `./orberad-demo` is what runs.
 
 ## From a new plugin to a published update
 
 This is the whole way, as the person who installs your plugin goes it. It needs `git`, with your name and address set,
-and a person at a terminal: `actl` refuses to add or update plugins for an agent. The first line keeps your own set-up
+and a person at a terminal: `orberad` refuses to add or update plugins for an agent. The first line keeps your own set-up
 out of it.
 
 ```sh
-export ACTL_HOME="$(mktemp -d)"      # a scratch set-up; leave this line out to install for real
+export ORBERAD_HOME="$(mktemp -d)"      # a scratch set-up; leave this line out to install for real
 cd "$(mktemp -d)"
-actl plugin new demo
-cd actl-demo
-actl plugin check .
+orberad plugin new demo
+cd orberad-demo
+orberad plugin check .
 git init -b main
 git add -A
 git commit -m "demo 0.1.0"
 git tag v0.1.0
-git init --bare -b main ../actl-demo.git       # stands for the repository you publish to
-git push ../actl-demo.git main v0.1.0
-actl plugin add "file://$(cd .. && pwd)/actl-demo.git"
-actl demo hello alice
+git init --bare -b main ../orberad-demo.git       # stands for the repository you publish to
+git push ../orberad-demo.git main v0.1.0
+orberad plugin add "file://$(cd .. && pwd)/orberad-demo.git"
+orberad demo hello alice
 ```
 
 `add` shows what the plugin declares and asks; answer `y`. It prints `Hello, alice`. To see the page, run
-`actl web serve`, open the link it prints and choose Demo, or More and then Demo on a phone.
+`orberad web serve`, open the link it prints and choose Demo, or More and then Demo on a phone.
 
 Now publish a new version and update to it. Raise `version` in `plugin.toml`, change what the plugin does, commit,
 tag and push:
 
 ```sh
 sed -i 's/version = "0.1.0"/version = "0.2.0"/' plugin.toml pyproject.toml
-sed -i 's/Hello/Howdy/g' src/actl_demo/plugin.py tests/test_plugin.py
+sed -i 's/Hello/Howdy/g' src/orberad_demo/plugin.py tests/test_plugin.py
 git commit -am "demo 0.2.0"
 git tag v0.2.0
-git push ../actl-demo.git main v0.2.0
-actl plugin update demo --check
-actl plugin update demo
-actl demo hello alice
+git push ../orberad-demo.git main v0.2.0
+orberad plugin update demo --check
+orberad plugin update demo
+orberad demo hello alice
 ```
 
 `--check` shows `Update:   0.1.0 ... -> 0.2.0` and changes nothing; `update` shows it again, asks, and then
-`hello` prints `Howdy, alice`. A running web server needs `actl web restart` to take it up.
+`hello` prints `Howdy, alice`. A running web server needs `orberad web restart` to take it up.
 
 The plugin was added without a ref, so `update` follows the repository's default branch. One added as
-`...actl-demo.git@v0.1.0` stays on that tag until `actl plugin update demo --ref v0.2.0`.
+`...orberad-demo.git@v0.1.0` stays on that tag until `orberad plugin update demo --ref v0.2.0`.
 
 The template is a whole, working plugin:
 
 | In it | What it shows |
 |---|---|
 | `GET /api/x/<id>/hello` and `GET /x/<id>/` | a route that answers data, and a page of its own |
-| the command `actl <id>` | `hello NAME` |
+| the command `orberad <id>` | `hello NAME` |
 | the fleet tool `<id>_hello` | a tool agents can call |
 | a settings schema | one string, `greeting` |
 | `static/page.js` | an entry of the web page's navigation that shows what the route answers, on phones too |
@@ -84,8 +84,8 @@ LICENSE                           or LICENSE.md, COPYING
 README.md
 pyproject.toml
 .gitignore                        at least __pycache__/: loading a plugin writes byte code into its directory
-src/actl_<id>/__init__.py         the entry; `-` in the id becomes `_` in the package name
-src/actl_<id>/static/             files of the web page
+src/orberad_<id>/__init__.py         the entry; `-` in the id becomes `_` in the package name
+src/orberad_<id>/static/             files of the web page
 tests/
 ```
 
@@ -105,7 +105,7 @@ license = "AGPL-3.0-or-later"      # required, SPDX expression text, <= 80 chars
 homepage = "https://example.com/"  # optional, https URL
 
 [requires]                         # required table; core required
-core = ">=1,<2"                    # range over the interface version (agentctl_core.INTERFACE_VERSION)
+core = ">=1,<2"                    # range over the interface version (orberad.INTERFACE_VERSION)
 homebox = ">=0.2,<1"               # other keys: plugin ids -> range over their manifest version
 
 [optional]                         # plugin ids -> range ("" = any); used when present
@@ -119,8 +119,8 @@ commands = []                      # entries: "tmux" or {name, reason, check?, o
 services = []                      # entries: "Home Assistant" or {name, reason, setting?, optional?}
 
 [entry]
-python = "actl_sample:contributor" # required; module must be actl_<id with _> or a submodule
-node = "actl_sample.node:contributor"  # optional; standard library only
+python = "orberad_sample:contributor" # required; module must be orberad_<id with _> or a submodule
+node = "orberad_sample.node:contributor"  # optional; standard library only
 
 [uses]                             # optional, declared by the author, NOT enforced
 network = ["api.example.com"]      # arrays of strings, each <= 120 chars, <= 20 entries
@@ -128,7 +128,7 @@ files = ["~/notes"]
 programs = ["tmux"]
 ```
 
-- Reserved ids: `core`, `unknown`, `fixture`, `web`, `actl`, `agentctl`, `plugin`, `plugins`, `extra`, `disabled`,
+- Reserved ids: `core`, `unknown`, `fixture`, `web`, `orberad`, `plugin`, `plugins`, `extra`, `disabled`,
   `paths`, `indexes`, `python`, `trial_timeout_s`, `import_warn_s`, `sample-a`, `sample-b`.
 - A range is comma-separated clauses with `>=`, `<=`, `==`, `>` or `<` and `MAJOR.MINOR[.PATCH]`; `""` or `"*"` is any.
 - An unknown top-level key or an unknown key in `[uses]` is an error in `check` and a warning at load.
@@ -169,7 +169,7 @@ real state directory, also when the change is then refused.
 |---|---|---|
 | route | `Route(method, path, handler, Policy(role=...))` to `core.routes` | under `/api/x/<id>/` or `/x/<id>/` |
 | command | `CliCommand(name, help, "package.module:object")` to `core.cli` | `<id>`, `<id>-...` or a free word that the README names |
-| fleet tool | `McpTool(name, schema, handler)` to `core.mcp_tools`, `actl mcp` loads the node entry (`[entry] node`) where there is one, else the main entry | `<id>_...` |
+| fleet tool | `McpTool(name, schema, handler)` to `core.mcp_tools`, `orberad mcp` loads the node entry (`[entry] node`) where there is one, else the main entry | `<id>_...` |
 | settings | `SettingsSchema(owner, "server", schema)` to `core.settings` | your id as owner |
 | audit line | `api.audit("disable", target=name)` when a command or worker changes something: action `x.<id>.disable`; core says who. Fleet tools and node operations write no line. A route says `Policy(audit=..., audit_target="name")` instead | |
 | terminal elsewhere | `terminal(host, argv)` of a `core.transports` item: the argv that opens `argv` there in a terminal; optional | |
@@ -222,14 +222,14 @@ try {
 
 ## Checking
 
-`actl plugin check PATH` reports errors and warnings: the manifest, the layout, symlinks and large files, the entry
+`orberad plugin check PATH` reports errors and warnings: the manifest, the layout, symlinks and large files, the entry
 module, and a trial boot in a child process. Errors must be fixed; a missing `README.md`, `tests/` or `pyproject.toml`
-is a warning. `actl plugin check ID` does the same for an installed plugin and compares its files with what was
+is a warning. `orberad plugin check ID` does the same for an installed plugin and compares its files with what was
 installed.
 
 ## Testing
 
-Add `"agentctl_core.testing.homeguard"` to `pytest_plugins` to have every process your tests start checked for a home
+Add `"orberad.testing.homeguard"` to `pytest_plugins` to have every process your tests start checked for a home
 that is not temporary (contract 2.1); a `tests/homeguard.py` of your own may stay beside it. In your own code use
 `kernel.paths.expand_user` and `account_home`, never `os.path.expanduser` or `Path.home()`: without `HOME` those give
 the real account's home.
@@ -237,14 +237,14 @@ the real account's home.
 Your `tests/conftest.py`:
 
 ```python
-pytest_plugins = ["agentctl_core.testing.isolation"]
+pytest_plugins = ["orberad.testing.isolation"]
 ```
 
-Run them in your plugin's directory with `python -m pytest -q`. That `python` must have `agentctl-core` and `pytest`
-(`pip install -e "path/to/agentctl-core[dev]"` in a virtual environment gives both).
+Run them in your plugin's directory with `python -m pytest -q`. That `python` must have `orberad` and `pytest`
+(`pip install -e "path/to/orberad[dev]"` in a virtual environment gives both).
 
-Every test then has its own `ACTL_HOME` and `HOME`, stubs instead of `ssh`, `tmux` and the harnesses, and loopback
-connections only. `agentctl_core.testing.plugins` has:
+Every test then has its own `ORBERAD_HOME` and `HOME`, stubs instead of `ssh`, `tmux` and the harnesses, and loopback
+connections only. `orberad.testing.plugins` has:
 
 | Helper | Does |
 |---|---|
@@ -252,7 +252,7 @@ connections only. `agentctl_core.testing.plugins` has:
 | `boot_with(tree)` | boots the base and the plugin in this process |
 | `report_of(booted, id)` | the plugin's line of the boot report: `status` and `reason` |
 | `fixture_server(tree)` | a real web server over a made-up fleet with hostile texts (`--hostile`); `server.session` is paired as owner, which uses up `server.pair_link` (see below) |
-| `home_with(tree, linked=False)` | an `ACTL_HOME` that has the plugin, for running `actl` itself |
+| `home_with(tree, linked=False)` | an `ORBERAD_HOME` that has the plugin, for running `orberad` itself |
 | `make_tree(root, id, ...)` | writes a minimal plugin, for example one you depend on |
 | `git_repo(tree, bare)` | commits a tree to a bare repository and returns the commit |
 
@@ -261,7 +261,7 @@ connections only. `agentctl_core.testing.plugins` has:
 ```python
 from pathlib import Path
 
-from agentctl_core.testing import plugins
+from orberad.testing import plugins
 
 TREE = Path(__file__).resolve().parent.parent
 
@@ -289,7 +289,7 @@ arguments (a made-up camera) passes them as `testing.browser.browser_page(..., l
 `version` is semantic: raise MAJOR when you remove or change something others use (a route, a tool, a point, a service,
 a setting, a stored format), MINOR when you add, PATCH for fixes. Other plugins write ranges over it.
 
-`requires.core` is a range over the interface version of the base, `agentctl_core.INTERFACE_VERSION`. The base raises
+`requires.core` is a range over the interface version of the base, `orberad.INTERFACE_VERSION`. The base raises
 MINOR for additions and MAJOR for anything that can break you, so `>=1.5,<2` means: needs what 1.5 added, works until
 the next break.
 
@@ -331,7 +331,7 @@ class Plugin:
         return self.api.person_channel("sample-chat.owner")
 ```
 
-`actl mcp` and `actl node call OP` load your plugin too and have no channels: there `person_channel` is refused
+`orberad mcp` and `orberad node call OP` load your plugin too and have no channels: there `person_channel` is refused
 (`unsupported`), and an `on_ready` that fails marks your plugin as failed. Below, `chat` is the handle.
 
 1. **Link.** The owner gets a code from `POST /api/channels/sample-chat.owner/code` (your page sends it, after the
@@ -383,11 +383,11 @@ the ref your start returned in your own store. Never decide from `refs`, `origin
 
 When your plugin starts an agent for an agent, pass the actor that names it and set `origin` and refs in your own
 namespace (`<id>`, `<id>_...`); refs that no installed plugin's namespace holds pass too. Another plugin's namespace
-is refused (`inside_agent`). The namespace is told from your package's name, `actl_<id>` (contract 8.4), or from the
+is refused (`inside_agent`). The namespace is told from your package's name, `orberad_<id>` (contract 8.4), or from the
 surface `plugin:<id>`, which a start from a thread of yours needs. Refs you take from an agent's text are that agent's
 claims: do not pass on keys in your own namespace.
 
-If you ask people to tag their starts with `actl new --ref my-tag=7`, say that this works on a command line outside any
+If you ask people to tag their starts with `orberad new --ref my-tag=7`, say that this works on a command line outside any
 agent only: inside one every ref is refused.
 
 ## Other machines
@@ -416,19 +416,19 @@ index = 1
 id = "sample"
 name = "Sample"
 description = "One plain sentence."
-url = "https://example.com/actl-sample.git"
+url = "https://example.com/orberad-sample.git"
 ```
 
 `tags` and `license` are optional. An index gives names and addresses, not trust.
 
-To try your repository as a person would, with a temporary `ACTL_HOME`:
+To try your repository as a person would, with a temporary `ORBERAD_HOME`:
 
 ```
-ACTL_HOME=$(mktemp -d) actl plugin add "file:///path/to/repository.git"
+ORBERAD_HOME=$(mktemp -d) orberad plugin add "file:///path/to/repository.git"
 ```
 
 An installed tree holds what git holds: no symlinks, submodules, byte code (`__pycache__`, `*.pyc`) or names that
-differ only in case. `actl plugin push ID HOST` copies only `plugin.toml`, `LICENSE*` and `src/**/*.py` to another machine: a
+differ only in case. `orberad plugin push ID HOST` copies only `plugin.toml`, `LICENSE*` and `src/**/*.py` to another machine: a
 `[entry] node` must work with those alone, and it gets no trial there.
 
 Before anything is added, the person is shown a notice built from your manifest alone, without running your code: id,

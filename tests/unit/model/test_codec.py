@@ -9,8 +9,8 @@ from typing import Any, Optional
 
 import pytest
 
-from agentctl_core.model.codec import from_dict, to_dict
-from agentctl_core.model.types import (
+from orberad.model.codec import from_dict, to_dict
+from orberad.model.types import (
     Agent,
     Answer,
     LayoutEntry,

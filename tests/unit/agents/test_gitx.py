@@ -3,9 +3,9 @@ import os
 import subprocess
 from pathlib import Path
 
-from agentctl_core.agents import gitx
+from orberad.agents import gitx
 
-start = importlib.import_module("agentctl_core.agents.start")
+start = importlib.import_module("orberad.agents.start")
 
 
 def git(cwd, *args) -> None:
@@ -27,7 +27,7 @@ def test_in_a_repository(tmp_path) -> None:
     assert gitx.state(tmp_path) == {"repo": True, "branch": "main", "dirty": 0, "head": ""}
     assert gitx.top(tmp_path / "sub") == tmp_path.resolve()
     assert gitx.exclude(tmp_path / "sub") and not gitx.exclude(tmp_path)
-    assert (tmp_path / ".git" / "info" / "exclude").read_text().count("/.actl/") == 1
+    assert (tmp_path / ".git" / "info" / "exclude").read_text().count("/.orberad/") == 1
     (tmp_path / "f").write_text("x")
     git(tmp_path, "add", "f")
     git(tmp_path, "commit", "-q", "-m", "one")

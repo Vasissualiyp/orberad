@@ -6,11 +6,11 @@ from pathlib import Path
 
 import pytest
 
-from agentctl_core.agents import records
-from agentctl_core.hosts import node, protocol, setup
-from agentctl_core.kernel.errors import Refused
-from agentctl_core.testing import fakessh
-from agentctl_core.testing.agents import make_context
+from orberad.agents import records
+from orberad.hosts import node, protocol, setup
+from orberad.kernel.errors import Refused
+from orberad.testing import fakessh
+from orberad.testing.agents import make_context
 
 CONFIG = """\
 [[hosts]]
@@ -20,13 +20,13 @@ name = "box3"
 mode = "agentless"
 [[hosts]]
 name = "box4"
-node = ["actl"]
+node = ["orberad"]
 """
 
 
 @pytest.fixture
 def remote(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
-    config = tmp_path / "actl" / "config"
+    config = tmp_path / "orberad" / "config"
     config.mkdir(parents=True)
     (config / "config.toml").write_text(CONFIG)
     restore = records.use(make_context(tmp_path))
@@ -48,11 +48,11 @@ def test_archive_is_deterministic_and_leaves_out_web_auth_tui_cli_testing(tmp_pa
     with zipfile.ZipFile(first) as archive:
         names = archive.namelist()
     assert names == sorted(names) and "__main__.py" in names
-    assert "agentctl_core/hosts/node.py" in names and "agentctl_core/hook.py" in names
+    assert "orberad/hosts/node.py" in names and "orberad/hook.py" in names
     parts = {name.split("/")[1] for name in names if "/" in name}
     assert not parts & set(setup.EXCLUDE)
-    lists = {name for name in names if name.startswith("agentctl_core/agents/wordlists/")}
-    assert "agentctl_core/agents/wordlists/animals.txt" in lists
+    lists = {name for name in names if name.startswith("orberad/agents/wordlists/")}
+    assert "orberad/agents/wordlists/animals.txt" in lists
     assert all(name.endswith(".py") and "__pycache__" not in name for name in set(names) - lists)
 
 
@@ -87,7 +87,7 @@ def test_plan_shows_commands_and_needs_yes(remote: Path, tmp_path: Path) -> None
     assert Path(plan.archive).is_file()
     install, check = plan.commands
     assert install.startswith("ssh box2 -- sh -c 'umask 077 && ")
-    assert check == "ssh box2 -- python3 .local/share/actl/node.pyz node call info"
+    assert check == "ssh box2 -- python3 .local/share/orberad/node.pyz node call info"
     with pytest.raises(Refused) as refused:
         setup.run(plan, yes=False)
     assert refused.value.code == "confirm_required" and install in str(refused.value)
@@ -131,7 +131,7 @@ def test_run_installs_through_fake_ssh_atomically_and_reports_info(
 def test_archive_carries_the_word_lists(tmp_path: Path) -> None:
     code = (
         "import sys; sys.path.insert(0, sys.argv[1]);"
-        "from agentctl_core.agents import names; print(len(names.words('animals')))"
+        "from orberad.agents import names; print(len(names.words('animals')))"
     )
     done = subprocess.run(
         [sys.executable, "-I", "-S", "-c", code, str(built(tmp_path))],

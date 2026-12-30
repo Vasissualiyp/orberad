@@ -13,22 +13,22 @@ from pathlib import Path
 
 import pytest
 
-from agentctl_core import INTERFACE_VERSION
-from agentctl_core.kernel import selfcmd
-from agentctl_core.kernel.boot import Booted, boot
-from agentctl_core.kernel.config import Config
-from agentctl_core.kernel.paths import Paths
-from agentctl_core.kernel.store import JsonStore
-from agentctl_core.plugins import loader
+from orberad import INTERFACE_VERSION
+from orberad.kernel import selfcmd
+from orberad.kernel.boot import Booted, boot
+from orberad.kernel.config import Config
+from orberad.kernel.paths import Paths
+from orberad.kernel.store import JsonStore
+from orberad.plugins import loader
 
 
 @pytest.fixture(autouse=True)
 def clean_imports(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
     monkeypatch.setattr(sys, "path", list(sys.path))
     monkeypatch.setattr(sys, "dont_write_bytecode", True)
-    monkeypatch.setattr(sys, "actl_test_log", [], raising=False)
+    monkeypatch.setattr(sys, "orberad_test_log", [], raising=False)
     yield
-    for name in [n for n in sys.modules if n.startswith("actl_")]:
+    for name in [n for n in sys.modules if n.startswith("orberad_")]:
         del sys.modules[name]
     importlib.invalidate_caches()
 
@@ -42,7 +42,7 @@ class Plugin:
     owner = "{owner or plugin_id}"
 
     def register(self, api):
-        sys.actl_test_log.append("{plugin_id}")
+        sys.orberad_test_log.append("{plugin_id}")
         {register}
 
 def contributor():
@@ -62,7 +62,7 @@ def make_tree(
     system: str = "",
     node: str = "",
 ) -> Path:
-    package = "actl_" + plugin_id.replace("-", "_")
+    package = "orberad_" + plugin_id.replace("-", "_")
     tree = root / plugin_id
     (tree / "src" / package).mkdir(parents=True)
     needs = "".join(f'{k} = "{v}"\n' for k, v in (requires or {}).items())
@@ -115,7 +115,7 @@ def test_config_paths_take_a_tree_or_a_directory_of_trees(tmp_path: Path) -> Non
     assert [f.id for f in found] == ["one", "three", "two", str(tmp_path / "gone")]
     assert [f.state for f in found] == ["load", "load", "load", "blocked"]
     assert found[0].source == {"kind": "config", "path": str(one)}
-    assert not any(n.startswith("actl_") for n in sys.modules)
+    assert not any(n.startswith("orberad_") for n in sys.modules)
 
 
 def test_an_override_disables_a_config_plugin(tmp_path: Path) -> None:
@@ -154,8 +154,8 @@ def test_a_git_entry_needs_its_tree_and_marker(tmp_path: Path) -> None:
     other = write_lock(paths, {"one": entry})
     missing = loader.discover(paths, config())[0]
     assert missing.state == "blocked"
-    assert missing.reason == "files of 0123456789ab are missing; run actl plugin update one"
-    (target / ".actl-tree").write_text("sha256:aa\n")
+    assert missing.reason == "files of 0123456789ab are missing; run orberad plugin update one"
+    (target / ".orberad-tree").write_text("sha256:aa\n")
     found = loader.discover(paths, config(), lock_path=other)[0]
     assert (found.state, found.root, found.commit) == ("load", target, commit)
 
@@ -191,7 +191,7 @@ def test_an_extender_loads_after_the_plugin_it_requires(tmp_path: Path) -> None:
     make_tree(tmp_path, "aaa", requires={"zzz": ""})
     make_tree(tmp_path, "zzz")
     _, report = start(config(tmp_path))
-    assert sys.actl_test_log == ["zzz", "aaa"]
+    assert sys.orberad_test_log == ["zzz", "aaa"]
     assert {status for status, _ in report.values()} == {"ok"}
 
 
@@ -224,19 +224,19 @@ def test_a_list_of_contributors_shares_the_owner(tmp_path: Path) -> None:
     make_tree(tmp_path, "one", code=code)
     _, report = start(config(tmp_path))
     assert report == {"one": ("ok", "")}
-    assert sys.actl_test_log == ["one", "one"]
+    assert sys.orberad_test_log == ["one", "one"]
 
 
 def test_another_owner_is_refused(tmp_path: Path) -> None:
     make_tree(tmp_path, "one", code=plugin_code("one", owner="core"))
     _, report = start(config(tmp_path))
     assert report["one"] == ("failed", "owner must be one")
-    assert sys.actl_test_log == []
+    assert sys.orberad_test_log == []
 
 
 def test_a_namesake_from_elsewhere_is_refused(tmp_path: Path) -> None:
     make_tree(tmp_path / "trees", "one")
-    elsewhere = tmp_path / "elsewhere" / "actl_one"
+    elsewhere = tmp_path / "elsewhere" / "orberad_one"
     elsewhere.mkdir(parents=True)
     (elsewhere / "__init__.py").write_text(plugin_code("one"))
     sys.path.insert(0, str(elsewhere.parent))
@@ -245,19 +245,19 @@ def test_a_namesake_from_elsewhere_is_refused(tmp_path: Path) -> None:
     assert status == "failed"
     assert (
         reason
-        == f"actl_one is imported from {elsewhere / '__init__.py'}, not from the plugin's tree"
+        == f"orberad_one is imported from {elsewhere / '__init__.py'}, not from the plugin's tree"
     )
 
 
 def test_modules_beside_the_package_fail_the_plugin_unimported(tmp_path: Path) -> None:
     tree = make_tree(tmp_path, "one")
-    (tree / "src" / "json.py").write_text("import sys; sys.actl_test_log.append('json')\n")
-    (tree / "src" / "agentctl_core").mkdir()
-    (tree / "src" / "actl_one.egg-info").mkdir()  # left by an editable install: harmless
+    (tree / "src" / "json.py").write_text("import sys; sys.orberad_test_log.append('json')\n")
+    (tree / "src" / "orberad").mkdir()
+    (tree / "src" / "orberad_one.egg-info").mkdir()  # left by an editable install: harmless
     _, report = start(config(tmp_path))
     found = states(loader.last().found)
-    assert found["one"] == ("failed", "src/ may hold only actl_one, not agentctl_core, json.py")
-    assert "one" not in report and sys.actl_test_log == []
+    assert found["one"] == ("failed", "src/ may hold only orberad_one, not json.py, orberad")
+    assert "one" not in report and sys.orberad_test_log == []
     assert str(tree / "src") not in sys.path
 
 
@@ -280,14 +280,14 @@ def test_a_slow_import_is_named(
         warned.set()
 
     monkeypatch.setattr(loader._Guarded, "_still_loading", warn)
-    monkeypatch.setattr(sys, "actl_test_warned", warned, raising=False)
+    monkeypatch.setattr(sys, "orberad_test_warned", warned, raising=False)
     make_tree(
-        tmp_path, "one", code="import sys\nsys.actl_test_warned.wait(10)\n" + plugin_code("one")
+        tmp_path, "one", code="import sys\nsys.orberad_test_warned.wait(10)\n" + plugin_code("one")
     )
     start(config(tmp_path, import_warn_s=0.2))
     assert capsys.readouterr().err == (
-        "actl: plugin one is still loading after 0.2 s; to start without it: "
-        "actl plugin disable one, or ACTL_SAFE=1\n"
+        "orberad: plugin one is still loading after 0.2 s; to start without it: "
+        "orberad plugin disable one, or ORBERAD_SAFE=1\n"
     )
 
 
@@ -295,29 +295,29 @@ def test_safe_mode_imports_nothing(tmp_path: Path) -> None:
     proof = tmp_path / "imported"
     make_tree(tmp_path / "trees", "one", code=f"open({str(proof)!r}, 'w').close()\n")
     paths = Paths.from_env()
-    result = loader.load(paths, config(tmp_path / "trees"), safe=True, safe_reason="ACTL_SAFE=1")
+    result = loader.load(paths, config(tmp_path / "trees"), safe=True, safe_reason="ORBERAD_SAFE=1")
     assert result.contributors == []
     assert states(result.found) == {"one": ("safe", "safe mode: plugins are not loaded")}
-    assert (result.safe, result.safe_reason) == (True, "ACTL_SAFE=1")
+    assert (result.safe, result.safe_reason) == (True, "ORBERAD_SAFE=1")
     assert loader.last() is result
     assert not proof.exists()
 
 
 def test_pyenv_decides_and_is_activated(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    fake = types.ModuleType("agentctl_core.plugins.pyenv")
+    fake = types.ModuleType("orberad.plugins.pyenv")
     activated: list[dict] = []
     fake.check = lambda paths, lock, m: (
-        ("needs-sync", "run actl plugin sync") if m.id == "two" else ("ok", "")
+        ("needs-sync", "run orberad plugin sync") if m.id == "two" else ("ok", "")
     )
     fake.activate = activated.append
-    package = importlib.import_module("agentctl_core.plugins")
+    package = importlib.import_module("orberad.plugins")
     monkeypatch.setattr(package, "pyenv", fake, raising=False)
-    monkeypatch.setitem(sys.modules, "agentctl_core.plugins.pyenv", fake)
+    monkeypatch.setitem(sys.modules, "orberad.plugins.pyenv", fake)
     make_tree(tmp_path, "one", python=["httpx"])
     make_tree(tmp_path, "two", python=["httpx"])
     make_tree(tmp_path, "three", requires={"two": ""})
     result = loader.load(Paths.from_env(), config(tmp_path))
-    assert states(result.found)["two"] == ("needs-sync", "run actl plugin sync")
+    assert states(result.found)["two"] == ("needs-sync", "run orberad plugin sync")
     assert states(result.found)["three"] == ("blocked", "requires two, which is not loaded")
     assert [c.id for c in result.contributors] == ["one"]
     assert len(activated) == 1
@@ -332,11 +332,11 @@ def test_a_light_load_prefers_the_node_entry(
     tree = make_tree(tmp_path, "noded", node="yes")
     manifest = tree / "plugin.toml"
     manifest.write_text(
-        manifest.read_text().replace('node = "actl_noded:', 'node = "actl_noded.node:')
+        manifest.read_text().replace('node = "orberad_noded:', 'node = "orberad_noded.node:')
     )
-    (tree / "src" / "actl_noded" / "node.py").write_text(
+    (tree / "src" / "orberad_noded" / "node.py").write_text(
         plugin_code("noded").replace('"noded")', '"node")')
     )
     _, report = start(config(tmp_path), light=True)
-    assert sys.actl_test_log == (["node", "plain"] if archive is None else ["node"])
+    assert sys.orberad_test_log == (["node", "plain"] if archive is None else ["node"])
     assert set(report) == ({"noded", "plain"} if archive is None else {"noded"})

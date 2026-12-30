@@ -1,9 +1,9 @@
-# agentctl-core
+# orberad
 
 A small program that controls coding agents; everything else is a plugin. The contract is
 [docs/interfaces.md](docs/interfaces.md): read the sections for what you touch.
 
-## Layout (`src/agentctl_core/`)
+## Layout (`src/orberad/`)
 
 - `kernel/`: config, stores, journal, bus, extension points, start-up, errors
 - `model/`: the types of agents, turns and the fleet; the record store
@@ -15,7 +15,7 @@ A small program that controls coding agents; everything else is a plugin. The co
 - `cli/`: one module per command
 - `plugins/`: manifest, lock, loader and the author tools of installable plugins (imports only `kernel`)
 - `testing/`: shared test helpers
-- `builtin.py`, `entry.py`, `hook.py`: the contributor list, the `actl` program, the hook harnesses call
+- `builtin.py`, `entry.py`, `hook.py`: the contributor list, the `orberad` program, the hook harnesses call
 
 ## Rules
 
@@ -23,7 +23,7 @@ A small program that controls coding agents; everything else is a plugin. The co
 - Modules up to 400 lines, functions up to 80 (hard limits 600 and 120).
 - Neutral names only (`alice`, `box1`, `192.0.2.x`, `example.com`); no home paths, hosts or real data.
 - No network in tests beyond loopback. tmux only on the program's own socket, or a test's.
-- When trying things by hand, set `ACTL_HOME` to a temporary directory.
+- When trying things by hand, set `ORBERAD_HOME` to a temporary directory.
 - A change to an interface updates the contract, declarations, callers and tests in one commit.
 
 ## Commands
@@ -33,8 +33,8 @@ scripts/check fast                    # lint and unit tests, before every commit
 scripts/check full                    # also real tmux, JavaScript and browsers
 scripts/check e2e                     # browser tests only
 scripts/check size                    # size limits
-actl web serve --fixture              # the web page over a made-up fleet
-ACTL_HOME=$(mktemp -d) scripts/demo-skeleton    # the whole chain, end to end
+orberad web serve --fixture              # the web page over a made-up fleet
+ORBERAD_HOME=$(mktemp -d) scripts/demo-skeleton    # the whole chain, end to end
 ```
 
 More in [docs/development.md](docs/development.md) and [docs/extending.md](docs/extending.md).

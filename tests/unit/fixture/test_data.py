@@ -4,10 +4,10 @@ from __future__ import annotations
 
 from typing import Any
 
-from agentctl_core.model.codec import from_dict, to_dict
-from agentctl_core.model.types import MARKERS, WORDS, Card, Fleet, TurnPage
-from agentctl_core.web.fixture import FixtureBackend
-from agentctl_core.web.fixture.data import HOSTILE, KEYS
+from orberad.model.codec import from_dict, to_dict
+from orberad.model.types import MARKERS, WORDS, Card, Fleet, TurnPage
+from orberad.web.fixture import FixtureBackend
+from orberad.web.fixture.data import HOSTILE, KEYS
 
 
 def backend(seed: int = 0) -> FixtureBackend:

@@ -7,9 +7,9 @@ from dataclasses import replace
 
 import pytest
 
-from agentctl_core.kernel.clock import iso
-from agentctl_core.model.types import Card, Permission, Question, QuestionPart
-from agentctl_core.notify import kinds, transitions
+from orberad.kernel.clock import iso
+from orberad.model.types import Card, Permission, Question, QuestionPart
+from orberad.notify import kinds, transitions
 
 NOW = 1_900_000_000.0
 SECRET = "sk-" + "a1B2" * 8

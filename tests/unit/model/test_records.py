@@ -5,13 +5,13 @@ import threading
 
 import pytest
 
-from agentctl_core.kernel import store as kstore
-from agentctl_core.kernel.clock import FakeClock, iso
-from agentctl_core.kernel.errors import NotFound, Refused
-from agentctl_core.kernel.journal import Journal
-from agentctl_core.kernel.paths import Paths
-from agentctl_core.model.records import TOMBSTONE_S, RecordStore
-from agentctl_core.model.types import Agent, Limit, Mark, Patch, TmuxLoc
+from orberad.kernel import store as kstore
+from orberad.kernel.clock import FakeClock, iso
+from orberad.kernel.errors import NotFound, Refused
+from orberad.kernel.journal import Journal
+from orberad.kernel.paths import Paths
+from orberad.model.records import TOMBSTONE_S, RecordStore
+from orberad.model.types import Agent, Limit, Mark, Patch, TmuxLoc
 
 KEY = "fake-0a1b2c3d4e5f"
 

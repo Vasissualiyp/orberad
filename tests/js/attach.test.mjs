@@ -9,8 +9,8 @@ import {
   MAX_FILE,
   pastedName,
   sizeText,
-} from '../../src/agentctl_core/web/static/chat/attach.js';
-import { outboxRows } from '../../src/agentctl_core/web/static/chat/outbox.js';
+} from '../../src/orberad/web/static/chat/attach.js';
+import { outboxRows } from '../../src/orberad/web/static/chat/outbox.js';
 
 const file = (name, size = 10, more = {}) =>
   /** @type {any} */ ({ name, size, type: 'text/plain', lastModified: 1, ...more });

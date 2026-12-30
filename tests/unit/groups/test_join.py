@@ -8,11 +8,11 @@ from types import SimpleNamespace
 
 import pytest
 
-from agentctl_core.agents import records
-from agentctl_core.groups import hub, join, rules, store
-from agentctl_core.kernel.errors import NotFound, Refused
-from agentctl_core.model.types import Actor, Agent, StartSpec
-from agentctl_core.testing.agents import make_context
+from orberad.agents import records
+from orberad.groups import hub, join, rules, store
+from orberad.kernel.errors import NotFound, Refused
+from orberad.model.types import Actor, Agent, StartSpec
+from orberad.testing.agents import make_context
 
 PERSON = Actor("web", human=True, via="click")
 CALLER = "box1/claude-caller"

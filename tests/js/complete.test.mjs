@@ -7,7 +7,7 @@ import {
   complete,
   completionData,
   tokenAt,
-} from '../../src/agentctl_core/web/static/filter/complete.js';
+} from '../../src/orberad/web/static/filter/complete.js';
 
 const data = completionData(
   [

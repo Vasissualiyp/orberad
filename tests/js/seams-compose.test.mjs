@@ -2,9 +2,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { serverChips } from '../../src/agentctl_core/web/static/chat/attach.js';
-import { createHooks } from '../../src/agentctl_core/web/static/chat/before-send.js';
-import { icon, ownFile } from '../../src/agentctl_core/web/static/kernel/dom.js';
+import { serverChips } from '../../src/orberad/web/static/chat/attach.js';
+import { createHooks } from '../../src/orberad/web/static/chat/before-send.js';
+import { icon, ownFile } from '../../src/orberad/web/static/kernel/dom.js';
 import { installDom } from './fakedom.mjs';
 
 test('hooks before a send run one after another and are taken away again', async () => {

@@ -35,8 +35,8 @@ GLOBAL_FILES = {
 COLUMNS = ("kind", "version", "hooks", "session", "transcript", "done in", "global files unchanged")
 TRANSCRIPT = """
 import json, sys
-from agentctl_core import agents
-from agentctl_core.harness import registry
+from orberad import agents
+from orberad.harness import registry
 rec = agents.get(sys.argv[1])
 page = registry.get(rec.kind).transcript(rec)
 print(json.dumps({"session": bool(rec.session_id), "source": page.source,
@@ -46,7 +46,7 @@ print(json.dumps({"session": bool(rec.session_id), "source": page.source,
 
 ATTACH = """
 import sys
-from agentctl_core import agents
+from orberad import agents
 rec = agents.get(sys.argv[1])
 print(f"answer it in its terminal: tmux -S {rec.tmux.socket} attach -t {rec.tmux.session}")
 """
@@ -75,27 +75,27 @@ def changed(before: dict[str, str | None], after: dict[str, str | None]) -> list
 def inside_agent() -> bool:
     """Whether this script runs under a coding agent, which the kill rail would then refuse."""
     sys.path.insert(0, str(ROOT / "src"))
-    from agentctl_core.agents import rails
+    from orberad.agents import rails
 
     return rails.inside_agent({}) is not None
 
 
 class Instance:
-    """One temporary ACTL_HOME and project directory, and the `actl` that uses them."""
+    """One temporary ORBERAD_HOME and project directory, and the `orberad` that uses them."""
 
     def __init__(self, extra_env: list[str]) -> None:
-        base = Path(tempfile.mkdtemp(prefix="actl-probe-"))
+        base = Path(tempfile.mkdtemp(prefix="orberad-probe-"))
         self.project = base / "project"
         self.project.mkdir()
-        config = base / "actl" / "config" / "config.toml"
+        config = base / "orberad" / "config" / "config.toml"
         config.parent.mkdir(parents=True)
         pairs = [item.partition("=") for item in extra_env]
         lines = [f"{json.dumps(key)} = {json.dumps(value)}" for key, _, value in pairs]
         config.write_text("\n".join(["[agents.env]", *lines, ""]))
         venv = ROOT / ".venv" / "bin" / "python"
         self.python = str(venv) if venv.exists() else sys.executable
-        kept = {k: v for k, v in os.environ.items() if not k.startswith(("ACTL_", "TMUX"))}
-        self.env = {**kept, "ACTL_HOME": str(base / "actl"), "PYTHONPATH": str(ROOT / "src")}
+        kept = {k: v for k, v in os.environ.items() if not k.startswith(("ORBERAD_", "TMUX"))}
+        self.env = {**kept, "ORBERAD_HOME": str(base / "orberad"), "PYTHONPATH": str(ROOT / "src")}
 
     def run(self, *args: str) -> str:
         done = subprocess.run(
@@ -111,15 +111,15 @@ class Instance:
             raise Failed(done.stderr.strip()[-500:] or f"exit {done.returncode}")
         return done.stdout
 
-    def actl(self, *args: str) -> dict:
-        return json.loads(self.run("-m", "agentctl_core", "--json", *args))
+    def orberad(self, *args: str) -> dict:
+        return json.loads(self.run("-m", "orberad", "--json", *args))
 
     def wait_done(self, ref: str, timeout: float, after: str = "") -> dict:
         """The card once it is done with a state newer than `after`."""
         deadline = time.monotonic() + timeout
         told = False
         while time.monotonic() < deadline:
-            cards = self.actl("ls", "-a")["cards"]
+            cards = self.orberad("ls", "-a")["cards"]
             card = next((c for c in cards if c["ref"] == ref), None)
             if card is None or card["state"] in ("dead", "error", "limited"):
                 raise Failed(f"agent is {card['state'] if card else 'gone'}")
@@ -152,7 +152,7 @@ def probe(kind: str, args: argparse.Namespace) -> dict[str, str]:
         chosen = ["--model", model] if model else []
         started = time.monotonic()
         new = ["new", "-k", kind, "-C", str(instance.project), *chosen]
-        ref = instance.actl(*new, "Reply with the single word ready.")["card"]["ref"]
+        ref = instance.orberad(*new, "Reply with the single word ready.")["card"]["ref"]
         card = instance.wait_done(ref, args.timeout)
         row["hooks"] = "ok"
         row["done in"] = f"{time.monotonic() - started:.0f} s"
@@ -160,7 +160,7 @@ def probe(kind: str, args: argparse.Namespace) -> dict[str, str]:
         row["session"] = "ok" if read["session"] else "FAIL"
         if read["assistant"] and read["source"] != "screen":
             row["transcript"] = "ok"
-        instance.actl("send", ref, "Reply with the single word again.")
+        instance.orberad("send", ref, "Reply with the single word again.")
         instance.wait_done(ref, args.timeout, after=card["state_since"])
     except (Failed, ValueError, KeyError, subprocess.TimeoutExpired) as error:
         print(f"{kind}: {error}")
@@ -168,7 +168,7 @@ def probe(kind: str, args: argparse.Namespace) -> dict[str, str]:
     finally:
         if ref:
             try:
-                instance.actl("kill", ref, "--yes")
+                instance.orberad("kill", ref, "--yes")
             except (Failed, ValueError, subprocess.TimeoutExpired) as error:
                 print(f"{kind}: the agent was not killed: {error}")
                 row["hooks"] = "FAIL"

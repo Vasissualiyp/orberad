@@ -6,9 +6,9 @@ import json
 
 import pytest
 
-from agentctl_core.harness import tools, turns
-from agentctl_core.kernel.errors import NotFound, TmuxError
-from agentctl_core.model.types import (
+from orberad.harness import tools, turns
+from orberad.kernel.errors import NotFound, TmuxError
+from orberad.model.types import (
     Agent,
     Limit,
     Option,
@@ -18,7 +18,7 @@ from agentctl_core.model.types import (
     QuestionPart,
     TmuxLoc,
 )
-from agentctl_core.tmux import server as tmux
+from orberad.tmux import server as tmux
 
 REC = Agent(
     key="claude-0123456789ab", host="box1", kind="claude", tmux=TmuxLoc("/tmp/x.sock", pane_id="%3")

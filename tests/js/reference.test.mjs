@@ -3,11 +3,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import {
-  takeInsert,
-  tokenOf,
-  watchFocus,
-} from '../../src/agentctl_core/web/static/chat/reference.js';
+import { takeInsert, tokenOf, watchFocus } from '../../src/orberad/web/static/chat/reference.js';
 
 const fleet = { cards: { 'box1/a': { sid: 'abc12' } }, groups: [{ id: 'g1', name: 'docs' }] };
 const sdk = { state: { get: () => ({ fleet }) } };

@@ -1,10 +1,10 @@
 import pytest
 
-from agentctl_core import agents
-from agentctl_core.agents import records
-from agentctl_core.kernel.bus import Bus
-from agentctl_core.kernel.errors import Refused
-from agentctl_core.model.types import (
+from orberad import agents
+from orberad.agents import records
+from orberad.kernel.bus import Bus
+from orberad.kernel.errors import Refused
+from orberad.model.types import (
     Actor,
     DuplicateSpec,
     HandoffSpec,
@@ -12,8 +12,8 @@ from agentctl_core.model.types import (
     StartSpec,
     TurnPage,
 )
-from agentctl_core.testing.agents import FakeTmux, InMemoryHarness, install_harness, make_context
-from agentctl_core.web.realbackend import AgentsBackend
+from orberad.testing.agents import FakeTmux, InMemoryHarness, install_harness, make_context
+from orberad.web.realbackend import AgentsBackend
 
 WEB = Actor("web", human=True, device="d1", via="click")
 

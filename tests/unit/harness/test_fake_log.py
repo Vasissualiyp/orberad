@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from agentctl_core.harness.fake import log
+from orberad.harness.fake import log
 
 
 def test_round_trip(tmp_path: Path) -> None:

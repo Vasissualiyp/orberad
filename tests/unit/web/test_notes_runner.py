@@ -8,17 +8,17 @@ from types import SimpleNamespace
 
 import pytest
 
-from agentctl_core.auth.sessions import SessionStore
-from agentctl_core.auth.types import Identity
-from agentctl_core.kernel.bus import Bus
-from agentctl_core.kernel.clock import FakeClock
-from agentctl_core.kernel.contrib import NotifyChannel
-from agentctl_core.kernel.journal import Journal, Tailer
-from agentctl_core.kernel.paths import Paths
-from agentctl_core.model.types import Card, Event, Permission
-from agentctl_core.notify.kinds import KINDS
-from agentctl_core.notify.store import PushStore
-from agentctl_core.web import notes, tail
+from orberad.auth.sessions import SessionStore
+from orberad.auth.types import Identity
+from orberad.kernel.bus import Bus
+from orberad.kernel.clock import FakeClock
+from orberad.kernel.contrib import NotifyChannel
+from orberad.kernel.journal import Journal, Tailer
+from orberad.kernel.paths import Paths
+from orberad.model.types import Card, Event, Permission
+from orberad.notify.kinds import KINDS
+from orberad.notify.store import PushStore
+from orberad.web import notes, tail
 
 SUBSCRIPTION = {"endpoint": "https://push.example.com/x", "keys": {"p256dh": "k", "auth": "a"}}
 

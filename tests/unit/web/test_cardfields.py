@@ -2,10 +2,10 @@ import logging
 
 import pytest
 
-from agentctl_core.kernel.contrib import CardField
-from agentctl_core.model.types import Agent
-from agentctl_core.web import cardfields
-from agentctl_core.web.cardfields import CardFields
+from orberad.kernel.contrib import CardField
+from orberad.model.types import Agent
+from orberad.web import cardfields
+from orberad.web.cardfields import CardFields
 
 
 def make_agent(key: str = "fake-1", rev: int = 1) -> Agent:
@@ -41,7 +41,7 @@ def test_values_are_kept_until_the_record_changes() -> None:
 def test_a_field_that_fails_is_left_out_and_logged(bad, caplog) -> None:
     fields = CardFields([CardField("bad", bad), CardField("good", lambda rec: {"ok": True})])
     rec = make_agent(rev=1)
-    with caplog.at_level(logging.WARNING, logger="actl"):
+    with caplog.at_level(logging.WARNING, logger="orberad"):
         assert fields.of(rec) == {"good": {"ok": True}} == fields.of(rec)
     assert len([r for r in caplog.records if "card field bad" in r.getMessage()]) == 1
 
@@ -56,7 +56,7 @@ def test_a_field_over_its_budget_is_left_out_and_logged(caplog) -> None:
     fields = CardFields(
         [CardField("slow", slow), CardField("allowed", slow, budget_ms=50)], clock=clock
     )
-    with caplog.at_level(logging.WARNING, logger="actl"):
+    with caplog.at_level(logging.WARNING, logger="orberad"):
         assert fields.of(make_agent(rev=1)) == {"allowed": {"late": True}}
     assert "card field slow skipped" in caplog.text
 

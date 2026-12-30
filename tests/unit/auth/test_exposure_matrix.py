@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import pytest
 
-from agentctl_core.auth import exposure
-from agentctl_core.auth.exposure import TAILNET_V4, Enrolled
-from agentctl_core.kernel.config import Config
+from orberad.auth import exposure
+from orberad.auth.exposure import TAILNET_V4, Enrolled
+from orberad.kernel.config import Config
 
 TS = str(TAILNET_V4[7])
 TS_DOMAIN = "." + exposure.TAILNET_SUFFIX

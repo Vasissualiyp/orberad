@@ -6,8 +6,8 @@ import json
 import shlex
 import tomllib
 
-from agentctl_core.harness.codex import HARNESS, launch
-from agentctl_core.model.types import LaunchSpec
+from orberad.harness.codex import HARNESS, launch
+from orberad.model.types import LaunchSpec
 
 HOOK = ("/opt/some place/python", "-m", "marker.hook")
 SESSION = "11111111-2222-4333-8444-555555555555"
@@ -80,12 +80,17 @@ def test_configured_command() -> None:
 
 
 def test_mcp_server_gets_only_our_variables() -> None:
-    mcp = {"name": "actl", "command": ["/usr/bin/python3", "-m", "x"], "env": {"ACTL_A": "1"}}
-    env = {"ACTL_HOME": "/home/alice/a 😀", "XDG_DATA_HOME": "/d", "TOKEN": "no", "ACTL_B-D": "x"}
-    server = options(HARNESS.launch(spec(mcp=mcp, env=env)).argv)["mcp_servers.actl"]
+    mcp = {"name": "orberad", "command": ["/usr/bin/python3", "-m", "x"], "env": {"ORBERAD_A": "1"}}
+    env = {
+        "ORBERAD_HOME": "/home/alice/a 😀",
+        "XDG_DATA_HOME": "/d",
+        "TOKEN": "no",
+        "ORBERAD_B-D": "x",
+    }
+    server = options(HARNESS.launch(spec(mcp=mcp, env=env)).argv)["mcp_servers.orberad"]
     assert server["command"] == "/usr/bin/python3" and server["args"] == ["-m", "x"]
     assert server["env"] == {
-        "ACTL_A": "1",
-        "ACTL_HOME": "/home/alice/a 😀",
+        "ORBERAD_A": "1",
+        "ORBERAD_HOME": "/home/alice/a 😀",
         "XDG_DATA_HOME": "/d",
     }

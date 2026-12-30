@@ -6,12 +6,12 @@ from types import SimpleNamespace
 
 import pytest
 
-from agentctl_core.kernel.contrib import SettingsSchema
-from agentctl_core.model.types import Card, HostRef, Page, Registry, Workspace
-from agentctl_core.testing import web
-from agentctl_core.web.backend import DirListing, KindInfo, ModelInfo, StartOptions
-from agentctl_core.web.routes import about
-from agentctl_core.web.routes.contrib import ApiRoutes
+from orberad.kernel.contrib import SettingsSchema
+from orberad.model.types import Card, HostRef, Page, Registry, Workspace
+from orberad.testing import web
+from orberad.web.backend import DirListing, KindInfo, ModelInfo, StartOptions
+from orberad.web.routes import about
+from orberad.web.routes.contrib import ApiRoutes
 
 CARD = Card("box1/fake-a", "box1", "fake-a", "abcd", "fake", "working", "working", "t0")
 
@@ -186,7 +186,7 @@ def test_the_source_archive_holds_the_program_only_and_is_repeatable():
         members = tar.getmembers()
     names = [m.name for m in members]
     assert names == sorted(names)
-    assert "agentctl_core/web/routes/about.py" in names and "LICENSE" in names
-    assert all(n.startswith("agentctl_core/") or n in ("LICENSE", "README.md") for n in names)
+    assert "orberad/web/routes/about.py" in names and "LICENSE" in names
+    assert all(n.startswith("orberad/") or n in ("LICENSE", "README.md") for n in names)
     assert not any("__pycache__" in n or n.endswith(".pyc") or "/." in n for n in names)
     assert all(m.mtime == 0 and m.uid == 0 and not m.uname and m.isfile() for m in members)

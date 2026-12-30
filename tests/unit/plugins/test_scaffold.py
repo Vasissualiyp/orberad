@@ -1,4 +1,4 @@
-"""`actl plugin new`: the plugin it writes passes `check` and its own tests."""
+"""`orberad plugin new`: the plugin it writes passes `check` and its own tests."""
 
 from __future__ import annotations
 
@@ -13,25 +13,25 @@ from types import ModuleType
 
 import pytest
 
-import agentctl_core
-from agentctl_core import plugins as package
-from agentctl_core.kernel.errors import ActlError, Refused
-from agentctl_core.plugins import scaffold
+import orberad
+from orberad import plugins as package
+from orberad.kernel.errors import OrberadError, Refused
+from orberad.plugins import scaffold
 
-SRC = Path(agentctl_core.__file__).resolve().parents[1]
+SRC = Path(orberad.__file__).resolve().parents[1]
 
-# Stands in for agentctl_core.testing.plugins in the new plugin's tests when it is not there.
+# Stands in for orberad.testing.plugins in the new plugin's tests when it is not there.
 HELPERS = """
 import importlib, os, sys, tomllib, types
 from pathlib import Path
 
 try:
-    import agentctl_core.testing.plugins
+    import orberad.testing.plugins
 except ImportError:
-    from agentctl_core import builtin, testing
-    from agentctl_core.kernel import config
-    from agentctl_core.kernel.boot import boot
-    from agentctl_core.kernel.paths import Paths
+    from orberad import builtin, testing
+    from orberad.kernel import config
+    from orberad.kernel.boot import boot
+    from orberad.kernel.paths import Paths
 
     def boot_with(tree):
         entry = tomllib.loads((tree / "plugin.toml").read_text())["entry"]["python"]
@@ -49,7 +49,7 @@ except ImportError:
     def contract(tree):
         return [e.reason for e in boot_with(tree).report if e.status != "ok"]
 
-    helpers = types.ModuleType("agentctl_core.testing.plugins")
+    helpers = types.ModuleType("orberad.testing.plugins")
     helpers.boot_with, helpers.report_of, helpers.contract = boot_with, report_of, contract
     sys.modules[helpers.__name__] = testing.plugins = helpers
 """
@@ -57,17 +57,17 @@ except ImportError:
 
 def _check_id(plugin_id: str) -> None:
     if not plugin_id.replace("-", "a").isalnum() or plugin_id == "core":
-        raise ActlError(f"not a plugin id: {plugin_id!r}")
+        raise OrberadError(f"not a plugin id: {plugin_id!r}")
 
 
 @pytest.fixture(autouse=True)
 def manifest(monkeypatch: pytest.MonkeyPatch) -> None:
     try:
-        importlib.import_module("agentctl_core.plugins.manifest")
+        importlib.import_module("orberad.plugins.manifest")
     except ImportError:
-        module = ModuleType("agentctl_core.plugins.manifest")
+        module = ModuleType("orberad.plugins.manifest")
         module.check_id = _check_id
-        module.package_name = lambda plugin_id: "actl_" + plugin_id.replace("-", "_")
+        module.package_name = lambda plugin_id: "orberad_" + plugin_id.replace("-", "_")
         monkeypatch.setitem(sys.modules, module.__name__, module)
         monkeypatch.setattr(package, "manifest", module, raising=False)
 
@@ -82,16 +82,16 @@ def test_the_files(tmp_path: Path) -> None:
             "README.md",
             "plugin.toml",
             "pyproject.toml",
-            "src/actl_my_demo/__init__.py",
-            "src/actl_my_demo/plugin.py",
-            "src/actl_my_demo/static/page.js",
+            "src/orberad_my_demo/__init__.py",
+            "src/orberad_my_demo/plugin.py",
+            "src/orberad_my_demo/static/page.js",
             "tests/conftest.py",
             "tests/test_plugin.py",
         ]
     )
     data = tomllib.loads((root / "plugin.toml").read_text())
     assert (data["id"], data["name"]) == ("my-demo", "My Demo")
-    assert data["entry"]["python"] == "actl_my_demo:contributor"
+    assert data["entry"]["python"] == "orberad_my_demo:contributor"
     assert "GNU AFFERO" in (root / "LICENSE").read_text()
     for file in made["files"]:
         if file != "LICENSE":
@@ -100,7 +100,7 @@ def test_the_files(tmp_path: Path) -> None:
 
 def test_default_directory_and_refusals(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.chdir(tmp_path)
-    assert scaffold.new("demo", None)["dir"] == str(tmp_path / "actl-demo")
+    assert scaffold.new("demo", None)["dir"] == str(tmp_path / "orberad-demo")
     with pytest.raises(Refused, match="not an empty directory"):
         scaffold.new("demo", None)
     (tmp_path / "file").write_text("")
@@ -108,7 +108,7 @@ def test_default_directory_and_refusals(tmp_path: Path, monkeypatch: pytest.Monk
         scaffold.new("demo", tmp_path / "file")
     (tmp_path / "empty").mkdir()
     assert scaffold.new("demo", tmp_path / "empty")["files"]
-    with pytest.raises(ActlError):
+    with pytest.raises(OrberadError):
         scaffold.new("core", tmp_path / "core")
     assert not (tmp_path / "core").exists()
 
@@ -138,9 +138,9 @@ def test_the_new_plugins_own_tests_pass(tmp_path: Path) -> None:
 
 def test_check_accepts_the_new_plugin(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """With the real manifest reader and the real hidden trial entry."""
-    from agentctl_core.kernel import config
-    from agentctl_core.kernel.paths import Paths
-    from agentctl_core.plugins import lint
+    from orberad.kernel import config
+    from orberad.kernel.paths import Paths
+    from orberad.plugins import lint
 
     root = scaffold.new("my-demo", tmp_path / "out")["dir"]
     paths = Paths.from_env()

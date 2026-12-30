@@ -2,8 +2,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { merge } from '../../src/agentctl_core/web/static/chat/loader.js';
-import { createSync } from '../../src/agentctl_core/web/static/chat/sync.js';
+import { merge } from '../../src/orberad/web/static/chat/loader.js';
+import { createSync } from '../../src/orberad/web/static/chat/sync.js';
 
 const turns = (from, to) =>
   Array.from({ length: to - from + 1 }, (_, i) => ({ id: `t${from + i}` }));

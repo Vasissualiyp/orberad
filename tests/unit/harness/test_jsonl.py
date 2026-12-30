@@ -10,9 +10,9 @@ from typing import Any
 
 import pytest
 
-from agentctl_core.harness import jsonl, tools, turns
-from agentctl_core.kernel.errors import NotFound, Refused
-from agentctl_core.model.types import Agent
+from orberad.harness import jsonl, tools, turns
+from orberad.kernel.errors import NotFound, Refused
+from orberad.model.types import Agent
 
 REC = Agent(key="claude-0123456789ab", host="box1", kind="claude")
 

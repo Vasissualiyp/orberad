@@ -19,9 +19,9 @@ from cryptography.hazmat.primitives.asymmetric import ec
 from cryptography.x509.oid import NameOID
 from uvicorn.protocols.http.h11_impl import H11Protocol
 
-from agentctl_core.auth import exposure
-from agentctl_core.kernel.config import Config
-from agentctl_core.web import listeners
+from orberad.auth import exposure
+from orberad.kernel.config import Config
+from orberad.web import listeners
 
 
 @pytest.mark.parametrize(
@@ -99,7 +99,7 @@ def test_bind_reports_the_real_port() -> None:
 
 
 def test_a_unix_socket_is_private_and_a_stale_one_is_replaced(tmp_path) -> None:
-    short = f"/tmp/actl-test-{os.getuid()}-{os.getpid()}.sock"
+    short = f"/tmp/orberad-test-{os.getuid()}-{os.getpid()}.sock"
     old = socket.socket(socket.AF_UNIX)
     old.bind(short)
     old.close()
@@ -114,7 +114,7 @@ def test_a_unix_socket_is_private_and_a_stale_one_is_replaced(tmp_path) -> None:
 
 
 def test_a_file_in_the_way_is_left_alone(tmp_path) -> None:
-    short = f"/tmp/actl-test-{os.getuid()}-{os.getpid()}.file"
+    short = f"/tmp/orberad-test-{os.getuid()}-{os.getpid()}.file"
     with open(short, "w") as handle:
         handle.write("keep")
     try:
@@ -134,7 +134,7 @@ def _plan(*listen: dict, **web) -> exposure.Plan:
 @pytest.fixture
 def short() -> Iterator[Path]:
     """A directory with a path short enough for a unix socket."""
-    with tempfile.TemporaryDirectory(prefix="actl-l-") as found:
+    with tempfile.TemporaryDirectory(prefix="orberad-l-") as found:
         yield Path(found)
 
 
@@ -273,7 +273,7 @@ def test_the_peer_of_a_unix_socket_is_in_the_scope(short: Path) -> None:
     seen: list = []
 
     async def app(scope, receive, send):
-        seen.append(scope.get("actl.peer"))
+        seen.append(scope.get("orberad.peer"))
         await send({"type": "http.response.start", "status": 200, "headers": []})
         await send({"type": "http.response.body", "body": b"ok"})
 

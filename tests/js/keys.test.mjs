@@ -7,11 +7,11 @@ import {
   createKeyState,
   keyName,
   parseKeys,
-} from '../../src/agentctl_core/web/static/shell/keys-logic.js';
-import { registerAll } from '../../src/agentctl_core/web/static/builtins/index.js';
-import { register } from '../../src/agentctl_core/web/static/builtins/shell.js';
-import { createPoints, withCorePoints } from '../../src/agentctl_core/web/static/kernel/points.js';
-import { commandList } from '../../src/agentctl_core/web/static/shell/keys.js';
+} from '../../src/orberad/web/static/shell/keys-logic.js';
+import { registerAll } from '../../src/orberad/web/static/builtins/index.js';
+import { register } from '../../src/orberad/web/static/builtins/shell.js';
+import { createPoints, withCorePoints } from '../../src/orberad/web/static/kernel/points.js';
+import { commandList } from '../../src/orberad/web/static/shell/keys.js';
 
 const feed = (state, names, from = 1000, gap = 100) =>
   names.map((name, i) => state.feed(name, from + i * gap));

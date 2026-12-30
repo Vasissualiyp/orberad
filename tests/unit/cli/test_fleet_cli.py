@@ -1,4 +1,4 @@
-"""`actl ls`, `new`, `send`, `peek` and `kill` over every machine, through `cli.main.run`."""
+"""`orberad ls`, `new`, `send`, `peek` and `kill` over every machine, through `cli.main.run`."""
 
 from __future__ import annotations
 
@@ -11,24 +11,24 @@ from types import SimpleNamespace
 
 import pytest
 
-from agentctl_core import groups
-from agentctl_core.agents import rails, records
-from agentctl_core.auth.contrib import Auth
-from agentctl_core.cli import ls, main
-from agentctl_core.cli.contrib import Commands
-from agentctl_core.harness.contrib import Harnesses
-from agentctl_core.hosts import fleet, node, route
-from agentctl_core.kernel.boot import boot
-from agentctl_core.kernel.clock import SystemClock
-from agentctl_core.kernel.corepoints import CorePoints
-from agentctl_core.kernel.errors import Refused
-from agentctl_core.kernel.journal import Journal
-from agentctl_core.kernel.paths import Paths
-from agentctl_core.model.codec import to_dict
-from agentctl_core.model.records import RecordStore
-from agentctl_core.model.types import Actor, Agent, PaneText
-from agentctl_core.testing import fakessh
-from agentctl_core.testing.agents import FakeTmux, InMemoryHarness, install_harness, make_context
+from orberad import groups
+from orberad.agents import rails, records
+from orberad.auth.contrib import Auth
+from orberad.cli import ls, main
+from orberad.cli.contrib import Commands
+from orberad.harness.contrib import Harnesses
+from orberad.hosts import fleet, node, route
+from orberad.kernel.boot import boot
+from orberad.kernel.clock import SystemClock
+from orberad.kernel.corepoints import CorePoints
+from orberad.kernel.errors import Refused
+from orberad.kernel.journal import Journal
+from orberad.kernel.paths import Paths
+from orberad.model.codec import to_dict
+from orberad.model.records import RecordStore
+from orberad.model.types import Actor, Agent, PaneText
+from orberad.testing import fakessh
+from orberad.testing.agents import FakeTmux, InMemoryHarness, install_harness, make_context
 
 PERSON = Actor("cli", human=True)
 CONFIG = """\
@@ -36,10 +36,10 @@ CONFIG = """\
 default_kind = "memory"
 [[hosts]]
 name = "box2"
-node = ["python3", "-P", "-m", "agentctl_core"]
+node = ["python3", "-P", "-m", "orberad"]
 [[hosts]]
 name = "box3"
-node = ["python3", "-P", "-m", "agentctl_core"]
+node = ["python3", "-P", "-m", "orberad"]
 """
 SINCE = "2026-01-01T00:00:00Z"
 
@@ -59,8 +59,8 @@ def env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[SimpleNames
     monkeypatch.setattr(rails, "_under_harness", lambda pid, proc: False)
     monkeypatch.setattr(sys, "stdin", io.StringIO())
     monkeypatch.chdir(tmp_path)
-    (tmp_path / "actl" / "config").mkdir(parents=True)
-    (tmp_path / "actl" / "config" / "config.toml").write_text(CONFIG)
+    (tmp_path / "orberad" / "config").mkdir(parents=True)
+    (tmp_path / "orberad" / "config" / "config.toml").write_text(CONFIG)
     ctx = make_context(tmp_path, tmux=FakeTmux())
     restores = [records.use(ctx), install_harness(InMemoryHarness())]
     fleet.forget()
@@ -102,7 +102,7 @@ def test_ls_shows_both_machines_and_a_down_one_below(env, monkeypatch) -> None:
     home = env.tmp / "box2"
     home.mkdir()
     fakessh.install(env.tmp, monkeypatch, {"box2": home})  # box3 does not resolve
-    paths = Paths.from_env({"ACTL_HOME": str(home / "actl")})
+    paths = Paths.from_env({"ORBERAD_HOME": str(home / "orberad")})
     paths.ensure()
     journal = Journal(paths.journal_dir, clock=SystemClock())
     store = RecordStore(paths, host="box2", journal=journal, clock=SystemClock())
@@ -228,7 +228,7 @@ def test_new_prints_join_error_and_exits_0(env, monkeypatch) -> None:
     result = groups.StartResult(agent("box1", "new"), None, None, failed)
     monkeypatch.setattr(groups, "start", lambda spec: result)
     done = env.run("new")
-    assert done.status == 0 and "see it with: actl peek " in done.out
+    assert done.status == 0 and "see it with: orberad peek " in done.out
     assert done.err == "started, but not joined: the hub does not answer\n"
     assert json.loads(env.run("new", "--json").out)["join_error"] == failed
 
@@ -241,7 +241,7 @@ def test_new_passes_the_calling_agent(env, monkeypatch) -> None:
         return groups.StartResult(agent("box1", "new"), None, None, None)
 
     monkeypatch.setattr(groups, "start", start)
-    monkeypatch.setenv("ACTL_AGENT", "memory-caller")
+    monkeypatch.setenv("ORBERAD_AGENT", "memory-caller")
     env.run("new")
     assert specs[0].actor.agent == "box1/memory-caller" and not specs[0].actor.human
 
@@ -312,7 +312,7 @@ def test_ls_waits_once_for_a_slow_machine(env, nodes, monkeypatch) -> None:
 
 
 def test_new_inside_an_agent_takes_no_ref_or_origin_of_a_plugin(env, monkeypatch) -> None:
-    monkeypatch.setenv("ACTL_AGENT", "memory-lead")
+    monkeypatch.setenv("ORBERAD_AGENT", "memory-lead")
     for label in (("--ref", "planner=task/t1"), ("--origin", "planner")):
         done = env.run("new", "-k", "fake", *label, "--json")
         assert done.status == 3 and json.loads(done.err)["code"] == "inside_agent", done

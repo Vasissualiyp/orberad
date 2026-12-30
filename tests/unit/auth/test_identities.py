@@ -4,10 +4,10 @@ import stat
 
 import pytest
 
-from agentctl_core.auth.identities import Identities
-from agentctl_core.auth.types import Identity
-from agentctl_core.kernel.clock import FakeClock
-from agentctl_core.kernel.paths import Paths
+from orberad.auth.identities import Identities
+from orberad.auth.types import Identity
+from orberad.kernel.clock import FakeClock
+from orberad.kernel.paths import Paths
 
 
 @pytest.fixture

@@ -4,12 +4,12 @@ from __future__ import annotations
 
 import pytest
 
-from agentctl_core.kernel.contrib import SettingsSchema
-from agentctl_core.kernel.errors import Conflict, NotFound, Refused
-from agentctl_core.model.types import Actor
-from agentctl_core.web.fixture import FixtureBackend
-from agentctl_core.web.fixture.actions import MAX_UPLOAD
-from agentctl_core.web.fixture.data import KEYS
+from orberad.kernel.contrib import SettingsSchema
+from orberad.kernel.errors import Conflict, NotFound, Refused
+from orberad.model.types import Actor
+from orberad.web.fixture import FixtureBackend
+from orberad.web.fixture.actions import MAX_UPLOAD
+from orberad.web.fixture.data import KEYS
 
 PERSON = Actor("web", human=True, via="click")
 VIEWER = Actor("web", role="viewer")

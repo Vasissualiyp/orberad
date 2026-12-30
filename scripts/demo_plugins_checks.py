@@ -4,8 +4,8 @@ browser check, which needs Playwright and Chromium.
     port                      a free loopback port
     get PATH                  a field of the JSON on stdin ("plugins.sample.state" looks a row up)
     wheel DIR                 write the tiny package demo-wheel into DIR
-    mcp ACTL TOOL JSON        call a fleet tool through `ACTL mcp` (ACTL_AGENT set by the caller)
-    probe                     whether a browser can be started
+    mcp ORBERAD TOOL JSON        call a fleet tool through `ORBERAD mcp` (ORBERAD_AGENT set by
+    the caller) probe                     whether a browser can be started
     page MODE DIR URL LINK WANT
                               check the web server with MODE browser or http; LINK pairs (or "");
                               WANT is the version the plugin `sample` has, or "safe"
@@ -60,8 +60,8 @@ def wheel(directory: str) -> None:
             out.writestr(zipfile.ZipInfo(name), text)
 
 
-def mcp(actl: str, tool: str, arguments: str) -> None:
-    server = subprocess.Popen([actl, "mcp"], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+def mcp(orberad: str, tool: str, arguments: str) -> None:
+    server = subprocess.Popen([orberad, "mcp"], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
 
     def send(message: dict) -> None:
         server.stdin.write(json.dumps({"jsonrpc": "2.0", **message}).encode() + b"\n")
@@ -72,7 +72,7 @@ def mcp(actl: str, tool: str, arguments: str) -> None:
             message = json.loads(line)
             if message.get("id") == ident:
                 return message
-        sys.exit("actl mcp ended without an answer")
+        sys.exit("orberad mcp ended without an answer")
 
     client = {"name": "demo", "version": "1"}
     hello = {"protocolVersion": "2025-11-25", "capabilities": {}, "clientInfo": client}
@@ -147,7 +147,7 @@ def http(directory: Path, url: str, link: str, want: str) -> None:
     if link:
         _, cookies = fetch("/login/pair", {"code": link.partition("#pair=")[2], "name": "demo"})
         pairs = [line.partition(";")[0] for line in cookies]
-        jar.write_text(next(p for p in pairs if "actl_" in p.partition("=")[0]))
+        jar.write_text(next(p for p in pairs if "orberad_" in p.partition("=")[0]))
     found = json.loads(fetch("/api/plugins")[0])
     shell = fetch("/app/sample")[0].decode()
     boot = json.loads(re.search(r'id="boot"[^>]*>(.*?)</script>', shell, re.S)[1])

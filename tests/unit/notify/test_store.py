@@ -9,16 +9,16 @@ from pathlib import Path
 
 import pytest
 
-from agentctl_core.kernel.clock import FakeClock
-from agentctl_core.kernel.errors import Refused
-from agentctl_core.kernel.paths import Paths
-from agentctl_core.notify import policy
-from agentctl_core.notify.store import PushStore, service_of
+from orberad.kernel.clock import FakeClock
+from orberad.kernel.errors import Refused
+from orberad.kernel.paths import Paths
+from orberad.notify import policy
+from orberad.notify.store import PushStore, service_of
 
 
 @pytest.fixture
 def paths(tmp_path: Path) -> Paths:
-    return Paths.from_env({"ACTL_HOME": str(tmp_path)})
+    return Paths.from_env({"ORBERAD_HOME": str(tmp_path)})
 
 
 @pytest.fixture

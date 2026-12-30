@@ -9,17 +9,17 @@ from pathlib import Path
 
 import pytest
 
-from agentctl_core.kernel.clock import FakeClock
-from agentctl_core.kernel.errors import Conflict, NotFound, Refused
-from agentctl_core.kernel.paths import Paths
-from agentctl_core.workspaces.store import FILE, WorkspaceStore
+from orberad.kernel.clock import FakeClock
+from orberad.kernel.errors import Conflict, NotFound, Refused
+from orberad.kernel.paths import Paths
+from orberad.workspaces.store import FILE, WorkspaceStore
 
 ROOT = {"type": "panel", "id": "p-panel001", "panel": "list", "state": {}}
 
 
 @pytest.fixture
 def paths(tmp_path: Path) -> Paths:
-    return Paths.from_env({"ACTL_HOME": str(tmp_path / "home")})
+    return Paths.from_env({"ORBERAD_HOME": str(tmp_path / "home")})
 
 
 @pytest.fixture

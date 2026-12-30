@@ -5,12 +5,12 @@ from __future__ import annotations
 import logging
 import threading
 
-from agentctl_core.kernel.contrib import StartSource
-from agentctl_core.model.types import Actor, HostRef
-from agentctl_core.testing import web
-from agentctl_core.web import startsources
-from agentctl_core.web.backend import KindInfo, StartOptions
-from agentctl_core.web.routes.contrib import ApiRoutes
+from orberad.kernel.contrib import StartSource
+from orberad.model.types import Actor, HostRef
+from orberad.testing import web
+from orberad.web import startsources
+from orberad.web.backend import KindInfo, StartOptions
+from orberad.web.routes.contrib import ApiRoutes
 
 ALICE = Actor("web", human=True, role="owner")
 

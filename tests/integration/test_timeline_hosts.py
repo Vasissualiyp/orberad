@@ -10,17 +10,17 @@ from pathlib import Path
 
 import pytest
 
-from agentctl_core.agents import records
-from agentctl_core.hosts import setup
-from agentctl_core.kernel.clock import iso
-from agentctl_core.kernel.journal import Journal
-from agentctl_core.kernel.paths import Paths
-from agentctl_core.kernel.types import Event
-from agentctl_core.testing import fakessh, web
-from agentctl_core.testing.agents import make_context
-from agentctl_core.timeline import groupmap, remote
-from agentctl_core.web.realbackend import AgentsBackend
-from agentctl_core.web.routes.contrib import ApiRoutes
+from orberad.agents import records
+from orberad.hosts import setup
+from orberad.kernel.clock import iso
+from orberad.kernel.journal import Journal
+from orberad.kernel.paths import Paths
+from orberad.kernel.types import Event
+from orberad.testing import fakessh, web
+from orberad.testing.agents import make_context
+from orberad.timeline import groupmap, remote
+from orberad.web.realbackend import AgentsBackend
+from orberad.web.routes.contrib import ApiRoutes
 
 
 class Backend(AgentsBackend):
@@ -29,26 +29,26 @@ class Backend(AgentsBackend):
 
 
 def change(home: Path, ref: str, to: str, ago: float) -> None:
-    journal = Journal(Paths.from_env({"ACTL_HOME": str(home)}).journal_dir)
+    journal = Journal(Paths.from_env({"ORBERAD_HOME": str(home)}).journal_dir)
     data = {"from": "idle", "to": to, "event": "Stop"}
     journal.append(Event("agent.changed", data, ref, iso(time.time() - ago), "core"))
 
 
 @pytest.fixture
 def two(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, tmux_server):
-    config = tmp_path / "actl" / "config"
+    config = tmp_path / "orberad" / "config"
     config.mkdir(parents=True)
     (config / "config.toml").write_text('[[hosts]]\nname = "box2"\n')
     restore = records.use(make_context(tmp_path))
     home = tmp_path / "home2"
-    (home / "actl" / "config").mkdir(parents=True)
+    (home / "orberad" / "config").mkdir(parents=True)
     socket = json.dumps(str(tmux_server.socket))
-    (home / "actl" / "config" / "config.toml").write_text(f"[tmux]\nsocket = {socket}\n")
+    (home / "orberad" / "config" / "config.toml").write_text(f"[tmux]\nsocket = {socket}\n")
     fakessh.install(tmp_path, monkeypatch, {"box2": home})
     setup.run(setup.plan("box2", work=tmp_path), yes=True)
     remote.forget()
     groupmap.forget()
-    yield home / "actl", tmp_path / "actl"
+    yield home / "orberad", tmp_path / "orberad"
     restore()
     remote.forget()
     groupmap.forget()
@@ -74,13 +74,13 @@ def test_two_machines(two, monkeypatch: pytest.MonkeyPatch) -> None:
         assert away["stale"] == ["box2"]
         assert [e["id"] for e in away["events"]] == [e["id"] for e in newest["events"]]
 
-    def actl(*argv: str) -> dict:
-        command = [sys.executable, "-m", "agentctl_core", "history", *argv, "--json"]
+    def orberad(*argv: str) -> dict:
+        command = [sys.executable, "-m", "orberad", "history", *argv, "--json"]
         done = subprocess.run(
             command, capture_output=True, text=True, timeout=30, env=os.environ, check=True
         )
         return json.loads(done.stdout)
 
-    before = actl("--here")
+    before = orberad("--here")
     assert [e["ref"] for e in before["events"]] == ["box1/fake-a"]
-    assert actl("--rebuild-index", "--here", "--since", "24h") == before
+    assert orberad("--rebuild-index", "--here", "--since", "24h") == before

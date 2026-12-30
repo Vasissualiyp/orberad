@@ -8,8 +8,8 @@ from pathlib import Path
 
 import pytest
 
-from agentctl_core.web.pages import STATIC
-from agentctl_core.web.routes import notify
+from orberad.web.pages import STATIC
+from orberad.web.routes import notify
 
 
 @pytest.mark.parametrize(

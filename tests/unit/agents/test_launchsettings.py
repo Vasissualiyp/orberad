@@ -9,14 +9,14 @@ from pathlib import Path
 
 import pytest
 
-from agentctl_core.agents import launchsettings
-from agentctl_core.harness.claude import HARNESS as CLAUDE
-from agentctl_core.kernel.clock import FakeClock
-from agentctl_core.kernel.contrib import LaunchSettings
-from agentctl_core.kernel.corepoints import define_core_points
-from agentctl_core.kernel.errors import PointError
-from agentctl_core.kernel.points import Points
-from agentctl_core.model.types import LaunchSpec
+from orberad.agents import launchsettings
+from orberad.harness.claude import HARNESS as CLAUDE
+from orberad.kernel.clock import FakeClock
+from orberad.kernel.contrib import LaunchSettings
+from orberad.kernel.corepoints import define_core_points
+from orberad.kernel.errors import PointError
+from orberad.kernel.points import Points
+from orberad.model.types import LaunchSpec
 
 LINE = {"type": "command", "command": "limits-line"}
 

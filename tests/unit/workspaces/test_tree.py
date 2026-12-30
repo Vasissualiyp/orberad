@@ -6,8 +6,8 @@ import json
 
 import pytest
 
-from agentctl_core.kernel.errors import Refused
-from agentctl_core.workspaces import tree
+from orberad.kernel.errors import Refused
+from orberad.workspaces import tree
 
 
 def panel(number: int = 1, kind: str = "list", state: dict | None = None, **more) -> dict:

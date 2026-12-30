@@ -2,8 +2,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { register } from '../../src/agentctl_core/web/static/builtins/pages.js';
-import * as logic from '../../src/agentctl_core/web/static/hosts/logic.js';
+import { register } from '../../src/orberad/web/static/builtins/pages.js';
+import * as logic from '../../src/orberad/web/static/hosts/logic.js';
 
 const host = (name, more = {}) => ({ name, stale: false, error: null, tmux: true, ...more });
 

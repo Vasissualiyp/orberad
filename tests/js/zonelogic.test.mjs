@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { zoneEdge, zoneSlots } from '../../src/agentctl_core/web/static/graph/zonelogic.js';
+import { zoneEdge, zoneSlots } from '../../src/orberad/web/static/graph/zonelogic.js';
 
 const rect = { left: 100, top: 50, width: 800, height: 600 };
 

@@ -2,10 +2,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { createPoints, withCorePoints } from '../../src/agentctl_core/web/static/kernel/points.js';
-import { createRouter } from '../../src/agentctl_core/web/static/kernel/router.js';
-import { commandList } from '../../src/agentctl_core/web/static/shell/keys.js';
-import { dockPages } from '../../src/agentctl_core/web/static/shell/rail.js';
+import { createPoints, withCorePoints } from '../../src/orberad/web/static/kernel/points.js';
+import { createRouter } from '../../src/orberad/web/static/kernel/router.js';
+import { commandList } from '../../src/orberad/web/static/shell/keys.js';
+import { dockPages } from '../../src/orberad/web/static/shell/rail.js';
 
 /** A browser's history of one tab, as far as the router uses it. */
 function browser(path = '/app/agents') {

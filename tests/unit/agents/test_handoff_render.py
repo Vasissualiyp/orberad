@@ -1,6 +1,6 @@
-from agentctl_core.agents import handoff_render as render
-from agentctl_core.agents.brief import derive
-from agentctl_core.model.types import Agent, Tool, ToolOutput, Turn
+from orberad.agents import handoff_render as render
+from orberad.agents.brief import derive
+from orberad.model.types import Agent, Tool, ToolOutput, Turn
 
 REC = Agent("claude-1", "box1", "claude", state="idle", cwd="/home/alice/src/demo-project")
 TARGET = {"kind": "claude", "model": None, "cwd": REC.cwd}
@@ -104,7 +104,7 @@ def test_brief_quotes_the_newest_answers_of_all_three_harnesses():
 
 
 def test_a_brief_does_not_take_another_agents_message_for_the_users():
-    stamped = "[actl-message from=box1/claude-2 hop=1/3]\n"
+    stamped = "[orberad-message from=box1/claude-2 hop=1/3]\n"
     question = _asked("x", "request_user_input_async", [{"title": "Which fruit?"}], "")
     turns = [
         Turn("u0", role="user", text="the original task"),

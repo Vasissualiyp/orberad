@@ -2,10 +2,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { createSeen } from '../../src/agentctl_core/web/static/chat/seen.js';
-import { createTurns, toolLine } from '../../src/agentctl_core/web/static/chat/turns.js';
-import { createChat } from '../../src/agentctl_core/web/static/chat/view.js';
-import { store } from '../../src/agentctl_core/web/static/kernel/store.js';
+import { createSeen } from '../../src/orberad/web/static/chat/seen.js';
+import { createTurns, toolLine } from '../../src/orberad/web/static/chat/turns.js';
+import { createChat } from '../../src/orberad/web/static/chat/view.js';
+import { store } from '../../src/orberad/web/static/kernel/store.js';
 import { Element, installDom } from './fakedom.mjs';
 
 /** The server, with every answer held until the test gives it. */

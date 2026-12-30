@@ -6,7 +6,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from agentctl_core.kernel.contrib import AssetBundle, Policy, Route, StartSource
+from orberad.kernel.contrib import AssetBundle, Policy, Route, StartSource
 
 STATIC = Path(__file__).resolve().parent / "static"
 
@@ -26,7 +26,7 @@ class Extension:
 
     def register(self, api: Any) -> None:
         def own_page(request: Any) -> Any:
-            from agentctl_core.web import pages
+            from orberad.web import pages
 
             return pages.document(request, "sample-d.page", "Sample page")
 

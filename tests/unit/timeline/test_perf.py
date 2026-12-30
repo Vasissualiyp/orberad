@@ -8,12 +8,12 @@ from pathlib import Path
 
 import pytest
 
-from agentctl_core.agents import records
-from agentctl_core.kernel.clock import iso
-from agentctl_core.testing.agents import make_context
-from agentctl_core.timeline.derive import DeriveCtx
-from agentctl_core.timeline.index import Index
-from agentctl_core.timeline.lanes import build
+from orberad.agents import records
+from orberad.kernel.clock import iso
+from orberad.testing.agents import make_context
+from orberad.timeline.derive import DeriveCtx
+from orberad.timeline.index import Index
+from orberad.timeline.lanes import build
 
 pytestmark = pytest.mark.slow
 

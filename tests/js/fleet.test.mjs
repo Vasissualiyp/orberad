@@ -3,15 +3,15 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
-import { WORDS, shapeOf } from '../../src/agentctl_core/web/static/kernel/words.js';
+import { WORDS, shapeOf } from '../../src/orberad/web/static/kernel/words.js';
 import {
   applyAnswer,
   applyFleet,
   applyTurns,
   hasOlder,
   compareCards,
-} from '../../src/agentctl_core/web/static/kernel/fleet.js';
-import { emptyFleet } from '../../src/agentctl_core/web/static/kernel/store.js';
+} from '../../src/orberad/web/static/kernel/fleet.js';
+import { emptyFleet } from '../../src/orberad/web/static/kernel/store.js';
 
 const card = (ref, more = {}) => ({
   ref,
@@ -117,10 +117,7 @@ test('older turns exist only while a page says so', () => {
 });
 
 test('every display word of the server has a label and a shape', () => {
-  const source = readFileSync(
-    new URL('../../src/agentctl_core/model/agent.py', import.meta.url),
-    'utf8',
-  );
+  const source = readFileSync(new URL('../../src/orberad/model/agent.py', import.meta.url), 'utf8');
   const tuple = /STATES = \(([^)]*)\)/.exec(source)[1];
   const states = [...tuple.matchAll(/"(\w+)"/g)].map((m) => m[1]);
   assert.ok(states.length >= 8);

@@ -9,7 +9,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
-from agentctl_core.testing import twohosts
+from orberad.testing import twohosts
 
 POLL_S = 0.1
 WAIT_S = 20.0
@@ -39,8 +39,8 @@ class Demo:
         return self.th.json("ls", "-a", *args)["cards"]
 
     def text(self, *args: str, on: str = "box1") -> str:
-        done = self.th.actl(*args, on=on)
-        check(done.returncode == 0, f"actl {' '.join(args)}: {done.stderr.strip()}")
+        done = self.th.orberad(*args, on=on)
+        check(done.returncode == 0, f"orberad {' '.join(args)}: {done.stderr.strip()}")
         return done.stdout
 
     def tool(self, name: str, arguments: dict[str, Any]) -> None:
@@ -86,7 +86,7 @@ class Demo:
 
         def answered() -> bool:
             pane = self.th.json("peek", self.worker)["text"]
-            return "hello from lead" in pane and "reply: [actl-message" in pane
+            return "hello from lead" in pane and "reply: [orberad-message" in pane
 
         until("the reply", answered)
         return "the worker read it and replied"
@@ -118,12 +118,12 @@ class Demo:
         took = time.monotonic() - began
         status = {row["name"]: row["x"]["status"] for row in rows}["box2"]
         check(status == "unreachable", f"box2 is {status}")
-        check(took < AWAY_S, f"actl hosts took {took:.1f} s")
+        check(took < AWAY_S, f"orberad hosts took {took:.1f} s")
         began = time.monotonic()
         listed = self.text("ls", "-a")
         listing = time.monotonic() - began
-        check(listing < AWAY_S, f"actl ls took {listing:.1f} s")
-        check("(stale)" in listed, f"actl ls marks nothing as stale:\n{listed}")
+        check(listing < AWAY_S, f"orberad ls took {listing:.1f} s")
+        check("(stale)" in listed, f"orberad ls marks nothing as stale:\n{listed}")
         return f"unreachable after {took:.1f} s; its agents are still listed, marked (stale)"
 
     def box1_away(self) -> str:

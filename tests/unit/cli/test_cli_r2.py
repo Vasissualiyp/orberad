@@ -13,21 +13,21 @@ from typing import Any
 
 import pytest
 
-from agentctl_core import agents
-from agentctl_core.agents import rails, records
-from agentctl_core.agents.results import BootResult, RunResult, WaitResult
-from agentctl_core.auth.contrib import Auth
-from agentctl_core.cli import main
-from agentctl_core.cli.contrib import COMMANDS, Commands
-from agentctl_core.cli.symbols import SYMBOLS
-from agentctl_core.harness.contrib import Harnesses
-from agentctl_core.kernel.boot import boot
-from agentctl_core.kernel.clock import FakeClock
-from agentctl_core.kernel.config import Config
-from agentctl_core.kernel.corepoints import CorePoints
-from agentctl_core.kernel.errors import NotFound, Refused
-from agentctl_core.model.card import card_of
-from agentctl_core.model.types import (
+from orberad import agents
+from orberad.agents import rails, records
+from orberad.agents.results import BootResult, RunResult, WaitResult
+from orberad.auth.contrib import Auth
+from orberad.cli import main
+from orberad.cli.contrib import COMMANDS, Commands
+from orberad.cli.symbols import SYMBOLS
+from orberad.harness.contrib import Harnesses
+from orberad.kernel.boot import boot
+from orberad.kernel.clock import FakeClock
+from orberad.kernel.config import Config
+from orberad.kernel.corepoints import CorePoints
+from orberad.kernel.errors import NotFound, Refused
+from orberad.model.card import card_of
+from orberad.model.types import (
     WORDS,
     Brief,
     DeleteResult,
@@ -48,7 +48,7 @@ from agentctl_core.model.types import (
     TurnPage,
     Upload,
 )
-from agentctl_core.testing.agents import FakeTmux, InMemoryHarness, install_harness, make_context
+from orberad.testing.agents import FakeTmux, InMemoryHarness, install_harness, make_context
 
 
 class Terminal(io.StringIO):
@@ -176,7 +176,7 @@ def test_answer_refusals(env: SimpleNamespace) -> None:
     ask_permission(env)
     failed(env.run("answer", env.key, "--json"), 2, "bad_request")  # no terminal
     failed(env.run("answer", env.key, "--part", "x", "--json"), 2, "bad_request")
-    env.monkeypatch.setenv("ACTL_AGENT", "memory-other")
+    env.monkeypatch.setenv("ORBERAD_AGENT", "memory-other")
     failed(env.run("answer", env.key, "--choice", "1", "--label", "Yes", "--json"), 3,
            "inside_agent")  # fmt: skip
     assert env.harness.answers == []
@@ -291,10 +291,10 @@ def test_revive(env: SimpleNamespace) -> None:
     assert env.run("revive").out.count("failed box1/") == 2
     env.fake("revive_boot", BootResult(skipped="already ran"))
     assert env.run("revive", "--yes").out == "nothing done: already ran\n"
-    discard = sys.modules["agentctl_core.agents.revive"]
+    discard = sys.modules["orberad.agents.revive"]
     env.monkeypatch.setattr(discard, "discard", lambda: 3)
     assert data(env.run("revive", "--discard", "--json")) == {"discarded": 3}
-    env.monkeypatch.setenv("ACTL_AGENT", "memory-other")
+    env.monkeypatch.setenv("ORBERAD_AGENT", "memory-other")
     failed(env.run("revive", "--yes", "--json"), 3, "inside_agent")
 
 
@@ -359,11 +359,11 @@ def test_put_composes_one_message(env: SimpleNamespace) -> None:
     def upload(rec: Any, name: str, chunks: Any, *, length: int, batch: Any, actor: Any) -> Upload:
         assert b"".join(chunks) == name.encode() and length == len(name)
         batches.append(batch)
-        return Upload("b1", name, f".actl/uploads/b1/{name}", "/p", length, "text/plain", True)
+        return Upload("b1", name, f".orberad/uploads/b1/{name}", "/p", length, "text/plain", True)
 
     env.monkeypatch.setattr(agents, "upload", upload)
     env.monkeypatch.setattr(
-        sys.modules["agentctl_core.agents.uploads"],
+        sys.modules["orberad.agents.uploads"],
         "compose",
         lambda text, items: f"{text}: {', '.join(item['name'] for item in items)}",
     )
@@ -402,11 +402,11 @@ def test_outbox_list_and_get(env: SimpleNamespace) -> None:
 
 
 def test_outbox_put_names_the_record(env: SimpleNamespace) -> None:
-    env.fake("outbox_publish", {"name": "r", "bytes": 1, "rel": ".actl/outbox/r"})
+    env.fake("outbox_publish", {"name": "r", "bytes": 1, "rel": ".orberad/outbox/r"})
     assert env.run("outbox", "put", "r", "--ref", env.key, "--move").out == "published r\n"
     assert env.calls[-1][2]["actor"].agent == f"box1/{env.key}" and env.calls[-1][2]["move"]
     failed(env.run("outbox", "put", "r", "--json"), 2, "bad_request")
-    env.monkeypatch.setenv("ACTL_AGENT", "memory-other")
+    env.monkeypatch.setenv("ORBERAD_AGENT", "memory-other")
     assert env.run("outbox", "put", "r").status == 0
     assert env.calls[-1][2]["actor"].agent == "box1/memory-other"
     failed(env.run("outbox", "put", "r", "--ref", env.key, "--json"), 3, "inside_agent")

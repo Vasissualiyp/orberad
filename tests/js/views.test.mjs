@@ -2,16 +2,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { createCard } from '../../src/agentctl_core/web/static/agents/list/card.js';
-import { createRows } from '../../src/agentctl_core/web/static/agents/list/render.js';
-import { panelFor, readLayout } from '../../src/agentctl_core/web/static/agents/page.js';
-import { createPoints, withCorePoints } from '../../src/agentctl_core/web/static/kernel/points.js';
-import {
-  deviceName,
-  formatCode,
-  fragmentCode,
-} from '../../src/agentctl_core/web/static/login/main.js';
-import { pageFor } from '../../src/agentctl_core/web/static/shell/layout.js';
+import { createCard } from '../../src/orberad/web/static/agents/list/card.js';
+import { createRows } from '../../src/orberad/web/static/agents/list/render.js';
+import { panelFor, readLayout } from '../../src/orberad/web/static/agents/page.js';
+import { createPoints, withCorePoints } from '../../src/orberad/web/static/kernel/points.js';
+import { deviceName, formatCode, fragmentCode } from '../../src/orberad/web/static/login/main.js';
+import { pageFor } from '../../src/orberad/web/static/shell/layout.js';
 import { installDom } from './fakedom.mjs';
 
 const card = (ref, more = {}) => ({

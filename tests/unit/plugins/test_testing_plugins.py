@@ -1,4 +1,4 @@
-"""The helpers of agentctl_core.testing.plugins and the contributor of the plugin framework.
+"""The helpers of orberad.testing.plugins and the contributor of the plugin framework.
 
 The loader, the lock, the manifest reader and the linter are stood in for here: only their
 interfaces are used.
@@ -17,18 +17,18 @@ from typing import Any
 
 import pytest
 
-import agentctl_core
-from agentctl_core import builtin
-from agentctl_core.kernel import config
-from agentctl_core.kernel.boot import boot
-from agentctl_core.kernel.corepoints import CorePoints
-from agentctl_core.kernel.errors import NotFound
-from agentctl_core.kernel.paths import Paths
-from agentctl_core.plugins.contrib import PluginsCore
-from agentctl_core.testing import plugins
+import orberad
+from orberad import builtin
+from orberad.kernel import config
+from orberad.kernel.boot import boot
+from orberad.kernel.corepoints import CorePoints
+from orberad.kernel.errors import NotFound
+from orberad.kernel.paths import Paths
+from orberad.plugins.contrib import PluginsCore
+from orberad.testing import plugins
 
 GOOD = """
-from agentctl_core.kernel.contrib import CliCommand, Policy, Route
+from orberad.kernel.contrib import CliCommand, Policy, Route
 
 
 class Plugin:
@@ -38,7 +38,7 @@ class Plugin:
         hello = lambda request: {"hello": "demo"}
         route = Route("GET", "/api/x/demo/hello", hello, Policy(role="viewer"))
         api.points.contribute("core.routes", route)
-        api.points.contribute("core.cli", CliCommand("demo", "greet", "actl_demo.cli:C"))
+        api.points.contribute("core.cli", CliCommand("demo", "greet", "orberad_demo.cli:C"))
 """
 
 
@@ -46,7 +46,7 @@ class Plugin:
 def forget_plugins(monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setattr(sys, "path", list(sys.path))
     yield
-    for name in [n for n in sys.modules if n.startswith("actl_")]:
+    for name in [n for n in sys.modules if n.startswith("orberad_")]:
         del sys.modules[name]
 
 
@@ -67,9 +67,9 @@ def loader(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def stand_in(monkeypatch: pytest.MonkeyPatch, name: str, **members: Any) -> None:
-    module = ModuleType(f"agentctl_core.plugins.{name}")
+    module = ModuleType(f"orberad.plugins.{name}")
     vars(module).update(members)
-    package = importlib.import_module("agentctl_core.plugins")
+    package = importlib.import_module("orberad.plugins")
     monkeypatch.setitem(sys.modules, module.__name__, module)
     monkeypatch.setattr(package, name, module, raising=False)
 
@@ -78,7 +78,7 @@ def lint_answering(monkeypatch: pytest.MonkeyPatch, *problems: tuple[str, str]) 
     seen: list[str] = []
 
     def check(paths: Paths, settings: Any, target: str) -> dict:
-        assert paths.home == Path(os.environ["ACTL_HOME"])
+        assert paths.home == Path(os.environ["ORBERAD_HOME"])
         assert not settings.get("plugins.paths")
         seen.append(target)
         found = [{"level": level, "text": text} for level, text in problems]
@@ -109,10 +109,10 @@ def test_make_tree_writes_the_manifest_and_the_package(tmp_path: Path) -> None:
         "optional": True,
     }
     assert found["entry"] == {
-        "python": "actl_two_words:contributor",
-        "node": "actl_two_words.node:contributor",
+        "python": "orberad_two_words:contributor",
+        "node": "orberad_two_words.node:contributor",
     }
-    package = root / "src" / "actl_two_words"
+    package = root / "src" / "orberad_two_words"
     assert sorted(p.name for p in package.iterdir()) == ["__init__.py", "node.py", "plugin.py"]
     assert (root / "LICENSE").is_file()
 
@@ -121,7 +121,7 @@ def test_home_with_names_the_trees_in_the_configuration(tmp_path: Path) -> None:
     trees = [plugins.make_tree(tmp_path / n, n) for n in ("one", "two")]
     home = plugins.home_with(trees, tmp_path / "home2")
     assert home == tmp_path / "home2"
-    settings = config.load(Paths.from_env({"ACTL_HOME": str(home)}))
+    settings = config.load(Paths.from_env({"ORBERAD_HOME": str(home)}))
     assert settings.get("plugins.paths") == [str(t) for t in trees]
     assert plugins.home_with(trees[0]) != plugins.home_with(trees[0])
 
@@ -142,9 +142,9 @@ def test_home_with_linked_writes_lock_entries(
 
 
 def test_boot_with_boots_the_tree_and_restores_the_environment(tmp_path: Path, loader) -> None:
-    before = os.environ["ACTL_HOME"]
+    before = os.environ["ORBERAD_HOME"]
     booted = plugins.boot_with(plugins.make_tree(tmp_path / "t", "demo"), home=tmp_path / "h")
-    assert os.environ["ACTL_HOME"] == before
+    assert os.environ["ORBERAD_HOME"] == before
     assert booted.paths.home == tmp_path / "h"
     assert plugins.report_of(booted, "demo").status == "ok"
     with pytest.raises(NotFound):
@@ -198,8 +198,8 @@ def test_contract_reports_the_linter_and_a_missing_manifest(
 
 def test_git_repo_commits_the_tree(tmp_path: Path) -> None:
     tree = plugins.make_tree(tmp_path / "t", "demo")
-    (tree / "src" / "actl_demo" / "__pycache__").mkdir()
-    (tree / "src" / "actl_demo" / "__pycache__" / "x.pyc").write_bytes(b"x")
+    (tree / "src" / "orberad_demo" / "__pycache__").mkdir()
+    (tree / "src" / "orberad_demo" / "__pycache__" / "x.pyc").write_bytes(b"x")
     bare = tmp_path / "demo.git"
     first = plugins.git_repo(tree, bare)
 
@@ -236,7 +236,7 @@ def test_the_contributor_adds_the_command_and_the_service(tmp_path: Path) -> Non
     manager = object()
     booted = boot([CorePoints(), PluginsCore(manager)], paths=paths, config=settings)
     command = booted.points.get("core.cli", "plugin")
-    assert command.target == "agentctl_core.cli.plugin:COMMAND"
+    assert command.target == "orberad.cli.plugin:COMMAND"
     assert command.inside_agent == "allow"
     assert booted.services.require("core.plugins", ">=1,<2") is manager
     bare = boot([CorePoints(), PluginsCore()], paths=paths, config=settings)
@@ -246,11 +246,11 @@ def test_the_contributor_adds_the_command_and_the_service(tmp_path: Path) -> Non
 def test_registering_the_contributor_needs_only_the_standard_library() -> None:
     code = (
         "import sys; before = set(sys.modules)\n"
-        "import agentctl_core.plugins.contrib\n"
+        "import orberad.plugins.contrib\n"
         "extra = {m.partition('.')[0] for m in set(sys.modules) - before}\n"
-        "print(sorted(extra - set(sys.stdlib_module_names) - {'agentctl_core'}))\n"
+        "print(sorted(extra - set(sys.stdlib_module_names) - {'orberad'}))\n"
     )
-    env = {**os.environ, "PYTHONPATH": str(Path(agentctl_core.__file__).parents[1])}
+    env = {**os.environ, "PYTHONPATH": str(Path(orberad.__file__).parents[1])}
     command = [sys.executable, "-P", "-c", code]
     done = subprocess.run(command, env=env, check=True, capture_output=True, text=True)
     assert done.stdout.strip() == "[]"

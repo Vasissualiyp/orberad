@@ -2,8 +2,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { packGroups, layoutNodes } from '../../src/agentctl_core/web/static/graph/layout.js';
-import { buildModel, diffModel } from '../../src/agentctl_core/web/static/graph/model.js';
+import { packGroups, layoutNodes } from '../../src/orberad/web/static/graph/layout.js';
+import { buildModel, diffModel } from '../../src/orberad/web/static/graph/model.js';
 
 const card = (ref, group, more = {}) => ({
   ref,

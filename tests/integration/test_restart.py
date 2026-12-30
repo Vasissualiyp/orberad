@@ -1,4 +1,4 @@
-"""`actl web restart`, the server's SIGUSR1 and safe mode, with real processes; and the parts of
+"""`orberad web restart`, the server's SIGUSR1 and safe mode, with real processes; and the parts of
 web.restart that need no server."""
 
 from __future__ import annotations
@@ -18,12 +18,12 @@ from types import SimpleNamespace
 
 import pytest
 
-from agentctl_core.kernel.errors import Refused
-from agentctl_core.kernel.paths import Paths
-from agentctl_core.plugins import trial
-from agentctl_core.testing import web as web_testing
-from agentctl_core.testing.plugins import home_with, make_tree
-from agentctl_core.web import restart
+from orberad.kernel.errors import Refused
+from orberad.kernel.paths import Paths
+from orberad.plugins import trial
+from orberad.testing import web as web_testing
+from orberad.testing.plugins import home_with, make_tree
+from orberad.web import restart
 
 pytestmark = pytest.mark.integration
 
@@ -34,7 +34,7 @@ def _web(paths: Paths | None = None) -> dict:
     return json.loads(((paths or Paths.from_env()).state_dir / "web.json").read_text())
 
 
-def _actl(*args: str, **env: str) -> subprocess.CompletedProcess[str]:
+def _orberad(*args: str, **env: str) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
         [sys.executable, "-P", "-c", web_testing.PERSON, *args],
         env={**os.environ, **env},
@@ -54,7 +54,7 @@ def _until(found, timeout: float = 20.0) -> None:
 
 
 def _add(tree: Path) -> None:
-    home_with(tree, Path(os.environ["ACTL_HOME"]))
+    home_with(tree, Path(os.environ["ORBERAD_HOME"]))
 
 
 def test_sigusr1_brings_the_server_back_in_the_same_process_without_a_new_code() -> None:
@@ -101,7 +101,7 @@ def test_restart_loads_a_new_plugin_and_breaking_a_loaded_one_leaves_the_server(
         first = _web()
         good = make_tree(tmp_path / "good", "good")
         _add(good)
-        done = _actl("web", "restart", "--json")
+        done = _orberad("web", "restart", "--json")
         assert done.returncode == 0, done.stderr
         assert json.loads(done.stdout) == {
             "url": server.url,
@@ -119,23 +119,23 @@ def test_restart_loads_a_new_plugin_and_breaking_a_loaded_one_leaves_the_server(
         # One that never loaded stops nothing: the server does without it.
         bad = make_tree(tmp_path / "bad", "bad", body=raising.format("bad"))
         home_with([good, bad], Paths.from_env().home)
-        done = _actl("web", "restart")
+        done = _orberad("web", "restart")
         assert done.returncode == 0, done.stderr
         third = _web()
         assert third["epoch"] != second["epoch"]
         # and it stays so although it fails again
-        assert _actl("web", "restart").returncode == 0
+        assert _orberad("web", "restart").returncode == 0
         third = _web()
 
         # One that runs now and would not load any more does.
-        (good / "src" / "actl_good" / "plugin.py").write_text(raising.format("good"))
-        refused = _actl("web", "restart")
+        (good / "src" / "orberad_good" / "plugin.py").write_text(raising.format("good"))
+        refused = _orberad("web", "restart")
         assert refused.returncode == 3, refused.stderr
         assert "good will not load: no lamps" in refused.stderr
         assert "was not restarted" in refused.stderr
         assert server.process.poll() is None and _web()["epoch"] == third["epoch"]
 
-        skipped = _actl("web", "restart", "--no-trial")
+        skipped = _orberad("web", "restart", "--no-trial")
         assert skipped.returncode == 0, skipped.stderr
         assert skipped.stdout == f"restarted: {server.url}\n"
         assert _web()["epoch"] != third["epoch"]
@@ -159,10 +159,10 @@ def test_restart_names_a_plugin_that_would_end_or_hang_every_command(
         paths = Paths.from_env()
         home_with(tree, paths.home)
         (paths.config_d / "20-trial.toml").write_text("[plugins]\ntrial_timeout_s = 3\n")
-        refused = _actl("web", "restart")
+        refused = _orberad("web", "restart")
         assert refused.returncode == 3, refused.stderr
         assert said in refused.stderr and "was not restarted" in refused.stderr
-        assert f"actl plugin disable {sample}" in refused.stderr
+        assert f"orberad plugin disable {sample}" in refused.stderr
         assert server.process.poll() is None and _web()["epoch"] == first["epoch"]
 
 
@@ -188,7 +188,7 @@ def _moody(root: Path) -> Path:
     """A plugin that, in the server only, sleeps (file "slow") or ends the process ("exit")."""
     body = (
         "import os, sys, time\n\n"
-        "home = os.environ['ACTL_HOME']\n"
+        "home = os.environ['ORBERAD_HOME']\n"
         "if 'serve' in sys.orig_argv and os.path.exists(home + '/slow'):\n"
         "    time.sleep(2)\n"
         "if 'serve' in sys.orig_argv and os.path.exists(home + '/exit'):\n"
@@ -228,10 +228,10 @@ def test_restart_says_when_the_server_died_while_loading(tmp_path: Path) -> None
     paths = Paths.from_env()
     with web_testing.ServerProcess("--fixture") as server:
         (paths.home / "exit").touch()
-        done = _actl("web", "restart", "--no-trial")
+        done = _orberad("web", "restart", "--no-trial")
         assert server.wait(20) == 9
     assert done.returncode == 1
-    assert done.stderr == f"actl: {restart._DIED}\n"
+    assert done.stderr == f"orberad: {restart._DIED}\n"
     assert "safe mode" in restart._DIED
 
 
@@ -251,7 +251,7 @@ def test_a_server_in_setup_mode_does_not_restart() -> None:
     with web_testing.ServerProcess("--setup") as server:
         first = _web()
         assert server.line["setup"] and first["setup"] is True
-        refused = _actl("web", "restart")
+        refused = _orberad("web", "restart")
         assert refused.returncode == 2 and "finish the setup first" in refused.stderr
         server.process.send_signal(signal.SIGUSR1)  # by hand: ignored, and the server lives
         _until(lambda: "finish the setup first" in server.stderr)
@@ -301,7 +301,7 @@ def test_a_server_that_is_still_loading_is_named(
 
 
 def test_without_a_server_restart_says_so() -> None:
-    done = _actl("web", "restart", "--json")
+    done = _orberad("web", "restart", "--json")
     assert done.returncode == 3
     assert json.loads(done.stderr) == {"error": "no server runs", "code": "not_running"}
 
@@ -311,14 +311,14 @@ def test_the_file_of_a_killed_server_signals_nobody(bystander: subprocess.Popen)
     paths.ensure()
     (paths.state_dir / "web.json").write_text(json.dumps({"pid": bystander.pid, "epoch": "one"}))
     (paths.state_dir / "web.lock").touch()
-    done = _actl("web", "restart", "--no-trial")
+    done = _orberad("web", "restart", "--no-trial")
     assert done.returncode == 3 and "no server runs" in done.stderr
     assert bystander.poll() is None
 
 
 def test_an_agent_cannot_restart_the_server(bystander: subprocess.Popen) -> None:
     with _server_of(bystander.pid):
-        done = _actl("web", "restart", "--no-trial", ACTL_AGENT="k1")
+        done = _orberad("web", "restart", "--no-trial", ORBERAD_AGENT="k1")
     assert done.returncode == 3 and "an agent cannot do this" in done.stderr
     assert bystander.poll() is None
 
@@ -352,7 +352,7 @@ def test_a_server_that_does_not_come_back(capsys: pytest.CaptureFixture) -> None
         process.wait()
         process.stdout.close()
     assert capsys.readouterr().err == (
-        f"actl: the server did not come back; stop it (kill {process.pid}) and start it again: "
+        f"orberad: the server did not come back; stop it (kill {process.pid}) and start it again: "
         "it will start in safe mode\n"
     )
 
@@ -390,11 +390,11 @@ def test_the_exec_keeps_the_command_line_but_for_pair(
 ) -> None:
     ran = []
     monkeypatch.setattr(os, "execv", lambda program, argv: ran.append((program, argv)))
-    monkeypatch.setattr(sys, "orig_argv", ["python", "actl", "web", "serve", "--pair", "--json"])
-    monkeypatch.setenv("ACTL_RESTARTED", "1")
+    monkeypatch.setattr(sys, "orig_argv", ["python", "orberad", "web", "serve", "--pair", "--json"])
+    monkeypatch.setenv("ORBERAD_RESTARTED", "1")
     assert not restart.restarted()  # another process's mark
     restart.exec_self()
-    assert ran == [(sys.executable, ["python", "actl", "web", "serve", "--json"])]
+    assert ran == [(sys.executable, ["python", "orberad", "web", "serve", "--json"])]
     assert restart.restarted()
     # ignored until the new server holds it: an ignored signal survives exec, a handler does not
     assert signal.getsignal(signal.SIGUSR1) == signal.SIG_IGN

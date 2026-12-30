@@ -2,8 +2,8 @@ from dataclasses import dataclass
 
 import pytest
 
-from agentctl_core.kernel.errors import FrozenError, PointError
-from agentctl_core.kernel.points import Points
+from orberad.kernel.errors import FrozenError, PointError
+from orberad.kernel.points import Points
 
 
 @dataclass

@@ -8,9 +8,9 @@ from pathlib import Path
 
 import pytest
 
-from agentctl_core.auth import exposure, runtime
-from agentctl_core.auth.exposure import TAILNET_V4, TAILNET_V6, Enrolled
-from agentctl_core.kernel.config import Config
+from orberad.auth import exposure, runtime
+from orberad.auth.exposure import TAILNET_V4, TAILNET_V6, Enrolled
+from orberad.kernel.config import Config
 
 UID = 1000
 TS = str(TAILNET_V4[7])
@@ -380,10 +380,10 @@ def test_an_ip_address_is_never_a_passkey_host() -> None:
 @pytest.mark.parametrize(
     ("listen", "web", "command"),
     [
-        ({"address": "0.0.0.0:1", **TLS}, {}, "actl web login add password --totp"),
+        ({"address": "0.0.0.0:1", **TLS}, {}, "orberad web login add password --totp"),
         ({"address": "0.0.0.0:1", **TLS}, {"public_url": URL}, f"prints at {URL}"),
-        ({"address": f"{TS}:1", **TLS}, {"ips": (TS,)}, "actl web login add tailscale --me"),
-        ({"address": "192.0.2.10:1", **TLS}, {}, "actl web pair"),
+        ({"address": f"{TS}:1", **TLS}, {"ips": (TS,)}, "orberad web login add tailscale --me"),
+        ({"address": "192.0.2.10:1", **TLS}, {}, "orberad web pair"),
     ],
 )
 def test_the_fix_names_the_command(listen: dict, web: dict, command: str) -> None:
@@ -411,12 +411,12 @@ def test_the_refusal_text() -> None:
     found = plan({"address": "0.0.0.0:8791"}, {"address": "unix:/a"})
     lines = exposure.refusal(found, exposure.check(found, Enrolled())).split("\n")
     assert lines[0] == (
-        "actl: refusing to start: this server would be reachable from the internet "
+        "orberad: refusing to start: this server would be reachable from the internet "
         "(0.0.0.0:8791, unix:/a)."
     )
     assert any(line.startswith("  fix: ") for line in lines)
     assert any(line.startswith("       or add a passkey") for line in lines)
-    assert lines[-1] == "See docs/deploy/README.md, and check with: actl doctor --exposure"
+    assert lines[-1] == "See docs/deploy/README.md, and check with: orberad doctor --exposure"
 
 
 # -- what runtime reads for the pure rules ---------------------------------------------------------
@@ -541,7 +541,7 @@ def test_bad_hosts_are_bounded_and_cut() -> None:
 @pytest.mark.parametrize(
     "name",
     [
-        *("x-who", "x-forwarded-user", "forwarded", "x-real-ip", "x-actl-proxy-secret"),
+        *("x-who", "x-forwarded-user", "forwarded", "x-real-ip", "x-orberad-proxy-secret"),
         *("tailscale-funnel-request", "authorization"),
     ],
 )

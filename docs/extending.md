@@ -23,12 +23,12 @@ items are contributed, so the order of a plugin and whatever extends it does not
 frozen until the process ends.
 
 A plugin that raises, or contributes something that is refused, is marked `failed`, and whatever requires it is
-`skipped`; the rest starts normally. A failing part of the base stops the program. `actl doctor` prints the report.
+`skipped`; the rest starts normally. A failing part of the base stops the program. `orberad doctor` prints the report.
 
 ## Feeding contributors in
 
 Installed plugins are fed in by the program. While developing a part that has no manifest, name it as a `module:attr`
-entry (`ACTL_CONTRIB` is for development only), either in the config file
+entry (`ORBERAD_CONTRIB` is for development only), either in the config file
 
 ```toml
 [plugins]
@@ -36,7 +36,7 @@ extra = ["my_extension:CONTRIBUTOR"]
 disabled = ["some-owner"]
 ```
 
-or in `ACTL_CONTRIB`, comma-separated. `attr` may be a contributor, a list of contributors, or a callable returning
+or in `ORBERAD_CONTRIB`, comma-separated. `attr` may be a contributor, a list of contributors, or a callable returning
 either; the module must be importable (`PYTHONPATH`). `disabled` skips an owner and everything that requires it.
 
 **Importing an entry runs its code with your rights.** Naming one is the same trust as installing a program. Only your
@@ -45,7 +45,7 @@ environment and your config file can name entries; nothing from a request, a rep
 ## Keep start-up cheap
 
 Every command boots the contributors, so `register` should import nothing heavy. Give route handlers and command targets
-as lazy strings: `agentctl_core.kernel.lazy.lazy("package.module:function")` imports on first call, and a command's
+as lazy strings: `orberad.kernel.lazy.lazy("package.module:function")` imports on first call, and a command's
 target is `"package.module:object"`, imported only when that command runs. A command target has `configure(parser)` and
 `run(args, out)`; `args` also carries `json` and `booted`.
 
@@ -53,7 +53,7 @@ target is `"package.module:object"`, imported only when that command runs. A com
 
 A bundle of static files is contributed to `core.assets`; its entry modules export `register(sdk)`. The page imports
 them in start-up order, and they add to JavaScript points such as `core.pages` (an entry of the navigation with a lazy
-`load`) and `core.badges` (a mark on cards). Import the SDK from `@actl/sdk`. Text from agents goes into the page only
+`load`) and `core.badges` (a mark on cards). Import the SDK from `@orberad/sdk`. Text from agents goes into the page only
 as text nodes (`sdk.ui.text`), never as HTML.
 
 A command gives a plugin a key, a line in the keyboard help and, with `palette`, a word in the command palette:
@@ -89,7 +89,7 @@ The browser also carries local events between its parts (never sent to the serve
   `/api/x/<owner>/` or `/x/<owner>/`.
 - `static/a/page.js` adds a page that shows what the route answers.
 - `b.py` (owner `sample-b`, `requires = ("sample-a",)`) contributes another greeting to the first plugin's point, uses
-  its service after `on_ready`, and adds a card field (shown as `card.x["sample-b"]`), the command `actl sample-b`, a
+  its service after `on_ready`, and adds a card field (shown as `card.x["sample-b"]`), the command `orberad sample-b`, a
   fleet tool and a second bundle.
 - `static/b/badge.js` adds a badge to cards that carry the field.
 - `c.py` (owner `sample-c`) stands alone: a timeline kind, a notification kind and a channel.
@@ -97,7 +97,7 @@ The browser also carries local events between its parts (never sent to the serve
 No part changes a file of the base, and without them nothing of them remains. Try it from a clone:
 
 ```
-PYTHONPATH=tests ACTL_CONTRIB=sample_ext.a:CONTRIBUTOR,sample_ext.b:CONTRIBUTOR actl sample-b hello alice
+PYTHONPATH=tests ORBERAD_CONTRIB=sample_ext.a:CONTRIBUTOR,sample_ext.b:CONTRIBUTOR orberad sample-b hello alice
 ```
 
 ## Panels, timeline kinds, notification kinds and channels, workspace templates

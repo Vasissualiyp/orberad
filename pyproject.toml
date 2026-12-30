@@ -3,7 +3,7 @@ requires = ["hatchling>=1.25"]
 build-backend = "hatchling.build"
 
 [project]
-name = "agentctl-core"
+name = "orberad"
 dynamic = ["version"]
 description = "A bare-bones program that controls coding agents; everything else is a plugin."
 readme = "README.md"
@@ -30,15 +30,15 @@ dev = [
 ]
 
 [project.scripts]
-actl = "agentctl_core.entry:main"
+orberad = "orberad.entry:main"
 
 [tool.hatch.version]
-path = "src/agentctl_core/__init__.py"
+path = "src/orberad/__init__.py"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/agentctl_core"]
-# The tests' stand-in for ssh: an installed actl brings no module that answers "came over ssh".
-exclude = ["src/agentctl_core/testing/relaymark"]
+packages = ["src/orberad"]
+# The tests' stand-in for ssh: an installed orberad brings no module that answers "came over ssh".
+exclude = ["src/orberad/testing/relaymark"]
 
 [tool.ruff]
 line-length = 100

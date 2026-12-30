@@ -2,12 +2,12 @@ from types import SimpleNamespace
 
 import pytest
 
-from agentctl_core.auth.ratelimit import RateLimiter
-from agentctl_core.kernel.clock import FakeClock
-from agentctl_core.kernel.contrib import Policy
-from agentctl_core.testing.web import exchange, fake_context
-from agentctl_core.web.http import Response
-from agentctl_core.web.pipeline import ratelimit
+from orberad.auth.ratelimit import RateLimiter
+from orberad.kernel.clock import FakeClock
+from orberad.kernel.contrib import Policy
+from orberad.testing.web import exchange, fake_context
+from orberad.web.http import Response
+from orberad.web.pipeline import ratelimit
 
 
 def _context(**limits: int):

@@ -8,4 +8,4 @@ package-lock.json
 test-results/
 playwright-report/
 # written by web.render.ansi.stylesheet(), one colour a line
-src/agentctl_core/web/static/css/ansi.css
+src/orberad/web/static/css/ansi.css

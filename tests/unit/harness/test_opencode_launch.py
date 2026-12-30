@@ -6,9 +6,9 @@ from pathlib import Path
 
 import pytest
 
-from agentctl_core.harness.opencode import HARNESS, launch
-from agentctl_core.kernel.errors import HarnessError
-from agentctl_core.model.types import LaunchSpec
+from orberad.harness.opencode import HARNESS, launch
+from orberad.kernel.errors import HarnessError
+from orberad.model.types import LaunchSpec
 
 
 def spec(tmp_path: Path, **changes) -> LaunchSpec:
@@ -18,7 +18,7 @@ def spec(tmp_path: Path, **changes) -> LaunchSpec:
         "kind": "opencode",
         "cwd": "/home/alice/src/demo-project",
         "run_dir": str(tmp_path),
-        "hook_argv": ("python", "-m", "agentctl_core.hook"),
+        "hook_argv": ("python", "-m", "orberad.hook"),
     }
     return LaunchSpec(**{**values, **changes})
 
@@ -32,16 +32,16 @@ def test_plain_launch(tmp_path: Path) -> None:
     assert result.argv == ("opencode", "--standalone")
     assert config_of(result) == {"plugins": [str(launch.PLUGIN_DIR)]}
     assert (launch.PLUGIN_DIR / "index.js").is_file()
-    assert result.env["ACTL_OC_INBOX"] == str(tmp_path / "oc-inbox")
-    assert result.env["ACTL_OC_REPLIES"] == str(tmp_path / "oc-replies")
-    assert result.env["ACTL_OC_SESSION"] == ""
+    assert result.env["ORBERAD_OC_INBOX"] == str(tmp_path / "oc-inbox")
+    assert result.env["ORBERAD_OC_REPLIES"] == str(tmp_path / "oc-replies")
+    assert result.env["ORBERAD_OC_SESSION"] == ""
     assert set(result.files) == {"oc-inbox/.keep", "oc-replies/.keep"}
     assert result.window_name == "opencode:demo-project"
     assert all(re.fullmatch(r"[A-Z_]+", name) for name in result.env)
 
 
 def test_resume_model_mcp_and_a_prompt_with_a_dash(tmp_path: Path) -> None:
-    mcp = {"name": "actl", "command": ["python", "-m", "agentctl_core", "mcp"], "env": {}}
+    mcp = {"name": "orberad", "command": ["python", "-m", "orberad", "mcp"], "env": {}}
     result = HARNESS.launch(
         spec(
             tmp_path,
@@ -59,8 +59,8 @@ def test_resume_model_mcp_and_a_prompt_with_a_dash(tmp_path: Path) -> None:
     )
     content = config_of(result)
     assert content["model"] == "provider/model"
-    assert content["mcp"] == {"servers": {"actl": {"type": "local", "command": mcp["command"]}}}
-    assert result.env["ACTL_OC_SESSION"] == "ses_0000demo"
+    assert content["mcp"] == {"servers": {"orberad": {"type": "local", "command": mcp["command"]}}}
+    assert result.env["ORBERAD_OC_SESSION"] == "ses_0000demo"
 
 
 @pytest.mark.parametrize("settings", [{"command": []}, {"args": 7}, {"command": "'"}])

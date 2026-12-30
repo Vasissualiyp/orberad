@@ -1,4 +1,4 @@
-"""`actl hook install|uninstall|status --global` on a settings file of the test's own."""
+"""`orberad hook install|uninstall|status --global` on a settings file of the test's own."""
 
 from __future__ import annotations
 
@@ -11,16 +11,16 @@ from types import SimpleNamespace
 
 import pytest
 
-from agentctl_core.agents import rails
-from agentctl_core.auth.contrib import Auth
-from agentctl_core.cli import hookinstall, main
-from agentctl_core.cli.contrib import Commands
-from agentctl_core.harness.claude.launch import EVENTS
-from agentctl_core.harness.contrib import Harnesses
-from agentctl_core.kernel.boot import boot
-from agentctl_core.kernel.config import Config
-from agentctl_core.kernel.corepoints import CorePoints
-from agentctl_core.kernel.paths import Paths
+from orberad.agents import rails
+from orberad.auth.contrib import Auth
+from orberad.cli import hookinstall, main
+from orberad.cli.contrib import Commands
+from orberad.harness.claude.launch import EVENTS
+from orberad.harness.contrib import Harnesses
+from orberad.kernel.boot import boot
+from orberad.kernel.config import Config
+from orberad.kernel.corepoints import CorePoints
+from orberad.kernel.paths import Paths
 
 FOREIGN = {
     "model": "m1",
@@ -61,7 +61,7 @@ def seed(settings: Path, data: object = FOREIGN) -> str:
 
 
 def backups(settings: Path) -> list[Path]:
-    return sorted(settings.parent.glob("settings.json.actl-backup-*"))
+    return sorted(settings.parent.glob("settings.json.orberad-backup-*"))
 
 
 def test_install_into_nothing(settings: Path) -> None:
@@ -71,7 +71,7 @@ def test_install_into_nothing(settings: Path) -> None:
     hooks = json.loads(settings.read_text())["hooks"]
     assert set(hooks) == set(EVENTS)
     command = hooks["Stop"][0]["hooks"][0]["command"]
-    assert command.endswith("-P -m agentctl_core.hook claude Stop --global")
+    assert command.endswith("-P -m orberad.hook claude Stop --global")
     assert hooks["PostToolUse"][0]["matcher"] == "AskUserQuestion"
     assert stat.S_IMODE(settings.stat().st_mode) == 0o600 and backups(settings) == []
 
@@ -79,7 +79,7 @@ def test_install_into_nothing(settings: Path) -> None:
 def test_foreign_entries_stay_and_uninstall_restores_the_file(settings: Path) -> None:
     before = seed(settings)
     done = run("install", "--global", "--yes")
-    assert done.status == 0 and "+++ " in done.out and "agentctl_core.hook" in done.out
+    assert done.status == 0 and "+++ " in done.out and "orberad.hook" in done.out
     hooks = json.loads(settings.read_text())["hooks"]
     assert hooks["Stop"][0] == FOREIGN["hooks"]["Stop"][0] and len(hooks["Stop"]) == 2
     assert stat.S_IMODE(settings.stat().st_mode) == 0o640
@@ -118,14 +118,14 @@ def test_a_symlinked_file_stays_a_link(settings: Path, tmp_path: Path) -> None:
     settings.parent.mkdir()
     settings.symlink_to(target)
     assert run("install", "--global", "--yes").status == 0
-    assert settings.is_symlink() and "agentctl_core.hook" in target.read_text()
+    assert settings.is_symlink() and "orberad.hook" in target.read_text()
 
 
 def test_refusals(settings: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     done = run("install")
     assert done.status == 2 and "nothing to do" in done.err
     assert run("install", "--global", "--kind", "codex", "--yes").status == 3
-    monkeypatch.setenv("ACTL_AGENT", "claude-x")
+    monkeypatch.setenv("ORBERAD_AGENT", "claude-x")
     assert run("install", "--global", "--yes").status == 3
     assert not settings.exists() and hookinstall.settings_file() == settings
 
@@ -136,12 +136,12 @@ def test_the_files_indentation_and_this_state_directory_are_kept(
     settings.parent.mkdir()
     before = json.dumps(FOREIGN, indent=4) + "\n"
     settings.write_text(before)
-    monkeypatch.setenv("ACTL_HOME", str(tmp_path / "my state"))
+    monkeypatch.setenv("ORBERAD_HOME", str(tmp_path / "my state"))
     assert run("install", "--global", "--yes").status == 0
     text = settings.read_text()
     assert text.startswith('{\n    "model"')
     command = json.loads(text)["hooks"]["Stop"][1]["hooks"][0]["command"]
-    assert command.startswith(f"ACTL_HOME='{tmp_path / 'my state'}' ")
+    assert command.startswith(f"ORBERAD_HOME='{tmp_path / 'my state'}' ")
     assert run("uninstall", "--global", "--yes").status == 0 and settings.read_text() == before
 
 

@@ -7,13 +7,13 @@ from pathlib import Path
 
 import pytest
 
-from agentctl_core.agents import records
-from agentctl_core.groups import rules
-from agentctl_core.hosts import fleet as hosts_fleet
-from agentctl_core.kernel.config import Config
-from agentctl_core.kernel.contrib import GroupRule
-from agentctl_core.model.card import card_of
-from agentctl_core.model.types import (
+from orberad.agents import records
+from orberad.groups import rules
+from orberad.hosts import fleet as hosts_fleet
+from orberad.kernel.config import Config
+from orberad.kernel.contrib import GroupRule
+from orberad.model.card import card_of
+from orberad.model.types import (
     Agent,
     Assignment,
     Fleet,
@@ -22,7 +22,7 @@ from agentctl_core.model.types import (
     Project,
     Registry,
 )
-from agentctl_core.testing.agents import make_context
+from orberad.testing.agents import make_context
 
 
 def agent(key: str, cwd: str = "/srv/app", host: str = "box1", **fields: object) -> Agent:

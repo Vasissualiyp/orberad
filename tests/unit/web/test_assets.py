@@ -3,8 +3,8 @@ from __future__ import annotations
 import gzip
 from pathlib import Path
 
-from agentctl_core.kernel.contrib import AssetBundle
-from agentctl_core.web.assets import AssetIndex
+from orberad.kernel.contrib import AssetBundle
+from orberad.web.assets import AssetIndex
 
 
 def bundle(
@@ -100,7 +100,7 @@ def test_plugin_files_live_under_their_owner_and_appear_in_the_import_map(tmp_pa
     plugin = bundle(
         tmp_path / "plugin",
         {
-            "page.js": "import './h.js';\nimport { api } from '@actl/sdk';",
+            "page.js": "import './h.js';\nimport { api } from '@orberad/sdk';",
             "h.js": "",
             "s.css": "",
         },
@@ -117,7 +117,7 @@ def test_plugin_files_live_under_their_owner_and_appear_in_the_import_map(tmp_pa
     assert index.css("app") == [f"{at}a.css", f"{at}x/sample/s.css"]
     assert index.import_map("app") == {
         "imports": {
-            "@actl/sdk": f"{at}sdk/index.js",
+            "@orberad/sdk": f"{at}sdk/index.js",
             "@plugin/sample": f"{at}x/sample/page.js",
         }
     }

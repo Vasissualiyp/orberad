@@ -5,7 +5,7 @@ it sends the browser to the provider's page, gets back a code, exchanges it for 
 checks the token. `sample-headers` believes the user a trusted proxy names.
 
 Feed it in with `InProcessServer(contributors=[..., CONTRIBUTOR])` or
-`ACTL_CONTRIB=sample_redirect:CONTRIBUTOR`.
+`ORBERAD_CONTRIB=sample_redirect:CONTRIBUTOR`.
 """
 
 from __future__ import annotations
@@ -24,14 +24,14 @@ from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.asymmetric import padding, rsa
 
-from agentctl_core.auth.challenges import ChallengeStore
-from agentctl_core.auth.types import Availability, Identity, LoginContext, Subject
-from agentctl_core.kernel.contrib import Policy, Route
-from agentctl_core.kernel.errors import Denied
-from agentctl_core.web.http import Response
+from orberad.auth.challenges import ChallengeStore
+from orberad.auth.types import Availability, Identity, LoginContext, Subject
+from orberad.kernel.contrib import Policy, Route
+from orberad.kernel.errors import Denied
+from orberad.web.http import Response
 
 ISSUER = "https://idp.example.com"
-AUDIENCE = "agentctl-core-test"
+AUDIENCE = "orberad-test"
 SUB = "alice"
 AUTHORIZE = "/x/sample-sso/authorize"
 

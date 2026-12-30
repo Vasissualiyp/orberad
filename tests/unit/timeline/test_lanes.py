@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import itertools
 
-from agentctl_core.timeline.lanes import MAX_MARKS, PRIORITY, RES_STEPS, build, pick_res
+from orberad.timeline.lanes import MAX_MARKS, PRIORITY, RES_STEPS, build, pick_res
 
 A, B = "box1/fake-a", "box2/fake-b"
 

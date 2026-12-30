@@ -7,12 +7,12 @@ import threading
 
 import pytest
 
-from agentctl_core import hook
-from agentctl_core.kernel.journal import Journal
-from agentctl_core.kernel.paths import Paths
-from agentctl_core.model.records import RecordStore
-from agentctl_core.model.types import Agent, Patch
-from agentctl_core.testing.agents import InMemoryHarness, install_harness
+from orberad import hook
+from orberad.kernel.journal import Journal
+from orberad.kernel.paths import Paths
+from orberad.model.records import RecordStore
+from orberad.model.types import Agent, Patch
+from orberad.testing.agents import InMemoryHarness, install_harness
 
 KEY = "memory-0a1b2c3d4e5f"
 STOP = Patch("Stop", "done", {"last_output": "all good"})
@@ -37,7 +37,7 @@ def harness():
 
 def run(payload, *, argv=("memory", "Stop"), env=None) -> int:
     text = payload if isinstance(payload, str) else json.dumps(payload)
-    env = {**os.environ, "ACTL_AGENT": KEY} if env is None else env
+    env = {**os.environ, "ORBERAD_AGENT": KEY} if env is None else env
     return hook.main(list(argv), io.StringIO(text), env)
 
 
@@ -55,7 +55,7 @@ def test_stop_reaches_the_record(store, harness, capsys) -> None:
 
 
 def test_a_binary_stream_is_read(store, harness) -> None:
-    env = {**os.environ, "ACTL_AGENT": KEY}
+    env = {**os.environ, "ORBERAD_AGENT": KEY}
     stdin = io.TextIOWrapper(io.BytesIO(b'{"a": "\xff"}'))
     assert hook.main(["memory", "Stop"], stdin, env) == 0
     assert store.get(KEY).state == "done"
@@ -63,9 +63,9 @@ def test_a_binary_stream_is_read(store, harness) -> None:
 
 @pytest.mark.parametrize("key", [None, "", "../x", "memory-..", "MEMORY-1"])
 def test_without_a_valid_key_nothing_happens(store, harness, key) -> None:
-    env = {k: v for k, v in os.environ.items() if k != "ACTL_AGENT"}
+    env = {k: v for k, v in os.environ.items() if k != "ORBERAD_AGENT"}
     if key is not None:
-        env["ACTL_AGENT"] = key
+        env["ORBERAD_AGENT"] = key
     assert run({}, env=env) == 0
     assert store.get(KEY).state == "working"
 
@@ -99,7 +99,7 @@ def test_errors_are_swallowed_silently(store, harness, monkeypatch, capsys) -> N
     monkeypatch.setattr(harness, "on_hook", broken)
     assert run({}) == 0
     assert capsys.readouterr() == ("", "")
-    assert run({}, env={**os.environ, "ACTL_AGENT": KEY, "ACTL_LOG": "debug"}) == 0
+    assert run({}, env={**os.environ, "ORBERAD_AGENT": KEY, "ORBERAD_LOG": "debug"}) == 0
     assert "boom" in capsys.readouterr().err
 
 
@@ -116,20 +116,20 @@ def test_the_watchdog_leaves_when_something_stalls(store, harness, monkeypatch) 
 
     monkeypatch.setattr(os, "_exit", leave)
     monkeypatch.setattr(harness, "on_hook", stall)
-    env = {**os.environ, "ACTL_AGENT": KEY, "ACTL_HOOK_WATCHDOG_S": "0.05"}
+    env = {**os.environ, "ORBERAD_AGENT": KEY, "ORBERAD_HOOK_WATCHDOG_S": "0.05"}
     assert run({}, env=env) == 0
     assert codes == [0]
 
 
 @pytest.mark.parametrize("value", ["", "x", "-1", "nan", "inf"])
 def test_a_bad_watchdog_setting_falls_back(value) -> None:
-    assert hook._watchdog_seconds({"ACTL_HOOK_WATCHDOG_S": value}) == 2.5
+    assert hook._watchdog_seconds({"ORBERAD_HOOK_WATCHDOG_S": value}) == 2.5
 
 
 def test_an_agent_not_started_here_imports_nothing_heavy() -> None:
-    env = {k: v for k, v in os.environ.items() if k != "ACTL_AGENT"}
+    env = {k: v for k, v in os.environ.items() if k != "ORBERAD_AGENT"}
     result = subprocess.run(
-        [sys.executable, "-X", "importtime", "-m", "agentctl_core.hook", "fake", "Stop"],
+        [sys.executable, "-X", "importtime", "-m", "orberad.hook", "fake", "Stop"],
         env=env,
         input="{}",
         capture_output=True,
@@ -140,7 +140,7 @@ def test_an_agent_not_started_here_imports_nothing_heavy() -> None:
     assert result.stdout == ""
     imported = {line.rsplit("|", 1)[-1].strip() for line in result.stderr.splitlines()}
     for area in ("agents", "tmux", "auth", "harness", "model", "kernel"):
-        assert not [m for m in imported if m.startswith(f"agentctl_core.{area}")], area
+        assert not [m for m in imported if m.startswith(f"orberad.{area}")], area
 
 
 def test_the_hook_stamps_its_process_start(store, harness) -> None:

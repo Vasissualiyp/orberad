@@ -4,8 +4,8 @@ from pathlib import Path
 
 import pytest
 
-from agentctl_core.testing.tmux import FakeRunner
-from agentctl_core.tmux import TmuxServer
+from orberad.testing.tmux import FakeRunner
+from orberad.tmux import TmuxServer
 
 
 def run(size: str, screen: str = "a\n", **kwargs):

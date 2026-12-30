@@ -2,9 +2,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from agentctl_core.kernel.contrib import Policy
-from agentctl_core.testing.web import exchange
-from agentctl_core.web.pipeline import role
+from orberad.kernel.contrib import Policy
+from orberad.testing.web import exchange
+from orberad.web.pipeline import role
 
 
 def _run(method: str, policy: Policy, device: str | None = "owner", **headers):
@@ -52,9 +52,9 @@ def test_a_human_action_needs_the_mark() -> None:
     human = Policy(human=True)
     _, response = _run("POST", human)
     assert response.status == 403 and b'"human_only"' in response.body
-    _, response = _run("POST", human, **{"x-actl-via": "script"})
+    _, response = _run("POST", human, **{"x-orberad-via": "script"})
     assert response.status == 403
-    ex, response = _run("POST", human, **{"x-actl-via": "key"})
+    ex, response = _run("POST", human, **{"x-orberad-via": "key"})
     assert response is None and ex.actor.human and ex.actor.via == "key"
     ex = exchange("POST", policy=human)
     ex.device = SimpleNamespace(id="abcd1234", role="owner")

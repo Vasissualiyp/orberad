@@ -1,4 +1,4 @@
-"""`actl web serve` as a real process refuses what would expose it, before it binds anything."""
+"""`orberad web serve` as a real process refuses what would expose it, before it binds anything."""
 
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ import socket
 
 import pytest
 
-from agentctl_core.testing.web import free_port
+from orberad.testing.web import free_port
 
 pytestmark = pytest.mark.integration
 
@@ -31,8 +31,8 @@ def test_the_wildcard_with_nothing(configure, person) -> None:
     port = free_port()
     paths = configure(f'[[web.listen]]\naddress = "0.0.0.0:{port}"\n')
     said = refused(person)
-    assert "actl: refusing to start: this server would be reachable from the internet" in said
-    assert "actl web login add password --totp" in said and "actl doctor --exposure" in said
+    assert "orberad: refusing to start: this server would be reachable from the internet" in said
+    assert "orberad web login add password --totp" in said and "orberad doctor --exposure" in said
     assert not listening(port) and not (paths.state_dir / "web.json").exists()
 
 
@@ -57,9 +57,9 @@ def test_other_refusals(configure, person, config: str, code_words: str) -> None
 
 
 def test_a_password_with_a_code_lets_a_public_server_start(configure, person, needs) -> None:
-    from agentctl_core.auth.login import LoginService
-    from agentctl_core.auth.password import PasswordProvider
-    from agentctl_core.web import logincmd
+    from orberad.auth.login import LoginService
+    from orberad.auth.password import PasswordProvider
+    from orberad.web import logincmd
 
     needs(logincmd.run, LoginService.enrolled, PasswordProvider.set_password)
     configure(f'[web]\npublic_url = "{URL}"\n')

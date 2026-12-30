@@ -2,11 +2,11 @@ from pathlib import Path
 
 import pytest
 
-from agentctl_core.agents import records
-from agentctl_core.hosts import inventory
-from agentctl_core.kernel.config import Config
-from agentctl_core.kernel.errors import NotFound
-from agentctl_core.testing.agents import make_context
+from orberad.agents import records
+from orberad.hosts import inventory
+from orberad.kernel.config import Config
+from orberad.kernel.errors import NotFound
+from orberad.testing.agents import make_context
 
 
 @pytest.fixture
@@ -96,9 +96,9 @@ def test_hosts_not_a_list_gives_own_host_only(ctx) -> None:
 
 
 def test_defaults_come_from_the_context_config(tmp_path: Path) -> None:
-    (tmp_path / "actl").mkdir()
-    (tmp_path / "actl" / "config").mkdir()
-    (tmp_path / "actl" / "config" / "config.toml").write_text('[[hosts]]\nname = "box3"\n')
+    (tmp_path / "orberad").mkdir()
+    (tmp_path / "orberad" / "config").mkdir()
+    (tmp_path / "orberad" / "config" / "config.toml").write_text('[[hosts]]\nname = "box3"\n')
     restore = records.use(make_context(tmp_path))
     try:
         assert [h.name for h in inventory.hosts()] == ["box1", "box3"]

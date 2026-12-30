@@ -8,8 +8,8 @@ import re
 import pytest
 from playwright.sync_api import expect
 
-from agentctl_core.testing import browser
-from agentctl_core.web.fixture import agent_refs
+from orberad.testing import browser
+from orberad.web.fixture import agent_refs
 
 from .conftest import App, card, fault, get, open_agent, phone_page, step
 
@@ -21,7 +21,7 @@ PASTED = re.compile(r"^pasted-\d{8}-\d{6}\.png$")
 
 _DROP_CARD = """([ref, sid]) => {
   const data = new DataTransfer();
-  data.setData('application/x-actl+json', JSON.stringify({kind: 'agent', payload: {ref, sid}}));
+  data.setData('application/x-orberad+json', JSON.stringify({kind: 'agent', payload: {ref, sid}}));
   const at = document.querySelector('.log-wrap, .chat-conv');
   for (const type of ['dragover', 'drop']) {
     at.dispatchEvent(new DragEvent(type, {bubbles: true, cancelable: true, dataTransfer: data}));

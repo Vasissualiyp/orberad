@@ -2,8 +2,8 @@ import os
 
 import pytest
 
-from agentctl_core.agents import choices
-from agentctl_core.kernel.errors import Refused
+from orberad.agents import choices
+from orberad.kernel.errors import Refused
 
 
 def test_frecency_decays_and_drops_missing(env, tmp_path) -> None:
@@ -48,9 +48,9 @@ def test_complete_dir(env) -> None:
 
 
 def test_start_options(env, tmp_path) -> None:
-    env.start(tmux_session="actl-1")
+    env.start(tmux_session="orberad-1")
     choices.remember(str(tmp_path))
     options = choices.start_options(kind="fake")
     assert options.defaults == {"kind": "fake", "host": "box1", "cwd": str(tmp_path)}
     assert [k.id for k in options.kinds if k.default] == ["fake"]
-    assert options.tmux_sessions == ("actl-1",) and options.next_session == "actl-2"
+    assert options.tmux_sessions == ("orberad-1",) and options.next_session == "orberad-2"

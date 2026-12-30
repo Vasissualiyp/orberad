@@ -6,8 +6,8 @@ from datetime import UTC, datetime
 
 import pytest
 
-from agentctl_core.kernel.clock import iso
-from agentctl_core.notify import policy
+from orberad.kernel.clock import iso
+from orberad.notify import policy
 
 
 def at(hhmm: str) -> float:

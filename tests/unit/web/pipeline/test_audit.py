@@ -1,10 +1,10 @@
 import json
 from types import SimpleNamespace
 
-from agentctl_core.kernel.contrib import Policy
-from agentctl_core.testing.web import exchange
-from agentctl_core.web.http import Response
-from agentctl_core.web.pipeline import audit
+from orberad.kernel.contrib import Policy
+from orberad.testing.web import exchange
+from orberad.web.http import Response
+from orberad.web.pipeline import audit
 
 
 def _lines(ex) -> list[dict]:

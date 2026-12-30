@@ -1,0 +1,154 @@
+/* The Screen tab, find in conversation and the model sheet. */
+.screen-bar {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2);
+  padding: var(--s2) var(--s3);
+  border-bottom: 1px solid var(--border);
+}
+
+.screen-bar .btn[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  color: color-mix(in srgb, var(--accent) 85%, var(--text));
+}
+
+.screen-info {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: var(--t-xs);
+}
+
+.screen-note {
+  padding: var(--s2) var(--s3);
+  color: var(--muted);
+  font-size: var(--t-sm);
+}
+
+.screen-box {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+}
+
+.screen,
+.screen-probe {
+  font: var(--t-code) / 1.35 var(--font-mono);
+  white-space: pre;
+}
+
+.screen {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: var(--s2) var(--s3);
+  overflow: auto;
+  font-size: var(--fs, var(--t-code));
+}
+
+.screen:focus-visible {
+  outline-offset: -2px;
+}
+
+.screen :is(p, pre, hr) {
+  margin: 0;
+  font: inherit;
+}
+
+/* prose of the terminal comes reflowed, so it wraps; framed blocks keep their columns */
+.screen p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.screen hr {
+  border: 0;
+  border-top: 1px solid var(--border);
+}
+
+.screen-probe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  visibility: hidden;
+}
+
+.find {
+  flex: none;
+  padding: var(--s1) var(--s2);
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.find-row {
+  display: flex;
+  align-items: center;
+  gap: var(--s1);
+}
+
+.find-row input {
+  flex: 1;
+  min-width: 0;
+}
+
+.find-count {
+  color: var(--muted);
+  font-size: var(--t-xs);
+  white-space: nowrap;
+}
+
+.find-note {
+  color: var(--muted);
+  font-size: var(--t-xs);
+}
+
+::highlight(orberad-find) {
+  background-color: var(--hl);
+}
+
+::highlight(orberad-find-now) {
+  background-color: var(--accent);
+  color: var(--on-accent);
+}
+
+.model-list {
+  display: flex;
+  flex-direction: column;
+  max-height: 45vh;
+  overflow: auto;
+}
+
+.model-list h3 {
+  margin: var(--s2) 0 0;
+  color: var(--muted);
+  font-size: var(--t-xs);
+  text-transform: capitalize;
+}
+
+.model-row {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+}
+
+.model-row label {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--s2);
+  min-height: var(--hit);
+  cursor: pointer;
+}
+
+.model-row input {
+  accent-color: var(--accent);
+}
+
+.model-note {
+  color: var(--muted);
+  font-size: var(--t-xs);
+}

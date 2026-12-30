@@ -7,8 +7,8 @@ import re
 import pytest
 from playwright.sync_api import expect
 
-from agentctl_core.testing import browser
-from agentctl_core.web.fixture import agent_refs
+from orberad.testing import browser
+from orberad.web.fixture import agent_refs
 
 from .conftest import App, card, get, open_agent, phone_page, post, step, turn_ids
 
@@ -83,7 +83,7 @@ def test_every_agent_opens_by_its_address(app: App, size) -> None:
 
 def test_a_chat_opens_without_a_list(app: App) -> None:
     with app.page() as (page, _):
-        page.evaluate("() => localStorage.setItem('actl.layout', '[{\"type\": \"chat\"}]')")
+        page.evaluate("() => localStorage.setItem('orberad.layout', '[{\"type\": \"chat\"}]')")
         page.goto(app.url + "app/agents/" + agent_refs()["marked"])
         page.locator(".turn").first.wait_for()
         expect(page.locator(".pill")).to_be_visible()
@@ -313,12 +313,12 @@ def test_find_marks_the_matches_and_steps_through_them(app: App) -> None:
         count = page.locator(".find-count")
         expect(count).to_have_text(re.compile(r"^(\d+) of \1$"))
         total = int(count.inner_text().split()[-1])
-        assert page.evaluate("() => CSS.highlights.get('actl-find').size") == total
+        assert page.evaluate("() => CSS.highlights.get('orberad-find').size") == total
         chat(page, "findNext", 1)
         expect(count).to_have_text(f"1 of {total}")
         page.get_by_label("Find in conversation").press("Escape")
         expect(page.locator(".find")).to_be_hidden()
-        assert page.evaluate("() => CSS.highlights.get('actl-find').size") == 0
+        assert page.evaluate("() => CSS.highlights.get('orberad-find').size") == 0
 
 
 def test_a_subagent_opens_read_only_over_the_chat(app: App) -> None:
@@ -377,18 +377,20 @@ def test_a_message_another_agent_sent_says_who_sent_it_above_its_text(app: App) 
         page.context.grant_permissions(["clipboard-read", "clipboard-write"])
         ref = refs["long"]
         open_agent(page, ref)
-        stamped = f"[actl-message from={refs['stream']} hop=1/3]\nCheck the parser\nthen stop"
+        stamped = f"[orberad-message from={refs['stream']} hop=1/3]\nCheck the parser\nthen stop"
         post(page, f"/api/agents/{ref}/send", {"text": stamped})
-        post(page, f"/api/agents/{ref}/send", {"text": "[actl-message from=unknown hop=2/3]\nHi"})
+        post(
+            page, f"/api/agents/{ref}/send", {"text": "[orberad-message from=unknown hop=2/3]\nHi"}
+        )
         mine = page.locator(".turn.user")
         first = mine.filter(has_text="Check the parser")
         expect(first.locator(".stamp")).to_have_text(re.compile(r"^from \S"))
         expect(first.locator(".stamp")).to_have_attribute("title", re.compile("Hop 1 of 3"))
         expect(first.locator(".bubble")).to_have_text("Check the parser\nthen stop")
-        expect(first).not_to_contain_text("actl-message")
+        expect(first).not_to_contain_text("orberad-message")
         expect(mine.filter(has_text="Hi").locator(".stamp")).to_have_text("from an unknown sender")
         # a line like it later in a message is the person's text
         post(page, f"/api/agents/{ref}/send", {"text": f"see this:\n{stamped}"})
         later = mine.filter(has_text="see this:")
         expect(later.locator(".stamp")).to_have_count(0)
-        expect(later.locator(".bubble")).to_contain_text("actl-message")
+        expect(later.locator(".bubble")).to_contain_text("orberad-message")

@@ -4,7 +4,7 @@
 #   scripts/check unit [ARGS]  pytest without real tmux and browsers
 #   scripts/check integration  pytest tests that need the real tmux
 #   scripts/check js           node --test for pure JS modules (when tests/js exists)
-#   scripts/check e2e [ARGS]   browser tests, one slot of a shared pool (ACTL_E2E_SLOTS, default 1)
+#   scripts/check e2e [ARGS]   browser tests, one slot of a shared pool (ORBERAD_E2E_SLOTS, default 1)
 #   scripts/check size         size limits only
 #   scripts/check fast         lint + unit
 #   scripts/check full         lint + unit + integration + js + e2e
@@ -17,20 +17,20 @@ cd "$(dirname "$0")/.."
 
 check_tmp_own=""
 cleanup_tmp() {
-  if [[ -n "$check_tmp_own" && "$check_tmp_own" == /tmp/actl-ck.* && -d "$check_tmp_own" && ! -L "$check_tmp_own" ]]; then
+  if [[ -n "$check_tmp_own" && "$check_tmp_own" == /tmp/orberad-ck.* && -d "$check_tmp_own" && ! -L "$check_tmp_own" ]]; then
     rm -rf -- "$check_tmp_own"
   fi
 }
-if [[ -n "${ACTL_CHECK_TMP:-}" && -d "$ACTL_CHECK_TMP" && -O "$ACTL_CHECK_TMP" ]]; then
-  check_tmp=$ACTL_CHECK_TMP   # a parent run's directory: used, never removed here
+if [[ -n "${ORBERAD_CHECK_TMP:-}" && -d "$ORBERAD_CHECK_TMP" && -O "$ORBERAD_CHECK_TMP" ]]; then
+  check_tmp=$ORBERAD_CHECK_TMP   # a parent run's directory: used, never removed here
 else
-  check_tmp_own=$(mktemp -d /tmp/actl-ck.XXXXXX)   # short: Unix socket paths have a length limit
+  check_tmp_own=$(mktemp -d /tmp/orberad-ck.XXXXXX)   # short: Unix socket paths have a length limit
   check_tmp=$check_tmp_own
   trap 'rc=$?; cleanup_tmp; exit $rc' EXIT
   trap 'exit 130' INT
   trap 'exit 143' TERM
 fi
-export ACTL_CHECK_TMP=$check_tmp TMPDIR=$check_tmp NODE_COMPILE_CACHE=$check_tmp/node
+export ORBERAD_CHECK_TMP=$check_tmp TMPDIR=$check_tmp NODE_COMPILE_CACHE=$check_tmp/node
 
 PY=${PYTHON:-}
 if [[ -z "$PY" ]]; then
@@ -73,7 +73,7 @@ run_integration() {
   return $rc
 }
 
-run_container() { ACTL_CONTAINER_REQUIRED=1 "$PY" -m pytest -q -m container "$@"; }
+run_container() { ORBERAD_CONTAINER_REQUIRED=1 "$PY" -m pytest -q -m container "$@"; }
 
 run_js() {
   if [[ -d tests/js ]] && [[ -n "$(find tests/js -name '*.test.mjs' -print -quit)" ]]; then
@@ -85,14 +85,14 @@ run_js() {
 }
 
 with_slot() {
-  local n=${ACTL_E2E_SLOTS:-1} dir="${XDG_RUNTIME_DIR:-/tmp}/actl-e2e-slots-$(id -u)" i fd rc
+  local n=${ORBERAD_E2E_SLOTS:-1} dir="${XDG_RUNTIME_DIR:-/tmp}/orberad-e2e-slots-$(id -u)" i fd rc
   mkdir -p "$dir"
   chmod 700 "$dir"
   for ((i = 0; i < n; i++)); do
     exec {fd}>"$dir/slot.$i"
     if flock -n "$fd"; then
       rc=0
-      ACTL_E2E_SLOT=$i "$@" || rc=$?
+      ORBERAD_E2E_SLOT=$i "$@" || rc=$?
       exec {fd}>&-
       return $rc
     fi
@@ -105,7 +105,7 @@ with_slot() {
     return 1
   fi
   rc=0
-  ACTL_E2E_SLOT=0 "$@" || rc=$?
+  ORBERAD_E2E_SLOT=0 "$@" || rc=$?
   exec {fd}>&-
   return $rc
 }

@@ -9,15 +9,15 @@ from typing import Any
 
 import pytest
 
-from agentctl_core.kernel import config as configuration
-from agentctl_core.kernel.boot import boot
-from agentctl_core.kernel.contrib import AssetBundle, Policy, Route, Theme
-from agentctl_core.kernel.corepoints import CorePoints
-from agentctl_core.kernel.paths import Paths
-from agentctl_core.model.types import Actor
-from agentctl_core.web import pages
-from agentctl_core.web.assets import AssetIndex
-from agentctl_core.web.http import Request, Response
+from orberad.kernel import config as configuration
+from orberad.kernel.boot import boot
+from orberad.kernel.contrib import AssetBundle, Policy, Route, Theme
+from orberad.kernel.corepoints import CorePoints
+from orberad.kernel.paths import Paths
+from orberad.model.types import Actor
+from orberad.web import pages
+from orberad.web.assets import AssetIndex
+from orberad.web.http import Request, Response
 
 HOSTILE = "</script><!--<script> &"
 
@@ -41,7 +41,7 @@ class _Api:
 
 @pytest.fixture(scope="module")
 def booted(tmp_path_factory: pytest.TempPathFactory):
-    paths = Paths.from_env({"ACTL_HOME": str(tmp_path_factory.mktemp("home"))})
+    paths = Paths.from_env({"ORBERAD_HOME": str(tmp_path_factory.mktemp("home"))})
     paths.ensure()
     made = boot(
         [CorePoints(), _Api(), pages.Pages()], paths=paths, config=configuration.load(paths)
@@ -111,7 +111,7 @@ def test_panel_states_are_checked(booted) -> None:
 
 def test_the_shell_page(booted, index: AssetIndex) -> None:
     answer = pages.shell_page(request(booted, index, "/app/agents"))
-    nonce = answer.headers["x-actl-nonce"]
+    nonce = answer.headers["x-orberad-nonce"]
     page = answer.body.decode()
     assert answer.status == 200
     assert answer.content_type.startswith("text/html")
@@ -134,7 +134,7 @@ def test_the_shell_page(booted, index: AssetIndex) -> None:
     assert f'rel="modulepreload" href="{at}kernel/store.js">' in page
     assert page.count("agents/page.js") == 1
     assert f'href="{at}css/chat.css"' in page
-    assert element_json(page, "importmap")["imports"]["@actl/sdk"] == f"{at}sdk/index.js"
+    assert element_json(page, "importmap")["imports"]["@orberad/sdk"] == f"{at}sdk/index.js"
     data = element_json(page, "application/json")
     assert data["session"] == {"role": "owner", "csrf": "c"}
     assert data["fleet"]["cards"][0]["title"] == HOSTILE
@@ -143,7 +143,7 @@ def test_the_shell_page(booted, index: AssetIndex) -> None:
     assert HOSTILE not in page
     assert " " not in page
     again = pages.shell_page(request(booted, index, "/app/agents"))
-    assert again.headers["x-actl-nonce"] != nonce
+    assert again.headers["x-orberad-nonce"] != nonce
 
 
 def test_a_missing_or_failing_session_route_leaves_the_page_to_ask(
@@ -237,7 +237,9 @@ def test_a_plugins_own_page_is_a_document_of_its_surface(booted, tmp_path) -> No
     req = request(booted, index, "/x/xr/")
     answer = pages.document(req, "xr.page", "XR <now>", boot={"room": "a", "owner": "no"})
     body = answer.body.decode()
-    assert answer.headers["x-actl-surface"] == "xr.page" and "<title>XR &lt;now&gt;</title>" in body
+    assert (
+        answer.headers["x-orberad-surface"] == "xr.page" and "<title>XR &lt;now&gt;</title>" in body
+    )
     own = index.url("page.js", "xr")
     assert re.findall(r'<script type="module" src="([^"]+)"', body) == [own]
     assert index.url("page.css", "xr") in body and 'rel="manifest"' not in body
@@ -246,7 +248,7 @@ def test_a_plugins_own_page_is_a_document_of_its_surface(booted, tmp_path) -> No
     assert data["plugins"] == [index.url("adapter.js", "xr-mic")]
     assert data["session"]["role"] == "owner" and data["fleet"]["cards"]
     imports = element_json(body, "importmap")["imports"]
-    assert set(imports) == {"@actl/sdk", "@plugin/xr", "@plugin/xr-mic"}
+    assert set(imports) == {"@orberad/sdk", "@plugin/xr", "@plugin/xr-mic"}
     assert '<div id="app"></div>' in body
 
 
@@ -281,7 +283,7 @@ class _Looks:
 
 
 def test_looks_are_linked_switched_off_and_only_on_the_app(tmp_path) -> None:
-    paths = Paths.from_env({"ACTL_HOME": str(tmp_path)})
+    paths = Paths.from_env({"ORBERAD_HOME": str(tmp_path)})
     paths.ensure()
     made = boot(
         [CorePoints(), _Api(), pages.Pages(), _Looks()],

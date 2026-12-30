@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import * as L from '../../src/agentctl_core/web/static/graph/layout.js';
+import * as L from '../../src/orberad/web/static/graph/layout.js';
 
 /** A small seeded generator, so that a failing case can be run again. */
 function random(seed) {

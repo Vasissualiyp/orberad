@@ -6,14 +6,14 @@ from types import MappingProxyType, SimpleNamespace
 
 import pytest
 
-from agentctl_core.auth import csrf
-from agentctl_core.auth.types import Availability, Identity
-from agentctl_core.kernel.clock import FakeClock
-from agentctl_core.kernel.errors import Denied
-from agentctl_core.model.types import HostRow
-from agentctl_core.testing import web
-from agentctl_core.web.routes import login
-from agentctl_core.web.routes.contrib import ApiRoutes
+from orberad.auth import csrf
+from orberad.auth.types import Availability, Identity
+from orberad.kernel.clock import FakeClock
+from orberad.kernel.errors import Denied
+from orberad.model.types import HostRow
+from orberad.testing import web
+from orberad.web.routes import login
+from orberad.web.routes.contrib import ApiRoutes
 
 
 class Backend:
@@ -87,8 +87,8 @@ def test_logout_revokes_this_device(world):
     reply = world.http.post("/api/session/logout", {})
     assert reply.json() == {"ok": True}
     session, marker = reply.cookies
-    assert session.startswith("actl_") and "Max-Age=0" in session
-    assert marker.startswith(f"actl_out_{world.server.context.instance}=1;")
+    assert session.startswith("orberad_") and "Max-Age=0" in session
+    assert marker.startswith(f"orberad_out_{world.server.context.instance}=1;")
     for part in ("HttpOnly", "SameSite=Strict", "Path=/", "Max-Age=2592000"):
         assert part in marker
     assert "Secure" not in marker
@@ -140,7 +140,7 @@ def test_login_with_a_provider(world):
     assert client.post("/login/sample/verify", {"word": "open"}).status == 403, "not listed"
     world.server.context.identities.add("sample", "alice")
     reply = client.post("/login/sample/verify", {"word": "open"})
-    assert reply.status == 200 and reply.cookies[0].startswith("actl_")
+    assert reply.status == 200 and reply.cookies[0].startswith("orberad_")
     assert client.post("/login/none/begin", {}).status == 404
 
 

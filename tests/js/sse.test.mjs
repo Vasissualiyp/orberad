@@ -2,10 +2,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { createApi } from '../../src/agentctl_core/web/static/kernel/api.js';
-import { createEvents } from '../../src/agentctl_core/web/static/kernel/events.js';
-import { BACKOFF, createSse, streamUrl } from '../../src/agentctl_core/web/static/kernel/sse.js';
-import { createStore, emptyFleet } from '../../src/agentctl_core/web/static/kernel/store.js';
+import { createApi } from '../../src/orberad/web/static/kernel/api.js';
+import { createEvents } from '../../src/orberad/web/static/kernel/events.js';
+import { BACKOFF, createSse, streamUrl } from '../../src/orberad/web/static/kernel/sse.js';
+import { createStore, emptyFleet } from '../../src/orberad/web/static/kernel/store.js';
 
 class FakeSource {
   static all = [];
@@ -205,8 +205,8 @@ test('api: CSRF and the human marker go with a post; errors become ApiError', as
     },
   });
   await api.post('/api/x', { a: 1 }, { via: 'click' });
-  assert.equal(sent[0].init.headers['x-actl-csrf'], 'tok');
-  assert.equal(sent[0].init.headers['x-actl-via'], 'click');
+  assert.equal(sent[0].init.headers['x-orberad-csrf'], 'tok');
+  assert.equal(sent[0].init.headers['x-orberad-via'], 'click');
   assert.deepEqual(JSON.parse(sent[0].init.body), { a: 1, via: 'click' });
   await api.watch(['box1/a']);
   assert.deepEqual(JSON.parse(sent[1].init.body), { agents: ['box1/a'], tab: 't' });

@@ -5,21 +5,21 @@ from concurrent.futures import ThreadPoolExecutor
 
 import pytest
 
-from agentctl_core.kernel import lazy
-from agentctl_core.kernel.contrib import Policy, Route
-from agentctl_core.kernel.errors import (
-    ActlError,
+from orberad.kernel import lazy
+from orberad.kernel.contrib import Policy, Route
+from orberad.kernel.errors import (
     Ambiguous,
     Conflict,
     Denied,
     NotFound,
+    OrberadError,
     RateLimited,
     Refused,
     TmuxError,
 )
-from agentctl_core.testing.web import exchange
-from agentctl_core.web.http import HttpError, Response
-from agentctl_core.web.pipeline import handler, run
+from orberad.testing.web import exchange
+from orberad.web.http import HttpError, Response
+from orberad.web.pipeline import handler, run
 
 
 @pytest.mark.parametrize(
@@ -53,13 +53,13 @@ def test_exceptions_become_answers(error: Exception, status: int, body: dict) ->
     [
         RuntimeError("secret-xyz"),
         NotImplementedError("secret-xyz"),
-        ActlError("secret-xyz"),
+        OrberadError("secret-xyz"),
         TmuxError("secret-xyz"),
         KeyError("secret-xyz"),
     ],
 )
 def test_the_rest_is_an_internal_error_with_an_id_in_the_log(error, caplog) -> None:
-    with caplog.at_level(logging.ERROR, logger="actl"):
+    with caplog.at_level(logging.ERROR, logger="orberad"):
         response = handler.failure(exchange(), error)
     found = __import__("json").loads(response.body)
     assert response.status == 500

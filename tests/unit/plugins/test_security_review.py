@@ -16,10 +16,10 @@ import pytest
 from tests.unit.plugins.test_install import Env
 from tests.unit.plugins.test_security_git import person_config
 
-from agentctl_core.kernel.paths import Paths
-from agentctl_core.kernel.store import JsonStore
-from agentctl_core.plugins import gitsafe, install, lock, ops, safe
-from agentctl_core.plugins import trial as trials
+from orberad.kernel.paths import Paths
+from orberad.kernel.store import JsonStore
+from orberad.plugins import gitsafe, install, lock, ops, safe
+from orberad.plugins import trial as trials
 
 
 @pytest.fixture

@@ -5,14 +5,14 @@ import types
 
 import pytest
 
-from agentctl_core.agents import records
-from agentctl_core.hosts import route
-from agentctl_core.kernel.clock import FakeClock, parse
-from agentctl_core.kernel.errors import NotFound, Refused
-from agentctl_core.mcp import history
-from agentctl_core.model.types import Agent, Group, Page, Registry, SearchResult, TimelineEvent
-from agentctl_core.testing.agents import make_context
-from agentctl_core.timeline import groupmap, remote
+from orberad.agents import records
+from orberad.hosts import route
+from orberad.kernel.clock import FakeClock, parse
+from orberad.kernel.errors import NotFound, Refused
+from orberad.mcp import history
+from orberad.model.types import Agent, Group, Page, Registry, SearchResult, TimelineEvent
+from orberad.testing.agents import make_context
+from orberad.timeline import groupmap, remote
 
 NOW = 1_767_268_800.0
 
@@ -31,7 +31,7 @@ def seen(tmp_path, monkeypatch):
         calls.append((scope, window, kinds, limit))
         return Page(tuple(events), more=True, stale=("box2",))
 
-    derive = types.ModuleType("agentctl_core.timeline.derive")
+    derive = types.ModuleType("orberad.timeline.derive")
     derive.summary = lambda ev: f"sent: {ev.data.get('text', '')}"
     monkeypatch.setitem(sys.modules, derive.__name__, derive)
     monkeypatch.setattr(remote, "page", page)

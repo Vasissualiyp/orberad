@@ -7,21 +7,21 @@ from pathlib import Path
 
 import pytest
 
-from agentctl_core.agents import records
-from agentctl_core.groups import hub, lineage, store
-from agentctl_core.hosts import node, route, setup
-from agentctl_core.kernel.clock import FakeClock
-from agentctl_core.kernel.errors import Refused
-from agentctl_core.model.types import Actor, Agent, DeleteResult, DuplicateSpec, HandoffSpec
-from agentctl_core.testing import fakessh
-from agentctl_core.testing.agents import make_context
+from orberad.agents import records
+from orberad.groups import hub, lineage, store
+from orberad.hosts import node, route, setup
+from orberad.kernel.clock import FakeClock
+from orberad.kernel.errors import Refused
+from orberad.model.types import Actor, Agent, DeleteResult, DuplicateSpec, HandoffSpec
+from orberad.testing import fakessh
+from orberad.testing.agents import make_context
 
 PERSON = Actor("web", human=True, via="click")
 ONE, TWO, THREE = "box1/claude-one", "box1/claude-two", "box1/claude-three"
 
 
 def _world(tmp_path: Path, config: str):
-    directory = tmp_path / "actl" / "config"
+    directory = tmp_path / "orberad" / "config"
     directory.mkdir(parents=True)
     (directory / "config.toml").write_text(config)
     ctx = make_context(tmp_path)
@@ -77,7 +77,7 @@ def test_forget_when_hub_down_logs_only(tmp_path, monkeypatch, caplog):
     monkeypatch.setattr(node, "call", down)
     try:
         ctx.store.remove("claude-one")
-        with caplog.at_level(logging.DEBUG, logger="actl"):
+        with caplog.at_level(logging.DEBUG, logger="orberad"):
             lineage.forget([ONE])
         assert hub.pending() == 1  # the move is kept although the agent is gone
         assert calls == ["groups.apply"]  # no project change waits for a hub that is away
@@ -88,8 +88,8 @@ def test_forget_when_hub_down_logs_only(tmp_path, monkeypatch, caplog):
 
 def test_forget_reaches_a_hub_over_ssh(tmp_path, monkeypatch):
     home = tmp_path / "home2"
-    (home / "actl" / "config").mkdir(parents=True)
-    (home / "actl" / "config" / "config.toml").write_text('[fleet]\nhub = "box2"\n')
+    (home / "orberad" / "config").mkdir(parents=True)
+    (home / "orberad" / "config" / "config.toml").write_text('[fleet]\nhub = "box2"\n')
     ctx, restore = _world(tmp_path, '[[hosts]]\nname = "box2"\n[fleet]\nhub = "box2"\n')
     fakessh.install(tmp_path, monkeypatch, {"box2": home})
     try:
@@ -193,8 +193,8 @@ def test_a_hanging_hub_costs_one_time_out_and_deleted_refs_are_never_looked_up(
 ):
     config = '[[hosts]]\nname = "box2"\n[[hosts]]\nname = "box3"\n[fleet]\nhub = "box2"\n'
     clock = FakeClock()
-    (tmp_path / "actl" / "config").mkdir(parents=True)
-    (tmp_path / "actl" / "config" / "config.toml").write_text(config)
+    (tmp_path / "orberad" / "config").mkdir(parents=True)
+    (tmp_path / "orberad" / "config" / "config.toml").write_text(config)
     ctx = make_context(tmp_path, clock=clock)
     restore = records.use(ctx)
     ctx.store.create(Agent("claude-one", "box1", "claude", cwd="/srv/one"))

@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-const root = '../../src/agentctl_core/web/static/login';
+const root = '../../src/orberad/web/static/login';
 const common = await import(`${root}/common.js`);
 const main = await import(`${root}/main.js`);
 const webauthn = await import(`${root}/webauthn.js`);

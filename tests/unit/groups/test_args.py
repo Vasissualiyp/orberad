@@ -4,8 +4,8 @@ from typing import Any
 
 import pytest
 
-from agentctl_core.groups import args
-from agentctl_core.kernel.errors import Refused
+from orberad.groups import args
+from orberad.kernel.errors import Refused
 
 
 def refused(function: Any, *values: Any) -> str:

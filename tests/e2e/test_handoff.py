@@ -6,7 +6,7 @@ import re
 
 from playwright.sync_api import expect
 
-from agentctl_core.web.fixture import agent_refs
+from orberad.web.fixture import agent_refs
 
 from .conftest import App, card, get, menu_item, post, sheet, toast
 

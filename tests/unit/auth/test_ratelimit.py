@@ -2,9 +2,9 @@ from __future__ import annotations
 
 import pytest
 
-from agentctl_core.auth.ratelimit import BASE_LIMITS, RateLimiter
-from agentctl_core.kernel.clock import FakeClock
-from agentctl_core.kernel.errors import RateLimited
+from orberad.auth.ratelimit import BASE_LIMITS, RateLimiter
+from orberad.kernel.clock import FakeClock
+from orberad.kernel.errors import RateLimited
 
 
 @pytest.fixture

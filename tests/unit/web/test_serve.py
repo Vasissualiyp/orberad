@@ -10,21 +10,21 @@ from types import SimpleNamespace
 
 import pytest
 
-from agentctl_core import entry
-from agentctl_core.agents import attach
-from agentctl_core.auth import pairing, runtime
-from agentctl_core.auth.exposure import Enrolled
-from agentctl_core.auth.setup import SetupState
-from agentctl_core.kernel import config
-from agentctl_core.kernel.clock import FakeClock
-from agentctl_core.kernel.config import Config
-from agentctl_core.kernel.contrib import RateCategory
-from agentctl_core.kernel.paths import Paths
-from agentctl_core.model.types import Actor
-from agentctl_core.testing.plugins import home_with, make_tree
-from agentctl_core.testing.web import InProcessServer, fake_context
-from agentctl_core.web import cmd, listeners, serve
-from agentctl_core.web.statefile import StateFile
+from orberad import entry
+from orberad.agents import attach
+from orberad.auth import pairing, runtime
+from orberad.auth.exposure import Enrolled
+from orberad.auth.setup import SetupState
+from orberad.kernel import config
+from orberad.kernel.clock import FakeClock
+from orberad.kernel.config import Config
+from orberad.kernel.contrib import RateCategory
+from orberad.kernel.paths import Paths
+from orberad.model.types import Actor
+from orberad.testing.plugins import home_with, make_tree
+from orberad.testing.web import InProcessServer, fake_context
+from orberad.web import cmd, listeners, serve
+from orberad.web.statefile import StateFile
 
 
 class _Category:
@@ -71,7 +71,7 @@ def test_only_one_server_holds_the_lock(capsys) -> None:
         StateFile(paths).write(pid=42, urls=["http://127.0.0.1:1/"])
         assert serve._already_running(paths) == 1
     assert capsys.readouterr().err == (
-        "actl: a server for this home is already running at http://127.0.0.1:1/ (pid 42)\n"
+        "orberad: a server for this home is already running at http://127.0.0.1:1/ (pid 42)\n"
     )
     with serve._only_server(paths) as again:
         assert again
@@ -84,7 +84,7 @@ def _args(**over):
 
 
 def _banner(args, *, devices=(), public_url=None, urls=("http://127.0.0.1:8790/",)) -> str:
-    from agentctl_core.auth.pairing import Pairing
+    from orberad.auth.pairing import Pairing
 
     context = fake_context(
         public_url=public_url,
@@ -115,20 +115,20 @@ def trials_go_on(monkeypatch):
 def test_the_banner_shows_an_agent_no_code(monkeypatch) -> None:
     monkeypatch.setattr(cmd.rails, "cli_actor", lambda: Actor("cli", agent="unknown"))
     text = _banner(_args())
-    assert "#pair=" not in text and "run: actl web pair" in text
+    assert "#pair=" not in text and "run: orberad web pair" in text
     assert json.loads(_banner(_args(json=True)))["pair"] is None
 
 
 def test_the_banner_offers_a_link_when_nobody_is_paired() -> None:
     lines = _banner(_args()).splitlines()
-    assert lines[0] == f"actl web: serving http://127.0.0.1:8790/ (pid {os.getpid()})"
+    assert lines[0] == f"orberad web: serving http://127.0.0.1:8790/ (pid {os.getpid()})"
     assert lines[1].startswith("Pair a browser: http://127.0.0.1:8790/login#pair=")
     assert lines[1].endswith("(expires in 5 min, works once)")
     assert lines[2:] == ["exposure local"]  # no QR: not a terminal
 
 
 def test_the_banner_with_a_paired_owner() -> None:
-    assert "Pair another browser: actl web pair" in _banner(_args(), devices=[OWNER])
+    assert "Pair another browser: orberad web pair" in _banner(_args(), devices=[OWNER])
     assert "#pair=" in _banner(_args(pair=True), devices=[OWNER])
     assert "#pair=" in _banner(_args(), devices=[SimpleNamespace(role="viewer")])
 
@@ -170,7 +170,7 @@ def _configure(text: str) -> Paths:
     ("config", "said"),
     [
         ('address = "192.0.2.10:8790"', "your local network"),
-        ('address = "0.0.0.0:8790"', "actl web login add password --totp"),
+        ('address = "0.0.0.0:8790"', "orberad web login add password --totp"),
         ('address = "example.com:8790"', "a name cannot be listened on"),
     ],
 )
@@ -181,13 +181,13 @@ def test_serving_elsewhere_is_refused_before_anything_binds(
     monkeypatch.setattr(listeners, "bind", lambda *a, **k: pytest.fail("something was bound"))
     assert serve.serve(_args()) == 2
     err = capsys.readouterr().err
-    assert "actl: refusing to start" in err and said in err
+    assert "orberad: refusing to start" in err and said in err
     assert not (paths.state_dir / "web.json").exists()
 
 
 @pytest.mark.parametrize("error", [OSError("the socket broke"), None], ids=["raises", "returns"])
 def test_a_listener_that_dies_stops_the_others_and_exits_1(error, monkeypatch, capsys) -> None:
-    with tempfile.TemporaryDirectory(prefix="actl-s-") as short:
+    with tempfile.TemporaryDirectory(prefix="orberad-s-") as short:
         paths = _configure(
             '[[web.listen]]\naddress = "127.0.0.1:8790"\n'
             f'[[web.listen]]\naddress = "unix:{short}/s"\n'
@@ -206,7 +206,9 @@ def test_a_listener_that_dies_stops_the_others_and_exits_1(error, monkeypatch, c
         args = _args(port=0, fixture=True, clock="manual", json=True)
         assert serve.serve(args, io.StringIO()) == 1
         assert len(running) == 2 and running[0].should_exit
-        said = [line for line in capsys.readouterr().err.splitlines() if line.startswith("actl: ")]
+        said = [
+            line for line in capsys.readouterr().err.splitlines() if line.startswith("orberad: ")
+        ]
         assert len(said) == 1 and "stopped unexpectedly" in said[0]
         assert not (paths.state_dir / "web.json").exists()
 
@@ -364,7 +366,7 @@ def test_the_server_installs_the_openers_of_plugins(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     body = (
-        "from agentctl_core.kernel.contrib import AttachOpener\n\n"
+        "from orberad.kernel.contrib import AttachOpener\n\n"
         "class Plugin:\n    id = owner = 'opens'\n\n"
         "    def register(self, api):\n"
         "        item = AttachOpener('opens-term', lambda agent: ['true'])\n"

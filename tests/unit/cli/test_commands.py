@@ -1,4 +1,4 @@
-"""The agent commands of `actl`, over a fake tmux server and an in-memory harness."""
+"""The agent commands of `orberad`, over a fake tmux server and an in-memory harness."""
 
 from __future__ import annotations
 
@@ -13,16 +13,16 @@ from types import SimpleNamespace
 
 import pytest
 
-from agentctl_core.agents import rails, records
-from agentctl_core.auth.contrib import Auth
-from agentctl_core.cli import ls, main
-from agentctl_core.cli.contrib import Commands
-from agentctl_core.harness.contrib import Harnesses
-from agentctl_core.kernel.boot import boot
-from agentctl_core.kernel.clock import FakeClock
-from agentctl_core.kernel.config import Config
-from agentctl_core.kernel.corepoints import CorePoints
-from agentctl_core.testing.agents import FakeTmux, InMemoryHarness, install_harness, make_context
+from orberad.agents import rails, records
+from orberad.auth.contrib import Auth
+from orberad.cli import ls, main
+from orberad.cli.contrib import Commands
+from orberad.harness.contrib import Harnesses
+from orberad.kernel.boot import boot
+from orberad.kernel.clock import FakeClock
+from orberad.kernel.config import Config
+from orberad.kernel.corepoints import CorePoints
+from orberad.testing.agents import FakeTmux, InMemoryHarness, install_harness, make_context
 
 
 class Terminal(io.StringIO):
@@ -32,7 +32,7 @@ class Terminal(io.StringIO):
 
 @pytest.fixture
 def env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[SimpleNamespace]:
-    # The tests may run inside an agent: the caller is a person unless ACTL_AGENT says otherwise.
+    # The tests may run inside an agent: the caller is a person unless ORBERAD_AGENT says otherwise.
     monkeypatch.setattr(rails, "_under_harness", lambda pid, proc: False)
     tmux = FakeTmux()
     harness = InMemoryHarness()
@@ -91,13 +91,13 @@ def test_new_prints_the_card_and_how_to_look(env: SimpleNamespace) -> None:
     done = env.run("new", "hello there")
     first, hint = done.out.splitlines()
     sid = hint.rsplit(" ", 1)[1]
-    assert hint == f"see it with: actl peek {sid}"
+    assert hint == f"see it with: orberad peek {sid}"
     (rec,) = env.ctx.store.all()
     assert rec.name and first.startswith(f"{sid}  {rec.name}  working  hello there")
 
 
 def test_new_in_a_worktree_passes_the_name(env: SimpleNamespace, monkeypatch) -> None:
-    from agentctl_core import agents
+    from orberad import agents
 
     seen, real = [], agents.start
 
@@ -139,13 +139,13 @@ def test_errors_and_their_exit_codes(
 
 def test_an_error_without_json_is_one_line(env: SimpleNamespace) -> None:
     done = env.run("peek", "nobody")
-    assert done.err == "actl: no agent 'nobody'\n" and done.out == ""
+    assert done.err == "orberad: no agent 'nobody'\n" and done.out == ""
 
 
 def test_an_ambiguous_ref_lists_the_candidates(
     env: SimpleNamespace, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from agentctl_core.model import ids
+    from orberad.model import ids
 
     monkeypatch.setattr(ids, "sid", lambda host, key: "abc123")
     env.new(), env.new()
@@ -173,7 +173,7 @@ def test_ls_is_empty_then_lists_and_filters(env: SimpleNamespace) -> None:
 
 
 def test_ls_main_leaves_out_subagents(env: SimpleNamespace) -> None:
-    from agentctl_core.model.types import Agent
+    from orberad.model.types import Agent
 
     parent = env.new("parent")
     now = env.ctx.store.get(parent).state_since
@@ -197,8 +197,8 @@ def test_the_table_fits_a_terminal_and_colours_only_there(
         out = Terminal()
         assert main.run(["ls"], env.booted, out, io.StringIO()) == 0
         assert ("\033[36m" in out.getvalue()) is coloured
-        from agentctl_core.cli import output
-        from agentctl_core.kernel.text import strip_ansi
+        from orberad.cli import output
+        from orberad.kernel.text import strip_ansi
 
         lines = strip_ansi(out.getvalue()).splitlines()
         assert all(output.width(line) <= 60 for line in lines) and "…" in lines[1]
@@ -213,7 +213,7 @@ def test_agent_text_cannot_drive_the_terminal(env: SimpleNamespace) -> None:
 
 def test_age_units() -> None:
     since = "2030-01-01T00:00:00+00:00"
-    from agentctl_core.kernel.clock import parse
+    from orberad.kernel.clock import parse
 
     start = parse(since)
     ages = [ls.age(since, start + s) for s in (-5, 0, 59, 60, 3600, 90000)]
@@ -296,7 +296,7 @@ def test_kill_asks_first(
     answering(monkeypatch, answer)
     done = env.run("kill", key)
     assert done.status == (0 if killed else 1)
-    question = capsys.readouterr().err.partition("actl:")[0]
+    question = capsys.readouterr().err.partition("orberad:")[0]
     assert question.startswith("Kill ") and question.endswith('"the "task""? [y/N] ')
     assert (env.ctx.store.get(key).state == "dead") is killed
     assert bool(env.tmux.killed) is killed
@@ -328,7 +328,7 @@ def test_an_agent_may_end_only_what_it_started(
     env: SimpleNamespace, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     mine = env.new()
-    monkeypatch.setenv("ACTL_AGENT", "memory-caller")
+    monkeypatch.setenv("ORBERAD_AGENT", "memory-caller")
     done = env.run("kill", mine, "--yes", "--json")
     assert done.status == 3 and json.loads(done.err)["code"] == "inside_agent"
     child = env.new()
@@ -340,27 +340,27 @@ def test_an_agents_message_never_passes_as_the_persons(
     env: SimpleNamespace, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     target, sender = env.new(), env.new()
-    records = importlib.import_module("agentctl_core.agents.records")
+    records = importlib.import_module("orberad.agents.records")
     said = lambda key: records.context().store.get(key).last_prompt  # noqa: E731
     assert env.run("send", target, "hi").status == 0 and said(target) == "hi"
-    monkeypatch.setenv("ACTL_AGENT", sender)
+    monkeypatch.setenv("ORBERAD_AGENT", sender)
     assert env.run("send", target, "hi").status == 0
-    assert said(target).startswith("[actl-message from=") and f"/{sender} hop=1/3]\nhi" in said(
+    assert said(target).startswith("[orberad-message from=") and f"/{sender} hop=1/3]\nhi" in said(
         target
     )
-    monkeypatch.setenv("ACTL_AGENT", "memory-stranger")
+    monkeypatch.setenv("ORBERAD_AGENT", "memory-stranger")
     assert env.run("send", target, "hi").status == 0
-    assert said(target) == "[actl-message from=unknown hop=1/3]\nhi"
+    assert said(target) == "[orberad-message from=unknown hop=1/3]\nhi"
 
 
 def test_an_agent_has_one_message_count_for_its_tools_and_its_command_line(
     env: SimpleNamespace, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from agentctl_core.kernel.errors import RateLimited
-    from agentctl_core.mcp import identity, writes
+    from orberad.kernel.errors import RateLimited
+    from orberad.mcp import identity, writes
 
     target, sender = env.new(), env.new()
-    monkeypatch.setenv("ACTL_AGENT", sender)
+    monkeypatch.setenv("ORBERAD_AGENT", sender)
     caller = identity.caller()
     for _ in range(3):
         writes.send({"ref": target, "text": "by tool"}, caller)
@@ -375,9 +375,9 @@ def test_an_agent_has_one_message_count_for_its_tools_and_its_command_line(
     file.write_text("x")
     assert env.run("put", other, str(file)).status == 0  # a file sent is a message too
     stamped = records.context().store.get(other).last_prompt
-    assert stamped.startswith(f"[actl-message from=box1/{sender} hop=1/3]")
+    assert stamped.startswith(f"[orberad-message from=box1/{sender} hop=1/3]")
 
-    monkeypatch.delenv("ACTL_AGENT")  # a person is never limited
+    monkeypatch.delenv("ORBERAD_AGENT")  # a person is never limited
     for _ in range(45):
         assert env.run("send", target, "from the person").status == 0
 
@@ -385,13 +385,13 @@ def test_an_agent_has_one_message_count_for_its_tools_and_its_command_line(
 def test_an_agents_kill_name_and_group_on_the_command_line_count_as_its_tools_do(
     env: SimpleNamespace, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from agentctl_core.agents import rates
+    from orberad.agents import rates
 
     monkeypatch.setattr(rates, "LIMITS", {**rates.LIMITS, "rename": (1, 3600.0)})
     monkeypatch.setitem(rates.LIMITS, "group", (1, 3600.0))
     monkeypatch.setitem(rates.LIMITS, "kill", (1, 3600.0))
     me = env.new()
-    monkeypatch.setenv("ACTL_AGENT", me)
+    monkeypatch.setenv("ORBERAD_AGENT", me)
     one, two = env.new(), env.new()  # its workers
     assert env.run("name", one, "first").status == 0
     assert env.run("name", one, "second").status == 3
@@ -399,7 +399,7 @@ def test_an_agents_kill_name_and_group_on_the_command_line_count_as_its_tools_do
     assert env.run("group", "new", "lab2").status == 3
     assert env.run("kill", one, "--yes").status == 0
     assert env.run("kill", two, "--yes").status == 3
-    monkeypatch.delenv("ACTL_AGENT")
+    monkeypatch.delenv("ORBERAD_AGENT")
     assert env.run("name", two, "again").status == 0
     assert env.run("name", two, "and-again").status == 0
     assert env.run("kill", two, "--yes").status == 0

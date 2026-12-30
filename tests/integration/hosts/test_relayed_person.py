@@ -1,5 +1,5 @@
-"""`actl node call` believes a person only when the request came over ssh: a process of the account
-that hides where it runs cannot pass itself off as one."""
+"""`orberad node call` believes a person only when the request came over ssh: a process of the
+account that hides where it runs cannot pass itself off as one."""
 
 from __future__ import annotations
 
@@ -15,10 +15,10 @@ from types import SimpleNamespace
 
 import pytest
 
-from agentctl_core.agents import records
-from agentctl_core.hosts import protocol
-from agentctl_core.kernel.paths import Paths
-from agentctl_core.testing import plugins
+from orberad.agents import records
+from orberad.hosts import protocol
+from orberad.kernel.paths import Paths
+from orberad.testing import plugins
 
 CALLER = "fake-000000000de0"  # who starts the agents here, and so may also end them
 PERSON = {"surface": "web", "human": True, "agent": None, "role": "owner"}
@@ -35,13 +35,13 @@ license = "AGPL-3.0-or-later"
 core = ">=1.16,<2"
 
 [entry]
-python = "actl_sample_rails:contributor"
+python = "orberad_sample_rails:contributor"
 """
 
-PLUGIN = """from agentctl_core.agents import rails, records
-from agentctl_core.hosts import protocol
-from agentctl_core.kernel.contrib import NodeOp
-from agentctl_core.kernel.errors import Refused
+PLUGIN = """from orberad.agents import rails, records
+from orberad.hosts import protocol
+from orberad.kernel.contrib import NodeOp
+from orberad.kernel.errors import Refused
 
 
 def person(payload):
@@ -82,7 +82,7 @@ def hidden(*argv: str, stdin: bytes = b"") -> str:
     Path(f"{out}.in").write_bytes(stdin)
     command = shlex.join(argv)
     script = f"({command} <{out}.in >{out}.tmp 2>&1; mv {out}.tmp {out}) &"
-    env = {k: v for k, v in os.environ.items() if k != "ACTL_AGENT"}
+    env = {k: v for k, v in os.environ.items() if k != "ORBERAD_AGENT"}
     subprocess.run(["sh", "-c", script], env=env, check=True, start_new_session=True)
     until(out.exists, "the hidden command")
     return out.read_text()
@@ -90,15 +90,15 @@ def hidden(*argv: str, stdin: bytes = b"") -> str:
 
 def node_call(op: str, actor: dict = PERSON, **payload: object) -> dict:
     body = protocol.request(op, {**payload, "actor": actor}, sender="box9")
-    said = hidden(sys.executable, "-P", "-m", "agentctl_core", "node", "call", op, stdin=body)
-    (line,) = [row for row in said.splitlines() if row.startswith("ACTL-NODE ")]
+    said = hidden(sys.executable, "-P", "-m", "orberad", "node", "call", op, stdin=body)
+    (line,) = [row for row in said.splitlines() if row.startswith("ORBERAD-NODE ")]
     return json.loads(line.split(" ", 2)[2])
 
 
-def actl(*args: str) -> dict:
+def orberad(*args: str) -> dict:
     done = subprocess.run(
-        [sys.executable, "-P", "-m", "agentctl_core", *args, "--json"],
-        env={**os.environ, "ACTL_AGENT": CALLER},
+        [sys.executable, "-P", "-m", "orberad", *args, "--json"],
+        env={**os.environ, "ORBERAD_AGENT": CALLER},
         capture_output=True,
         text=True,
         timeout=60,
@@ -111,9 +111,9 @@ def actl(*args: str) -> dict:
 @pytest.fixture
 def machine(tmp_path: Path, tmux_server):
     tree = tmp_path / "sample-rails"
-    (tree / "src" / "actl_sample_rails").mkdir(parents=True)
+    (tree / "src" / "orberad_sample_rails").mkdir(parents=True)
     (tree / "plugin.toml").write_text(MANIFEST)
-    (tree / "src" / "actl_sample_rails" / "__init__.py").write_text(PLUGIN)
+    (tree / "src" / "orberad_sample_rails" / "__init__.py").write_text(PLUGIN)
     home = Paths.from_env().config_file.parent.parent
     plugins.home_with(tree, home)
     socket = json.dumps(str(tmux_server.socket))
@@ -124,13 +124,13 @@ def machine(tmp_path: Path, tmux_server):
         sys.executable,
         "-P",
         "-c",
-        "from agentctl_core.agents import rails; print(rails.inside_agent())",
+        "from orberad.agents import rails; print(rails.inside_agent())",
     ).split() == ["None"], (
         "the hidden process is still seen as an agent: the test would say nothing"
     )
 
     def agent(prompt: str, state: str) -> SimpleNamespace:
-        ref = actl("new", "-k", "fake", "-C", str(tmp_path), prompt)["card"]["ref"]
+        ref = orberad("new", "-k", "fake", "-C", str(tmp_path), prompt)["card"]["ref"]
         until(lambda: records.get(ref).state == state, state)
         return records.get(ref)
 
@@ -176,7 +176,7 @@ def test_a_hidden_process_cannot_kill(machine) -> None:
 
 def test_a_hidden_process_cannot_delete(machine) -> None:
     rec = machine.idle()
-    actl("kill", ref(rec), "--yes")
+    orberad("kill", ref(rec), "--yes")
     refused(act("delete", rec))
     assert records.get(ref(rec)).state == "dead"
     swept = node_call("delete_dead", refs=[ref(rec)], dry_run=False)["result"]["results"]
@@ -197,7 +197,7 @@ def test_a_hidden_process_cannot_pass_as_the_agent_that_started_another(machine)
     refused(act("set_user_fields", rec, SPAWNER, fields={"name": "Other"}), "inside_agent")
     assert records.get(ref(rec)).state == "done"
     assert act("send", rec, SPAWNER, text="again")["ok"]  # what every agent may do
-    actl("kill", ref(rec), "--yes")
+    orberad("kill", ref(rec), "--yes")
     refused(act("delete", rec, SPAWNER), "inside_agent")
     swept = node_call("delete_dead", SPAWNER, refs=[ref(rec)], dry_run=False)["result"]["results"]
     assert [(row["deleted"], row["code"]) for row in swept] == [(False, "inside_agent")]

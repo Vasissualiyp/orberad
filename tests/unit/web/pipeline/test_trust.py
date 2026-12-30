@@ -7,9 +7,9 @@ import os
 
 import pytest
 
-from agentctl_core.auth.exposure import TAILNET_V4, TAILNET_V6
-from agentctl_core.testing.web import exchange, fake_context
-from agentctl_core.web.pipeline import client, handler, host, listener, run, trust
+from orberad.auth.exposure import TAILNET_V4, TAILNET_V6
+from orberad.testing.web import exchange, fake_context
+from orberad.web.pipeline import client, handler, host, listener, run, trust
 
 PUBLIC = "https://agents.example.com"
 PEER = str(TAILNET_V4[7])
@@ -41,7 +41,7 @@ SERVED = {
 PROXIED = {
     "host": "agents.example.com",
     "x-forwarded-for": "198.51.100.7, 203.0.113.9",
-    "x-actl-proxy-secret": SECRET.decode(),
+    "x-orberad-proxy-secret": SECRET.decode(),
     "remote-user": "alice",
     "cf-access-jwt-assertion": "forged",
 }
@@ -86,12 +86,12 @@ def test_the_daemon_is_believed() -> None:
 
 @pytest.mark.parametrize("uid", [UID, None, 4242])
 def test_own_uid_on_tailscale_socket(uid) -> None:
-    sent = {**SERVED, "host": "localhost", "x_actl_proxy_secret": "x"}
+    sent = {**SERVED, "host": "localhost", "x_orberad_proxy_secret": "x"}
     ex, refused = _go(SERVE, sent, uid=uid, peer="unix")
     assert refused is None
     assert (ex.trust, ex.client, ex.origin) == ("none", "unix", "http://localhost")
     assert _identity(ex.headers) == {}
-    assert "x_actl_proxy_secret" not in ex.headers
+    assert "x_orberad_proxy_secret" not in ex.headers
 
 
 def test_an_injected_peer_uid_proves_even_the_own_uid() -> None:
@@ -179,7 +179,7 @@ def test_a_proxy_socket_gives_the_last_address_and_the_listed_headers() -> None:
     assert refused is None
     assert (ex.trust, ex.client, ex.origin) == ("proxy", "203.0.113.9", PUBLIC)
     assert _identity(ex.headers) == {"remote-user": "alice"}
-    assert "x-actl-proxy-secret" not in ex.headers
+    assert "x-orberad-proxy-secret" not in ex.headers
 
 
 def test_x_forwarded_headers_are_deleted_even_when_listed() -> None:
@@ -229,8 +229,8 @@ def test_the_tcp_proxy_needs_both_the_address_and_the_secret() -> None:
     ex, refused = _go(TCP_PROXY, PROXIED)
     assert refused is None and ex.client == "203.0.113.9"
     assert _go(TCP_PROXY, PROXIED, peer="::ffff:192.0.2.5")[1] is None
-    wrong = {**PROXIED, "x-actl-proxy-secret": "s" * 39 + "t"}
-    missing = {k: v for k, v in PROXIED.items() if k != "x-actl-proxy-secret"}
+    wrong = {**PROXIED, "x-orberad-proxy-secret": "s" * 39 + "t"}
+    missing = {k: v for k, v in PROXIED.items() if k != "x-orberad-proxy-secret"}
     for headers, peer in ((wrong, "192.0.2.5"), (missing, "192.0.2.5"), (PROXIED, "192.0.2.200")):
         ex, refused = _go(TCP_PROXY, headers, peer=peer)
         assert refused is not None and refused.status == 403 and b'"untrusted"' in refused.body
@@ -248,7 +248,7 @@ def test_the_tcp_proxy_needs_both_the_address_and_the_secret() -> None:
 )
 def test_an_incomplete_tcp_proof_never_proves(proof) -> None:
     where = dataclasses.replace(TCP_PROXY, proxy=proof)
-    sent = {**PROXIED, "x-actl-proxy-secret": ""}
+    sent = {**PROXIED, "x-orberad-proxy-secret": ""}
     assert _go(where, sent)[1].status == 403
 
 
@@ -297,7 +297,7 @@ def test_funnel_is_refused_everywhere_proven_or_not(where, name: str) -> None:
 @pytest.mark.parametrize(
     "name",
     ["host", "x-forwarded-for", "tailscale-user-login", "cf-access-jwt-assertion",
-     "x-actl-proxy-secret", "forwarded", "x-real-ip", "remote-user"],
+     "x-orberad-proxy-secret", "forwarded", "x-real-ip", "remote-user"],
 )  # fmt: skip
 def test_a_repeated_header_about_the_caller_is_400(where, name: str) -> None:
     _, refused = _go(where, PROXIED, uid=0, repeated=(name,))
@@ -345,7 +345,7 @@ def test_secure_and_rp_id_follow_the_origin(origin: str, secure: bool, rp_id: st
     ("where", "sent", "uid"), [(SERVE, SERVED, 0), (UNIX_PROXY, PROXIED, None), (DIRECT, {}, None)]
 )
 def test_the_routes_tell_providers_the_same(where, sent: dict, uid) -> None:
-    from agentctl_core.web.routes import login
+    from orberad.web.routes import login
 
     if "planned:" in inspect.getsource(login.state):
         pytest.skip("the login routes of this tree do not fill the context yet")

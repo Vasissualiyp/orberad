@@ -9,7 +9,7 @@ import {
   rangeText,
   shapeOf,
   sinceOf,
-} from '../../src/agentctl_core/web/static/actions/answer/logic.js';
+} from '../../src/orberad/web/static/actions/answer/logic.js';
 
 const options = (...labels) => labels.map((label, i) => ({ n: i + 1, label }));
 const PERMISSION = {

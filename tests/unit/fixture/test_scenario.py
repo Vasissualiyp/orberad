@@ -4,10 +4,10 @@ from __future__ import annotations
 
 import time
 
-from agentctl_core.kernel.clock import FakeClock
-from agentctl_core.web.fixture import FixtureBackend, build
-from agentctl_core.web.fixture.data import KEYS
-from agentctl_core.web.fixture.scenario import (
+from orberad.kernel.clock import FakeClock
+from orberad.web.fixture import FixtureBackend, build
+from orberad.web.fixture.data import KEYS
+from orberad.web.fixture.scenario import (
     FILLER_EVENT,
     NEW_AGENT,
     RENAMED,
@@ -65,7 +65,7 @@ def test_permission_cycle_new_agent_host_and_group() -> None:
 
 
 def test_an_agent_a_person_killed_is_left_alone() -> None:
-    from agentctl_core.model.types import Actor
+    from orberad.model.types import Actor
 
     b = FixtureBackend()
     since = b.agent(KEYS["parent"]).card

@@ -3,9 +3,9 @@ from pathlib import Path
 
 import pytest
 
-from agentctl_core.agents import uploads
-from agentctl_core.kernel.errors import Refused
-from agentctl_core.model.types import Actor
+from orberad.agents import uploads
+from orberad.kernel.errors import Refused
+from orberad.model.types import Actor
 
 PERSON = Actor("cli", human=True)
 
@@ -47,7 +47,7 @@ def test_a_batch_and_a_clash(env) -> None:
     first = put(rec)
     second = put(rec, batch=first.dir)
     assert (first.name, second.name) == ("a.txt", "a-1.txt")
-    assert first.rel == f".actl/uploads/{first.dir}/a.txt" and first.in_cwd
+    assert first.rel == f".orberad/uploads/{first.dir}/a.txt" and first.in_cwd
     assert (env.project / second.rel).read_bytes() == b"abc"
     assert first.mime == "text/plain"
     listed = uploads.uploads_list(rec)
@@ -68,13 +68,13 @@ def test_limits_and_partial_files(env, monkeypatch) -> None:
     refused(lambda: put(rec, batch="../x"), "batch")
     monkeypatch.setattr(uploads, "QUOTA", 6)
     refused(lambda: put(rec, data=b"12"), f"oldest: {first.dir}")
-    assert [p.name for p in env.project.glob(".actl/uploads/*/*")] == ["a.txt"]
+    assert [p.name for p in env.project.glob(".orberad/uploads/*/*")] == ["a.txt"]
 
 
 def test_a_linked_directory_is_refused(env, tmp_path) -> None:
     rec = env.start()
     (tmp_path / "elsewhere").mkdir()
-    (env.project / ".actl").symlink_to(tmp_path / "elsewhere")
+    (env.project / ".orberad").symlink_to(tmp_path / "elsewhere")
     refused(lambda: put(rec), "plain directory")
     assert not any((tmp_path / "elsewhere").iterdir())
 
@@ -102,10 +102,10 @@ def test_compose(env) -> None:
     done = put(rec, "p.png", b"x" * 12288)
     item = {"rel": done.rel, "bytes": done.bytes, "mime": done.mime}
     text = uploads.compose("look\n", [item], ref=rec)
-    assert text.startswith("look\n\n[actl] attached files")
+    assert text.startswith("look\n\n[orberad] attached files")
     assert f"- {done.rel} (12 KB, image/png)" in text
     assert uploads.compose("hi", []) == "hi"
-    for rel in ("../x", f".actl/uploads/{done.dir}/..", "/etc/passwd", done.rel + "\nmore"):
+    for rel in ("../x", f".orberad/uploads/{done.dir}/..", "/etc/passwd", done.rel + "\nmore"):
         refused(lambda rel=rel: uploads.compose("", [{**item, "rel": rel}]))
     missing = {**item, "rel": done.rel.replace("p.png", "q.png")}
     refused(lambda: uploads.compose("", [missing], ref=rec))

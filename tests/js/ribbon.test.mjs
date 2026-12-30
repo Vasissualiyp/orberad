@@ -5,8 +5,8 @@ import {
   PHONE_CONTRACT,
   badgeText,
   ribbonSlots,
-} from '../../src/agentctl_core/web/static/shell/phone-contract.js';
-import { viewOf } from '../../src/agentctl_core/web/static/shell/ribbon.js';
+} from '../../src/orberad/web/static/shell/phone-contract.js';
+import { viewOf } from '../../src/orberad/web/static/shell/ribbon.js';
 
 const IDS = ['fleet', 'inbox', 'new', 'filter', 'view', 'fit', 'more'];
 const PAGES = { fleet: 'agents', inbox: 'inbox', chat: 'agents', graph: 'agents', page: 'about' };

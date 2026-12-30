@@ -44,14 +44,14 @@ refuse a placeholder:
 subject = "mailto:alice@example.com"   # or an https URL; an https web.public_url is used when this is empty
 ```
 
-`actl notify devices` lists the devices and their state, `actl notify test [DEVICE]` sends a test push.
+`orberad notify devices` lists the devices and their state, `orberad notify test [DEVICE]` sends a test push.
 
-To try it without a phone: `ACTL_PUSH_LOOPBACK=1` lets the server send to a fake push service on this machine
-(`agentctl_core.testing.fakepush`), for tests only.
+To try it without a phone: `ORBERAD_PUSH_LOOPBACK=1` lets the server send to a fake push service on this machine
+(`orberad.testing.fakepush`), for tests only.
 
 ## Trying it on a phone
 
-Work through this once after setting up. A **fake agent** raises every kind at no cost: `actl new --kind fake --name try`
+Work through this once after setting up. A **fake agent** raises every kind at no cost: `orberad new --kind fake --name try`
 prints its reference, `REF` below. Keep the computer's browser closed or unfocused while you test, or a note may count
 as seen there.
 
@@ -60,20 +60,20 @@ as seen there.
 1. Open the server's HTTPS address on the phone. Android: Chrome, then the menu's "Install app" or the "Install as app"
    row on the Notifications page. iPhone and iPad (iOS 16.4 or later): Safari, Share, **Add to Home Screen**, and open
    it from the home screen.
-2. Pair it: run `actl web pair` on the server. On iOS, type the code on the login page **inside the installed app**
+2. Pair it: run `orberad web pair` on the server. On iOS, type the code on the login page **inside the installed app**
    (the link would pair Safari, which keeps its cookies apart).
 3. Open Notifications, "Turn on for this device", allow when asked. The status reads "On for this device."
 4. "Send a test": the page says "Sent (201)." and a notification arrives. Lock the phone and send one with
-   `actl notify test`: it arrives on the lock screen.
+   `orberad notify test`: it arrives on the lock screen.
 
 **Each kind** — lock the phone (or leave the app), then one command at a time, waiting half a minute between:
 
 ```
-actl send REF '/ask Deploy now?|Yes|No'   # "try asked a question", with Open and Reply
-actl send REF '/perm Bash'                # "try needs permission", with Open only
-actl send REF '/fail'                     # "try hit an error"
-actl send REF '/slow 20'                  # "try finished" after 20 s, with Open and Mark seen
-actl send REF '/limit'                    # nothing, unless "Hit a usage limit" is switched on
+orberad send REF '/ask Deploy now?|Yes|No'   # "try asked a question", with Open and Reply
+orberad send REF '/perm Bash'                # "try needs permission", with Open only
+orberad send REF '/fail'                     # "try hit an error"
+orberad send REF '/slow 20'                  # "try finished" after 20 s, with Open and Mark seen
+orberad send REF '/limit'                    # nothing, unless "Hit a usage limit" is switched on
 ```
 
 Pairing one more browser sends "New device paired". Answer each prompt in the app before the next command. Then check:
@@ -93,11 +93,11 @@ within 90 seconds.
 **Quiet hours.** Set them around the present time and run a command: nothing arrives, and the page says "Quiet now.".
 "Send a test" still works. Turn them off. "Mute for 1 hour" behaves the same; "Unmute" ends it.
 
-**Revoke.** Sign the phone out on the computer (the Devices page, or `actl web devices` and `actl web revoke ID`). Run
-a command: the phone gets nothing, `actl notify devices` no longer lists it, and the app asks to be paired again.
+**Revoke.** Sign the phone out on the computer (the Devices page, or `orberad web devices` and `orberad web revoke ID`). Run
+a command: the phone gets nothing, `orberad notify devices` no longer lists it, and the app asks to be paired again.
 
 **iOS notes.** Notifications work only in the app on the home screen, not in a Safari tab. iOS shows no Reply field and
 may not show the buttons. If nothing arrives, check Settings, Notifications for the app, and the Focus modes. Removing
 the app from the home screen removes its subscription; add and pair it again.
 
-Remove the fake agent with `actl kill REF` when done.
+Remove the fake agent with `orberad kill REF` when done.

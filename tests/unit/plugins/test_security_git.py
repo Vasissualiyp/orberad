@@ -15,8 +15,8 @@ from pathlib import Path
 
 import pytest
 
-from agentctl_core.kernel.errors import Refused
-from agentctl_core.plugins import gitsafe, gittree
+from orberad.kernel.errors import Refused
+from orberad.plugins import gitsafe, gittree
 
 LINK, SUBMODULE, FILE = "120000", "160000", "100644"
 
@@ -338,7 +338,7 @@ def test_no_filters_and_no_lfs_smudge(tmp_path: Path, monkeypatch: pytest.Monkey
         ([(FILE, "src/__PyCache__/a", b"x")], "compiled Python"),
         ([(FILE, "src/a.pyc", b"x")], "compiled Python"),
         ([(FILE, "src/a.PYO", b"x")], "compiled Python"),
-        ([(FILE, ".actl-tree", b"sha256:0")], "installer's own"),
+        ([(FILE, ".orberad-tree", b"sha256:0")], "installer's own"),
     ],
 )
 def test_refused_trees(tmp_path: Path, entries, said: str) -> None:

@@ -14,7 +14,7 @@ import {
   pickRes,
   scale,
   zoomView,
-} from '../../src/agentctl_core/web/static/timeline/scale.js';
+} from '../../src/orberad/web/static/timeline/scale.js';
 
 const NOW = Date.UTC(2026, 0, 10, 12) / 1000;
 const day = { start: NOW - 86400, end: NOW };
@@ -91,7 +91,7 @@ test('ticks sit on round local times, midnights major, not too close', () => {
 
 test('the module is pure', () => {
   const source = readFileSync(
-    new URL('../../src/agentctl_core/web/static/timeline/scale.js', import.meta.url),
+    new URL('../../src/orberad/web/static/timeline/scale.js', import.meta.url),
     'utf8',
   );
   assert.doesNotMatch(source, /\b(document|window)\.|localStorage|setTimeout|Date\.now/);

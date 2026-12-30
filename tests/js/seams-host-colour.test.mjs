@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { createNode, createRhombus } from '../../src/agentctl_core/web/static/graph/node.js';
+import { createNode, createRhombus } from '../../src/orberad/web/static/graph/node.js';
 import { installDom } from './fakedom.mjs';
 
 const card = { word: 'idle', ref: 'box1/a', kind: 'claude', name: 'a' };

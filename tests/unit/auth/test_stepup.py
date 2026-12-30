@@ -4,10 +4,10 @@ import stat
 
 import pytest
 
-from agentctl_core.auth import stepup
-from agentctl_core.kernel.clock import FakeClock
-from agentctl_core.kernel.errors import Refused
-from agentctl_core.kernel.paths import Paths
+from orberad.auth import stepup
+from orberad.kernel.clock import FakeClock
+from orberad.kernel.errors import Refused
+from orberad.kernel.paths import Paths
 
 
 @pytest.fixture

@@ -1,9 +1,9 @@
 {
-  "name": "agentctl-core-dev",
+  "name": "orberad-dev",
   "private": true,
   "type": "module",
   "license": "AGPL-3.0-or-later",
-  "description": "Development tools for the browser code of agentctl-core (lint, format, type check). Nothing here is shipped.",
+  "description": "Development tools for the browser code of orberad (lint, format, type check). Nothing here is shipped.",
   "devDependencies": {
     "@eslint/js": "^9.0.0",
     "eslint": "^9.0.0",

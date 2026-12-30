@@ -1,4 +1,5 @@
-"""The other machine for real: an sshd in a rootless podman container, set up and used with `actl`.
+"""The other machine for real: an sshd in a rootless podman container, set up and used with
+`orberad`.
 
 Building the image fetches from the network, which is why `scripts/check full` leaves this out;
 `scripts/check container` runs it. Only a throwaway key and known_hosts are used, never ~/.ssh."""
@@ -28,7 +29,7 @@ OUTSIDE = dict(os.environ)
 PODMAN = shutil.which("podman")
 SSH = shutil.which("ssh")
 KEYGEN = shutil.which("ssh-keygen")
-REQUIRED = OUTSIDE.get("ACTL_CONTAINER_REQUIRED") == "1"
+REQUIRED = OUTSIDE.get("ORBERAD_CONTAINER_REQUIRED") == "1"
 
 
 def unavailable(reason: str) -> NoReturn:
@@ -56,7 +57,7 @@ def run(*argv: str, input: str | None = None, timeout: float = 60.0) -> str:
 
 def image() -> str:
     digest = hashlib.sha256((HERE / "Containerfile").read_bytes()).hexdigest()
-    tag = f"localhost/actl-test-sshd:{digest[:12]}"
+    tag = f"localhost/orberad-test-sshd:{digest[:12]}"
     exists = subprocess.run([PODMAN, "image", "exists", tag], env=OUTSIDE, check=False, timeout=60)
     if exists.returncode != 0:
         run(PODMAN, "build", "-t", tag, str(HERE), timeout=600)
@@ -111,10 +112,10 @@ def box1(tmp: Path, ident: str) -> dict[str, str]:
     program.chmod(0o755)
     wait_for_sshd(str(program))
 
-    (tmp / "actl" / "config").mkdir(parents=True, exist_ok=True)
-    (tmp / "actl" / "config" / "config.toml").write_text('[[hosts]]\nname = "box2"\n')
-    own = {"ACTL_SSH_BIN": str(program), "ACTL_AGENT": "fake-000000000de0"}
-    return {**os.environ, **own}  # the isolated ACTL_HOME, HOME and name box1
+    (tmp / "orberad" / "config").mkdir(parents=True, exist_ok=True)
+    (tmp / "orberad" / "config" / "config.toml").write_text('[[hosts]]\nname = "box2"\n')
+    own = {"ORBERAD_SSH_BIN": str(program), "ORBERAD_AGENT": "fake-000000000de0"}
+    return {**os.environ, **own}  # the isolated ORBERAD_HOME, HOME and name box1
 
 
 def wait_for_sshd(program: str) -> None:
@@ -135,7 +136,7 @@ def wait_for_sshd(program: str) -> None:
 def test_a_machine_over_a_real_sshd(box2: dict[str, str]) -> None:
     def ran(*args: str) -> subprocess.CompletedProcess[str]:
         return subprocess.run(
-            [sys.executable, "-P", "-m", "agentctl_core", *args],
+            [sys.executable, "-P", "-m", "orberad", *args],
             env=box2,
             stdin=subprocess.DEVNULL,
             capture_output=True,
@@ -144,13 +145,13 @@ def test_a_machine_over_a_real_sshd(box2: dict[str, str]) -> None:
             check=False,
         )
 
-    def actl(*args: str) -> str:
+    def orberad(*args: str) -> str:
         done = ran(*args)
-        assert done.returncode == 0, f"actl {' '.join(args)}: {done.stderr.strip()}"
+        assert done.returncode == 0, f"orberad {' '.join(args)}: {done.stderr.strip()}"
         return done.stdout
 
     def data(*args: str) -> Any:
-        return json.loads(actl(*args, "--json"))
+        return json.loads(orberad(*args, "--json"))
 
     def shows(ref: str, text: str) -> None:
         deadline = time.monotonic() + 60
@@ -158,7 +159,9 @@ def test_a_machine_over_a_real_sshd(box2: dict[str, str]) -> None:
             assert time.monotonic() < deadline, f"no {text!r} in:\n{pane}"
             time.sleep(0.2)
 
-    assert "installed at .local/share/actl/node.pyz" in actl("hosts", "setup", "box2", "--yes")
+    assert "installed at .local/share/orberad/node.pyz" in orberad(
+        "hosts", "setup", "box2", "--yes"
+    )
     assert data("hosts", "check", "box2")["info"]["python"].startswith("3.11.")
     # rootless podman is a user namespace: root's sshd proves nothing there, so box2 does not
     # believe which agent asks until its own config says so
@@ -166,20 +169,20 @@ def test_a_machine_over_a_real_sshd(box2: dict[str, str]) -> None:
     refused = ran("kill", first, "--yes")
     assert refused.returncode != 0 and "in a user namespace of its own" in refused.stderr
     accept = (
-        "mkdir -p .config/agentctl-core && printf '[fleet]\\naccept_relayed_people = true\\n'"
-        " > .config/agentctl-core/config.toml"
+        "mkdir -p .config/orberad && printf '[fleet]\\naccept_relayed_people = true\\n'"
+        " > .config/orberad/config.toml"
     )
-    run(box2["ACTL_SSH_BIN"], "box2", accept)
+    run(box2["ORBERAD_SSH_BIN"], "box2", accept)
 
     card = data("new", "--host", "box2", "-k", "fake", "hello")["card"]
     ref = card["ref"]
     assert ref.startswith("box2/")
     assert card["name"] not in ("", "agent")  # the word lists travel in the node archive
     shows(ref, "reply: hello")
-    actl("send", ref, "again")  # from an agent: stamped once, here, and not again over there
-    stamp = "[actl-message from=unknown hop=1/3]"
+    orberad("send", ref, "again")  # from an agent: stamped once, here, and not again over there
+    stamp = "[orberad-message from=unknown hop=1/3]"
     shows(ref, f"reply: {stamp}\nagain")
-    assert data("peek", ref)["text"].count("actl-message") == 2  # what was typed, and the reply
-    actl("kill", ref, "--yes")
+    assert data("peek", ref)["text"].count("orberad-message") == 2  # what was typed, and the reply
+    orberad("kill", ref, "--yes")
     states = {c["ref"]: c["state"] for c in data("ls", "-a", "--host", "box2")["cards"]}
     assert states[ref] == "dead"

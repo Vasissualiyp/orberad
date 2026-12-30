@@ -11,16 +11,16 @@ import pytest
 from tests.integration.exposure.sample_redirect import ISSUER, SUB, SampleSso
 from tests.integration.exposure.softauthn import Authenticator
 
-from agentctl_core.auth import totp
-from agentctl_core.auth.contrib import Auth
-from agentctl_core.auth.identities import Identities
-from agentctl_core.auth.setup import SetupState
-from agentctl_core.auth.stepup import StepUp
-from agentctl_core.kernel.paths import Paths
-from agentctl_core.testing.web import HttpSession, InProcessServer
-from agentctl_core.web.contrib import WebCore
-from agentctl_core.web.pages import Pages
-from agentctl_core.web.routes.contrib import ApiRoutes
+from orberad.auth import totp
+from orberad.auth.contrib import Auth
+from orberad.auth.identities import Identities
+from orberad.auth.setup import SetupState
+from orberad.auth.stepup import StepUp
+from orberad.kernel.paths import Paths
+from orberad.testing.web import HttpSession, InProcessServer
+from orberad.web.contrib import WebCore
+from orberad.web.pages import Pages
+from orberad.web.routes.contrib import ApiRoutes
 
 PASSWORD = "correct horse battery staple"
 

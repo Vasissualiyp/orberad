@@ -1,4 +1,4 @@
-"""`actl sweep`: a dry run unless --yes, and an agent only its own workers."""
+"""`orberad sweep`: a dry run unless --yes, and an agent only its own workers."""
 
 from __future__ import annotations
 
@@ -11,18 +11,18 @@ from types import SimpleNamespace
 
 import pytest
 
-from agentctl_core.agents import rails, records
-from agentctl_core.auth.contrib import Auth
-from agentctl_core.cli import main
-from agentctl_core.cli.contrib import COMMANDS, Commands
-from agentctl_core.groups import lineage
-from agentctl_core.harness.contrib import Harnesses
-from agentctl_core.hosts import fleet, sweep
-from agentctl_core.kernel.boot import boot
-from agentctl_core.kernel.contrib import CliCommand
-from agentctl_core.kernel.corepoints import CorePoints
-from agentctl_core.model.types import Agent
-from agentctl_core.testing.agents import FakeTmux, InMemoryHarness, install_harness, make_context
+from orberad.agents import rails, records
+from orberad.auth.contrib import Auth
+from orberad.cli import main
+from orberad.cli.contrib import COMMANDS, Commands
+from orberad.groups import lineage
+from orberad.harness.contrib import Harnesses
+from orberad.hosts import fleet, sweep
+from orberad.kernel.boot import boot
+from orberad.kernel.contrib import CliCommand
+from orberad.kernel.corepoints import CorePoints
+from orberad.model.types import Agent
+from orberad.testing.agents import FakeTmux, InMemoryHarness, install_harness, make_context
 
 ITEMS = (
     sweep.SweepItem("box1/memory-a", "one\x1b[2J", "2026-01-01T00:00:00Z", True),
@@ -40,7 +40,7 @@ class Extra:
 
     def register(self, api) -> None:
         if "sweep" not in dict(COMMANDS):
-            command = CliCommand("sweep", "sweep", "agentctl_core.cli.sweep:Command")
+            command = CliCommand("sweep", "sweep", "orberad.cli.sweep:Command")
             api.points.contribute("core.cli", command)
 
 
@@ -106,7 +106,7 @@ def test_yes_deletes_and_forgets(env, swept) -> None:
 
 
 def test_inside_an_agent_only_own_workers(env, swept, monkeypatch) -> None:
-    monkeypatch.setenv("ACTL_AGENT", "memory-lead")
+    monkeypatch.setenv("ORBERAD_AGENT", "memory-lead")
     env.run("--yes")
     (call,) = swept.calls
     assert call["only_spawned_by"] == "box1/memory-lead" and not call["dry_run"]

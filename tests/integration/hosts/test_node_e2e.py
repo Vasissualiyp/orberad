@@ -6,22 +6,22 @@ from pathlib import Path
 
 import pytest
 
-from agentctl_core.agents import records
-from agentctl_core.hosts import node, setup
-from agentctl_core.testing import fakessh
-from agentctl_core.testing.agents import make_context
+from orberad.agents import records
+from orberad.hosts import node, setup
+from orberad.testing import fakessh
+from orberad.testing.agents import make_context
 
 PERSON = {"surface": "cli", "human": True, "agent": None, "role": "owner"}
 
 
 @pytest.fixture
 def box2(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, tmux_server):
-    config = tmp_path / "actl" / "config"
+    config = tmp_path / "orberad" / "config"
     config.mkdir(parents=True)
     (config / "config.toml").write_text('[[hosts]]\nname = "box2"\n')
     restore = records.use(make_context(tmp_path))
     home = tmp_path / "home2"
-    remote_config = home / "actl" / "config"
+    remote_config = home / "orberad" / "config"
     remote_config.mkdir(parents=True)
     socket = json.dumps(str(tmux_server.socket))
     (remote_config / "config.toml").write_text(

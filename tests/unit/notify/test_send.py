@@ -10,7 +10,7 @@ from contextlib import contextmanager
 
 import pytest
 
-from agentctl_core.notify import send
+from orberad.notify import send
 
 GOOD = "https://push.example.com/send/abc?x=1"
 

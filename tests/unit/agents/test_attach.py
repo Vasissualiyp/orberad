@@ -2,12 +2,12 @@ import importlib
 
 import pytest
 
-from agentctl_core import agents
-from agentctl_core.kernel import config
-from agentctl_core.kernel.contrib import AttachOpener
-from agentctl_core.kernel.errors import NotFound, Refused
+from orberad import agents
+from orberad.kernel import config
+from orberad.kernel.contrib import AttachOpener
+from orberad.kernel.errors import NotFound, Refused
 
-attach = importlib.import_module("agentctl_core.agents.attach")
+attach = importlib.import_module("orberad.agents.attach")
 
 
 @pytest.fixture
@@ -24,11 +24,11 @@ def configure(env, text: str) -> None:
 
 
 def test_the_base_command_and_a_template(env, rec) -> None:
-    base = ["tmux", "-S", str(env.tmux.socket), "attach-session", "-t", "actl-demo-project:0"]
+    base = ["tmux", "-S", str(env.tmux.socket), "attach-session", "-t", "orberad-demo-project:0"]
     assert agents.attach_command(rec) == base
     configure(env, 'command = "term -T {session}:{window} -e {attach} # {ref}"')
     shown = agents.attach_command(rec)
-    assert shown[:4] == ["term", "-T", "actl-demo-project:0", "-e"] and shown[4:10] == base
+    assert shown[:4] == ["term", "-T", "orberad-demo-project:0", "-e"] and shown[4:10] == base
     assert shown[-1] == f"box1/{rec.key}"
     assert agents.attach_command(rec, here=True) == base
 

@@ -1,5 +1,5 @@
 """One set of checks for both services behind `core.plugins`: the real Manager over an
-installation from bare repositories, and the FixtureManager of `actl web serve --fixture`.
+installation from bare repositories, and the FixtureManager of `orberad web serve --fixture`.
 
 Both hold `forecast` (from git, with an earlier version and a newer one to be had), `broken` and
 `extender` that requires it, `nixed` and `needs` from `[plugins] paths` (`nixed` turned off,
@@ -16,14 +16,14 @@ from typing import Any
 
 import pytest
 
-from agentctl_core.kernel import config as configs
-from agentctl_core.kernel.errors import NotFound, Refused
-from agentctl_core.kernel.paths import Paths
-from agentctl_core.plugins import gitsafe, install, manager, ops
-from agentctl_core.plugins import trial as trials
-from agentctl_core.testing import plugins as helpers
-from agentctl_core.web.fixture import FixtureBackend
-from agentctl_core.web.fixture.plugins import FixtureManager
+from orberad.kernel import config as configs
+from orberad.kernel.errors import NotFound, Refused
+from orberad.kernel.paths import Paths
+from orberad.plugins import gitsafe, install, manager, ops
+from orberad.plugins import trial as trials
+from orberad.testing import plugins as helpers
+from orberad.web.fixture import FixtureBackend
+from orberad.web.fixture.plugins import FixtureManager
 
 URL = "https://example.com/{}.git"
 TEXT, FLAG, LIST, DICT = (str,), (bool,), (list,), (dict,)
@@ -116,7 +116,7 @@ class Real:
         tree = root / "cfg"
         helpers.make_tree(tree / "nixed", "nixed")
         helpers.make_tree(tree / "needs", "needs", requires={"homebox": ""})
-        helpers.make_tree(tree / "notes", "notes", commands=["actl-no-such-program"])
+        helpers.make_tree(tree / "notes", "notes", commands=["orberad-no-such-program"])
         self.paths.config_file.write_text(
             f'[plugins]\npaths = ["{tree}"]\nindexes = ["{root}/remotes/index.git"]\n'
         )

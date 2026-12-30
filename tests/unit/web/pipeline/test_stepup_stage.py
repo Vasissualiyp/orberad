@@ -3,9 +3,9 @@
 import json
 from types import SimpleNamespace
 
-from agentctl_core.kernel.contrib import Policy
-from agentctl_core.testing.web import exchange, fake_context, signed_in
-from agentctl_core.web.pipeline import session, stepup
+from orberad.kernel.contrib import Policy
+from orberad.testing.web import exchange, fake_context, signed_in
+from orberad.web.pipeline import session, stepup
 
 ASKS = Policy(step_up=True)
 

@@ -9,16 +9,16 @@ from pathlib import Path
 import pytest
 from playwright.sync_api import expect
 
-from agentctl_core.auth import totp
-from agentctl_core.auth.identities import Identities
-from agentctl_core.auth.pairing import Pairing
-from agentctl_core.auth.password import PasswordProvider
-from agentctl_core.auth.sessions import SessionStore
-from agentctl_core.auth.stepup import StepUp
-from agentctl_core.auth.types import Identity
-from agentctl_core.kernel.clock import SystemClock
-from agentctl_core.testing import browser
-from agentctl_core.web.cmd import new_pairing
+from orberad.auth import totp
+from orberad.auth.identities import Identities
+from orberad.auth.pairing import Pairing
+from orberad.auth.password import PasswordProvider
+from orberad.auth.sessions import SessionStore
+from orberad.auth.stepup import StepUp
+from orberad.auth.types import Identity
+from orberad.kernel.clock import SystemClock
+from orberad.testing import browser
+from orberad.web.cmd import new_pairing
 
 from .conftest import App, get
 from .test_a11y import _CONTRAST, audit
@@ -81,10 +81,10 @@ def test_both_pages_fit_and_can_be_read(
         stranger.close()
 
 
-TAILSCALE = ({"id": "tailscale", "label": "Tailscale"}, "actl web login add tailscale --me")
+TAILSCALE = ({"id": "tailscale", "label": "Tailscale"}, "orberad web login add tailscale --me")
 PLUGIN = (
     {"id": "sso", "label": "Example SSO"},
-    "actl web login add identity sso <subject>",
+    "orberad web login add identity sso <subject>",
 )
 
 
@@ -225,7 +225,7 @@ def test_signing_another_device_out_asks_who_is_there_but_the_notice_does_not(ap
 
 # what a plugin does: a step_up route through sdk.stepUp; what each call did is kept for the test
 _PLUGIN_CALL = """async (times) => {
-  const sdk = await import('@actl/sdk');
+  const sdk = await import('@orberad/sdk');
   window.runs = [];
   for (let n = 0; n < times; n += 1) {
     const run = { calls: 0, done: null };
@@ -275,7 +275,7 @@ def test_a_plugin_has_a_refused_call_repeated_after_one_proof(app: App) -> None:
 
         # fn is called twice at most, even when the second answer is a refusal again
         page.evaluate("""async () => {
-          const sdk = await import('@actl/sdk');
+          const sdk = await import('@orberad/sdk');
           const run = { calls: 0, done: null };
           window.runs = [run];
           const refusal = { code: 'step_up', extra: { methods: ['code'] } };
@@ -302,7 +302,7 @@ def test_core_and_a_plugin_share_one_dialog(app: App) -> None:
           const url = performance.getEntriesByType('resource')
             .map((entry) => entry.name).find((name) => name.endsWith('/login/stepup.js'));
           const { withStepUp } = await import(url);
-          const sdk = await import('@actl/sdk');
+          const sdk = await import('@orberad/sdk');
           const run = { calls: 0, done: null };
           window.runs.push(run);
           withStepUp(() => {

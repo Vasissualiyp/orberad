@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from agentctl_core.testing import plugins
+from orberad.testing import plugins
 
 # What listens is made slow to get going, as on a loaded machine: in the workers' threads, and with
 # SEEN in the main thread too, where the note then comes from who first sees that a server runs.
@@ -17,8 +17,8 @@ import threading
 import time
 from pathlib import Path
 
-from agentctl_core.kernel.contrib import NotifyChannel, NotifyKind, Worker
-from agentctl_core.model.types import Event
+from orberad.kernel.contrib import NotifyChannel, NotifyKind, Worker
+from orberad.model.types import Event
 
 
 def slowed(made):
@@ -34,8 +34,8 @@ class Plugin:
     id = owner = "demo"
 
     def register(self, api):
-        from agentctl_core.kernel.journal import Tailer
-        from agentctl_core.notify.store import PushStore
+        from orberad.kernel.journal import Tailer
+        from orberad.notify.store import PushStore
 
         Tailer.__init__ = slowed(Tailer.__init__)
         PushStore.__init__ = slowed(PushStore.__init__)
@@ -68,8 +68,8 @@ def test_a_note_asked_for_at_the_start_of_a_server_is_delivered_once(
     tmp_path: Path, seen: bool
 ) -> None:
     tree = plugins.make_tree(tmp_path / "t", "demo", body=f"SEEN = {seen}\n{BODY}")
-    with plugins.fixture_server(tree, home=tmp_path / "actl"):
-        out = tmp_path / "actl" / "state" / "heard.txt"
+    with plugins.fixture_server(tree, home=tmp_path / "orberad"):
+        out = tmp_path / "orberad" / "state" / "heard.txt"
         end = time.monotonic() + 15
         heard: list[str] = []
         while "Up" not in heard and time.monotonic() < end:

@@ -8,8 +8,8 @@ from typing import Any
 import pytest
 from playwright.sync_api import expect
 
-from agentctl_core.testing import browser, web
-from agentctl_core.web.fixture import agent_refs
+from orberad.testing import browser, web
+from orberad.web.fixture import agent_refs
 
 from . import test_real
 from .conftest import App, get, phone_page, post, wait_idle

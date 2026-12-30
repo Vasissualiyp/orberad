@@ -3,8 +3,8 @@ import time
 
 import pytest
 
-from agentctl_core.kernel.bus import Bus
-from agentctl_core.model.types import Event
+from orberad.kernel.bus import Bus
+from orberad.model.types import Event
 
 
 @pytest.fixture

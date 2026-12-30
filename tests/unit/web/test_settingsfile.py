@@ -6,19 +6,19 @@ from typing import Any
 
 import pytest
 
-from agentctl_core.auth.contrib import Auth
-from agentctl_core.kernel.boot import boot
-from agentctl_core.kernel.config import Config
-from agentctl_core.kernel.contrib import SettingsSchema
-from agentctl_core.kernel.corepoints import CorePoints
-from agentctl_core.kernel.errors import NotFound, Refused
-from agentctl_core.kernel.paths import Paths
-from agentctl_core.model.types import Actor
-from agentctl_core.testing import web
-from agentctl_core.web.contrib import WebCore
-from agentctl_core.web.routes import settings as routes
-from agentctl_core.web.routes.contrib import ApiRoutes
-from agentctl_core.web.settingsfile import SettingsFile, file_only
+from orberad.auth.contrib import Auth
+from orberad.kernel.boot import boot
+from orberad.kernel.config import Config
+from orberad.kernel.contrib import SettingsSchema
+from orberad.kernel.corepoints import CorePoints
+from orberad.kernel.errors import NotFound, Refused
+from orberad.kernel.paths import Paths
+from orberad.model.types import Actor
+from orberad.testing import web
+from orberad.web.contrib import WebCore
+from orberad.web.routes import settings as routes
+from orberad.web.routes.contrib import ApiRoutes
+from orberad.web.settingsfile import SettingsFile, file_only
 
 OWNER = Actor("web", human=True, device="d1", via="click")
 PLUGIN = {
@@ -67,7 +67,7 @@ class Sso:
 
 @pytest.fixture
 def made(tmp_path):
-    paths = Paths.from_env({"ACTL_HOME": str(tmp_path)})
+    paths = Paths.from_env({"ORBERAD_HOME": str(tmp_path)})
 
     def make(config: dict | None = None) -> SettingsFile:
         found = Config(config)
@@ -127,7 +127,7 @@ class Marked:
 
 
 def test_what_a_plugin_marks_is_for_the_config_files(tmp_path):
-    paths = Paths.from_env({"ACTL_HOME": str(tmp_path)})
+    paths = Paths.from_env({"ORBERAD_HOME": str(tmp_path)})
     booted = boot([CorePoints(), Auth(), WebCore(), Marked()], paths=paths, config=Config({}))
     settings = SettingsFile(paths, Config({}), booted.points)
     (schema,) = [s for s in file_only(booted.points) if s.owner == "marked"]
@@ -155,7 +155,7 @@ class Nested:
 
 
 def nested(tmp_path, **values) -> tuple[SettingsFile, Any]:
-    paths, config = Paths.from_env({"ACTL_HOME": str(tmp_path)}), Config({"plugins": values})
+    paths, config = Paths.from_env({"ORBERAD_HOME": str(tmp_path)}), Config({"plugins": values})
     booted = boot([CorePoints(), Auth(), WebCore(), Nested()], paths=paths, config=config)
     return SettingsFile(paths, config, booted.points), booted.points
 

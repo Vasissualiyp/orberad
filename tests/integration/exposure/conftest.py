@@ -1,7 +1,7 @@
-"""`actl` run as a person runs it, beside the exposure and setup-mode tests.
+"""`orberad` run as a person runs it, beside the exposure and setup-mode tests.
 
-The tests may themselves run inside an agent, which `actl` would see among the parents of the
-process. So a person's command is started through a shim that looks no further than ACTL_AGENT.
+The tests may themselves run inside an agent, which `orberad` would see among the parents of the
+process. So a person's command is started through a shim that looks no further than ORBERAD_AGENT.
 """
 
 from __future__ import annotations
@@ -20,13 +20,13 @@ from typing import Any
 
 import pytest
 
-from agentctl_core.kernel.paths import Paths
+from orberad.kernel.paths import Paths
 
 SHIM = (
     "import sys\n"
-    "from agentctl_core.agents import rails\n"
+    "from orberad.agents import rails\n"
     "rails._under_harness = lambda pid, proc: False\n"
-    "from agentctl_core.entry import main\n"
+    "from orberad.entry import main\n"
     "sys.exit(main(sys.argv[1:]))\n"
 )
 
@@ -65,7 +65,7 @@ class Person:
         return subprocess.CompletedProcess(argv, process.returncode, out, err)
 
     def add_password(self, password: str) -> str:
-        """`actl web login add password --totp` as a person does it; returns the secret."""
+        """`orberad web login add password --totp` as a person does it; returns the secret."""
         process = self.start("web", "login", "add", "password", "--totp", "--password-stdin")
         assert process.stdin and process.stdout
         process.stdin.write(password + "\n")

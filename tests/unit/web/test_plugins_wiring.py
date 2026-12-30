@@ -7,13 +7,13 @@ import os
 
 import pytest
 
-from agentctl_core import builtin
-from agentctl_core.hosts import inventory, node
-from agentctl_core.kernel import config as configs
-from agentctl_core.kernel.boot import boot
-from agentctl_core.kernel.paths import Paths
-from agentctl_core.web import restart
-from agentctl_core.web.fixture.plugins import FixtureManager
+from orberad import builtin
+from orberad.hosts import inventory, node
+from orberad.kernel import config as configs
+from orberad.kernel.boot import boot
+from orberad.kernel.paths import Paths
+from orberad.web import restart
+from orberad.web.fixture.plugins import FixtureManager
 
 
 def real_manager():

@@ -1,5 +1,5 @@
 """Whether a request of another machine that says a person sent it is believed: the states, the
-setting, the node's rule, what a refusal says and what `actl doctor` shows."""
+setting, the node's rule, what a refusal says and what `orberad doctor` shows."""
 
 from __future__ import annotations
 
@@ -12,18 +12,18 @@ from types import SimpleNamespace
 
 import pytest
 
-import agentctl_core
-from agentctl_core.agents import rails, records
-from agentctl_core.cli import exposure
-from agentctl_core.hosts import node, ops, protocol, setup
-from agentctl_core.kernel import config
-from agentctl_core.kernel.contrib import NodeOp
-from agentctl_core.kernel.errors import ConfigError, NotFound, Refused
-from agentctl_core.kernel.paths import Paths
-from agentctl_core.model.types import Agent
-from agentctl_core.testing import fakessh, plugins
-from agentctl_core.testing.agents import make_context
-from agentctl_core.web.settingsfile import SettingsFile
+import orberad
+from orberad.agents import rails, records
+from orberad.cli import exposure
+from orberad.hosts import node, ops, protocol, setup
+from orberad.kernel import config
+from orberad.kernel.contrib import NodeOp
+from orberad.kernel.errors import ConfigError, NotFound, Refused
+from orberad.kernel.paths import Paths
+from orberad.model.types import Agent
+from orberad.testing import fakessh, plugins
+from orberad.testing.agents import make_context
+from orberad.web.settingsfile import SettingsFile
 
 from .test_taps import SSH, fake_proc
 
@@ -118,7 +118,7 @@ def test_the_web_page_cannot_name_it() -> None:
 
 
 def test_no_schema_names_it() -> None:
-    root = Path(agentctl_core.__file__).parent
+    root = Path(orberad.__file__).parent
     naming = {p.relative_to(root).as_posix() for p in root.rglob("*") if _names_it(p)}
     assert naming <= {"agents/rails.py", "kernel/config.py", "cli/exposure.py"}
 
@@ -293,7 +293,7 @@ def test_doctor_is_content(monkeypatch: pytest.MonkeyPatch, state: str) -> None:
     found = doctor(monkeypatch, state)
     assert found.status == "ok" and "root-owned sshd" in found.detail
     assert ("this was seen" in found.detail) == (state == "ssh")
-    assert ("ssh box1 actl doctor" in found.detail) == (state != "ssh")
+    assert ("ssh box1 orberad doctor" in found.detail) == (state != "ssh")
 
 
 @pytest.mark.parametrize("state", ["no_proc", "namespace", "tailscale", "sshd_user"])
@@ -311,7 +311,7 @@ def test_doctor_warns_when_the_setting_is_on(monkeypatch) -> None:
 
 
 def test_only_testing_knows_the_mark_of_the_stand_in_ssh(tmp_path: Path) -> None:
-    root = Path(agentctl_core.__file__).parent
+    root = Path(orberad.__file__).parent
     knowing = [
         p
         for p in root.rglob("*.py")
@@ -323,7 +323,7 @@ def test_only_testing_knows_the_mark_of_the_stand_in_ssh(tmp_path: Path) -> None
 
 
 def test_the_mark_is_not_in_the_wheel() -> None:
-    """In a checkout only: an installed actl brings no module that answers "ssh"."""
+    """In a checkout only: an installed orberad brings no module that answers "ssh"."""
     root = Path(__file__).parents[3]
     build = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))["tool"]["hatch"]
     left_out = build["build"]["targets"]["wheel"]["exclude"]

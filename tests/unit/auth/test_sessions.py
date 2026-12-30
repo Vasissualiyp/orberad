@@ -7,19 +7,19 @@ import threading
 
 import pytest
 
-from agentctl_core.auth import sessions
-from agentctl_core.auth.sessions import (
+from orberad.auth import sessions
+from orberad.auth.sessions import (
     SessionStore,
     clear_cookie,
     cookie_name,
     marker_name,
     set_cookie,
 )
-from agentctl_core.auth.types import Identity
-from agentctl_core.kernel.clock import FakeClock, parse
-from agentctl_core.kernel.errors import NotFound, Refused
-from agentctl_core.kernel.journal import Journal
-from agentctl_core.kernel.paths import Paths
+from orberad.auth.types import Identity
+from orberad.kernel.clock import FakeClock, parse
+from orberad.kernel.errors import NotFound, Refused
+from orberad.kernel.journal import Journal
+from orberad.kernel.paths import Paths
 
 DAY = 86400
 WHO = Identity("pair", "pair:abc", amr=("pair",))
@@ -291,16 +291,16 @@ def test_sweep_keeps_recently_served_devices(store, paths, clock) -> None:
 
 
 def test_cookie_headers() -> None:
-    assert cookie_name("abc", True) == "__Host-actl_abc"
-    assert cookie_name("abc", False) == "actl_abc"
-    assert set_cookie("__Host-actl_abc", "t0k-_", secure=True, max_age=60) == (
-        "__Host-actl_abc=t0k-_; HttpOnly; SameSite=Strict; Path=/; Max-Age=60; Secure"
+    assert cookie_name("abc", True) == "__Host-orberad_abc"
+    assert cookie_name("abc", False) == "orberad_abc"
+    assert set_cookie("__Host-orberad_abc", "t0k-_", secure=True, max_age=60) == (
+        "__Host-orberad_abc=t0k-_; HttpOnly; SameSite=Strict; Path=/; Max-Age=60; Secure"
     )
-    assert set_cookie("actl_abc", "t", secure=False, max_age=60) == (
-        "actl_abc=t; HttpOnly; SameSite=Strict; Path=/; Max-Age=60"
+    assert set_cookie("orberad_abc", "t", secure=False, max_age=60) == (
+        "orberad_abc=t; HttpOnly; SameSite=Strict; Path=/; Max-Age=60"
     )
-    assert clear_cookie("actl_abc", secure=False) == (
-        "actl_abc=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0"
+    assert clear_cookie("orberad_abc", secure=False) == (
+        "orberad_abc=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0"
     )
     for name, value in [("a", "x; Domain=example.com"), ("a\r\nX", "x")]:
         with pytest.raises(ValueError, match="cookie"):
@@ -346,5 +346,5 @@ def test_revoke_where(store, paths) -> None:
 
 
 def test_the_signed_out_marker_name() -> None:
-    assert marker_name("abc", True) == "__Host-actl_out_abc"
-    assert marker_name("abc", False) == "actl_out_abc"
+    assert marker_name("abc", True) == "__Host-orberad_out_abc"
+    assert marker_name("abc", False) == "orberad_out_abc"

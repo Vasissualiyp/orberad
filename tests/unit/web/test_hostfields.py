@@ -6,13 +6,13 @@ import logging
 
 import pytest
 
-from agentctl_core.hosts.inventory import HostConf
-from agentctl_core.kernel.contrib import HostField
-from agentctl_core.kernel.corepoints import define_core_points
-from agentctl_core.kernel.errors import PointError
-from agentctl_core.kernel.points import Points
-from agentctl_core.model.types import HostRow
-from agentctl_core.web.hostfields import HostFields
+from orberad.hosts.inventory import HostConf
+from orberad.kernel.contrib import HostField
+from orberad.kernel.corepoints import define_core_points
+from orberad.kernel.errors import PointError
+from orberad.kernel.points import Points
+from orberad.model.types import HostRow
+from orberad.web.hostfields import HostFields
 
 
 class Clock:

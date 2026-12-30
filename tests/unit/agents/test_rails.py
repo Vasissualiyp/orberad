@@ -2,9 +2,9 @@ from pathlib import Path
 
 import pytest
 
-from agentctl_core.agents import rails
-from agentctl_core.kernel.errors import Refused
-from agentctl_core.model.types import Actor, Agent
+from orberad.agents import rails
+from orberad.kernel.errors import Refused
+from orberad.model.types import Actor, Agent
 
 HUMAN = Actor("cli", human=True)
 AGENT = Actor("mcp", agent="box1/claude-parent")
@@ -197,8 +197,8 @@ def test_without_proc_only_the_environment_tells(tmp_path: Path) -> None:
 
 
 def test_the_key_in_the_environment_names_the_agent(tmp_path: Path) -> None:
-    env = {"ACTL_AGENT": "claude-abc", "ACTL_HOST_NAME": "box1"}
+    env = {"ORBERAD_AGENT": "claude-abc", "ORBERAD_HOST_NAME": "box1"}
     assert rails.inside_agent(env, proc=tmp_path) == "box1/claude-abc"
     assert rails.cli_actor(env, proc=tmp_path) == Actor("cli", agent="box1/claude-abc")
-    assert rails.inside_agent({"ACTL_AGENT": "../x"}, proc=tmp_path) == "unknown"
-    assert rails.inside_agent({"ACTL_AGENT": ""}, proc=tmp_path) == "unknown"
+    assert rails.inside_agent({"ORBERAD_AGENT": "../x"}, proc=tmp_path) == "unknown"
+    assert rails.inside_agent({"ORBERAD_AGENT": ""}, proc=tmp_path) == "unknown"

@@ -3,10 +3,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { actionsFor } from '../../src/agentctl_core/web/static/actions/menu.js';
-import { registerBuiltin } from '../../src/agentctl_core/web/static/shell/builtin.js';
-import { takesTyped } from '../../src/agentctl_core/web/static/chat/compose-logic.js';
-import { points } from '../../src/agentctl_core/web/static/kernel/points.js';
+import { actionsFor } from '../../src/orberad/web/static/actions/menu.js';
+import { registerBuiltin } from '../../src/orberad/web/static/shell/builtin.js';
+import { takesTyped } from '../../src/orberad/web/static/chat/compose-logic.js';
+import { points } from '../../src/orberad/web/static/kernel/points.js';
 
 const ALL = Object.fromEntries(
   [

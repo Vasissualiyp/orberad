@@ -6,9 +6,9 @@ import functools
 import logging
 import threading
 
-from agentctl_core.kernel.contrib import RefResolver
-from agentctl_core.kernel.lazy import lazy
-from agentctl_core.web.refs import NOTE, REFS_MAX, Refs
+from orberad.kernel.contrib import RefResolver
+from orberad.kernel.lazy import lazy
+from orberad.web.refs import NOTE, REFS_MAX, Refs
 
 
 def job(ident: str) -> dict:
@@ -84,9 +84,9 @@ def test_no_resolvers_means_no_work() -> None:
 
 
 def test_the_real_backend_expands_the_messages_of_people_only(monkeypatch) -> None:
-    from agentctl_core.kernel.bus import Bus
-    from agentctl_core.model.types import Actor, Agent
-    from agentctl_core.web import realbackend
+    from orberad.kernel.bus import Bus
+    from orberad.model.types import Actor, Agent
+    from orberad.web import realbackend
 
     sent, targets = [], []
     rec = Agent(key="fake-1", host="box1", kind="fake")

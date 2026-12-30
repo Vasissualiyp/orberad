@@ -9,10 +9,10 @@ from typing import Any
 import pytest
 from playwright.sync_api import expect
 
-from agentctl_core.auth.pairing import Pairing
-from agentctl_core.testing import browser
-from agentctl_core.web.cmd import new_pairing
-from agentctl_core.web.fixture import agent_refs
+from orberad.auth.pairing import Pairing
+from orberad.testing import browser
+from orberad.web.cmd import new_pairing
+from orberad.web.fixture import agent_refs
 
 from .conftest import (
     _IN_FLIGHT,
@@ -43,8 +43,8 @@ LIT = """() => ({
 @pytest.fixture(scope="module")
 def app(tmp_path_factory: pytest.TempPathFactory) -> Iterator[App]:
     """One server for the module: every test makes the workspaces it changes."""
-    home = tmp_path_factory.mktemp("ws") / "actl"
-    with _served({"ACTL_HOME": str(home), "ACTL_HOST_NAME": "box1"}) as served:
+    home = tmp_path_factory.mktemp("ws") / "orberad"
+    with _served({"ORBERAD_HOME": str(home), "ORBERAD_HOST_NAME": "box1"}) as served:
         yield served
 
 

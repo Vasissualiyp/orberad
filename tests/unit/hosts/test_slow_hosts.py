@@ -11,14 +11,14 @@ from types import SimpleNamespace
 
 import pytest
 
-from agentctl_core.agents import records
-from agentctl_core.hosts import fleet, inventory, node, route
-from agentctl_core.hosts.inventory import HostConf
-from agentctl_core.kernel.clock import FakeClock
-from agentctl_core.kernel.errors import NotFound, Refused
-from agentctl_core.model.codec import to_dict
-from agentctl_core.model.types import Actor, Agent, DeleteResult, HandoffSpec
-from agentctl_core.testing.agents import FakeTmux, make_context
+from orberad.agents import records
+from orberad.hosts import fleet, inventory, node, route
+from orberad.hosts.inventory import HostConf
+from orberad.kernel.clock import FakeClock
+from orberad.kernel.errors import NotFound, Refused
+from orberad.model.codec import to_dict
+from orberad.model.types import Actor, Agent, DeleteResult, HandoffSpec
+from orberad.testing.agents import FakeTmux, make_context
 
 PERSON = Actor("cli", human=True)
 EARLY_S = 0.05

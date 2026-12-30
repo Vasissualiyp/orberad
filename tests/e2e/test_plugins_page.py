@@ -11,13 +11,13 @@ from pathlib import Path
 import pytest
 from playwright.sync_api import expect
 
-from agentctl_core.auth.identities import Identities
-from agentctl_core.auth.pairing import Pairing
-from agentctl_core.auth.password import PasswordProvider
-from agentctl_core.auth.stepup import StepUp
-from agentctl_core.kernel.clock import SystemClock
-from agentctl_core.testing import browser
-from agentctl_core.web.cmd import new_pairing
+from orberad.auth.identities import Identities
+from orberad.auth.pairing import Pairing
+from orberad.auth.password import PasswordProvider
+from orberad.auth.stepup import StepUp
+from orberad.kernel.clock import SystemClock
+from orberad.testing import browser
+from orberad.web.cmd import new_pairing
 
 from .conftest import App, get, menu_item, post, sheet
 from .test_a11y import _AUDIT, _CONTRAST
@@ -125,7 +125,7 @@ def test_every_state_and_sheet_fits_and_can_be_read(
         page.get_by_role("button", name="Ask other machines").click()
         machines = page.locator(".plugin-machines")
         expect(machines).to_contain_text("forecast: 0.0.9 (here 0.1.0), On")
-        expect(machines).to_contain_text("actl plugin push lamps box2")
+        expect(machines).to_contain_text("orberad plugin push lamps box2")
         expect(machines).to_contain_text("box3 did not answer in 5 s")
         shot(page, tmp_path, "list", smallest)
 
@@ -144,7 +144,7 @@ def test_every_state_and_sheet_fits_and_can_be_read(
         page.locator("[data-focus='page:add']").click()
         expect(sheet(page)).to_contain_text("Homebox")
         shot(page, tmp_path, "sheet-add")
-        sheet(page).get_by_label("Git address").fill("https://example.com/actl-garden.git")
+        sheet(page).get_by_label("Git address").fill("https://example.com/orberad-garden.git")
         sheet(page).get_by_role("button", name="Show plugin").click()
         expect(sheet(page).locator(".notice-line[data-warn]").first).to_be_visible()
         shot(page, tmp_path, "sheet-notice")
@@ -186,7 +186,7 @@ def test_adding_shows_the_notice_installs_and_a_restart_applies_it(app: App) -> 
         sheet(page).get_by_role("button", name="Show plugin").click()
         watch.allow(r"400")
         expect(sheet(page).get_by_role("alert")).to_contain_text("cannot be used")
-        sheet(page).get_by_label("Git address").fill("https://example.com/actl-garden.git")
+        sheet(page).get_by_label("Git address").fill("https://example.com/orberad-garden.git")
         sheet(page).get_by_role("button", name="Show plugin").click()
         notice = sheet(page).locator(".notice-line")
         expect(notice.first).to_have_text('Plugin garden "Garden" 0.1.0')

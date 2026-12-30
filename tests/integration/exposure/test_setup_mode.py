@@ -10,12 +10,12 @@ import threading
 
 import pytest
 
-from agentctl_core.auth import csrf, pairing, runtime
-from agentctl_core.auth.contrib import Auth
-from agentctl_core.auth.setup import SetupState, setup_cookie_name
-from agentctl_core.kernel.clock import FakeClock
-from agentctl_core.testing.web import HttpSession, InProcessServer
-from agentctl_core.web.routes.contrib import ApiRoutes
+from orberad.auth import csrf, pairing, runtime
+from orberad.auth.contrib import Auth
+from orberad.auth.setup import SetupState, setup_cookie_name
+from orberad.kernel.clock import FakeClock
+from orberad.testing.web import HttpSession, InProcessServer
+from orberad.web.routes.contrib import ApiRoutes
 
 pytestmark = pytest.mark.integration
 
@@ -68,14 +68,14 @@ def test_setup_is_refused_where_others_can_reach_it(configure, person, config: s
 
 def test_an_agent_cannot_start_setup(configure, person) -> None:
     paths = configure(CONFIG)
-    done = person.run("web", "serve", "--setup", ACTL_AGENT="k1")
+    done = person.run("web", "serve", "--setup", ORBERAD_AGENT="k1")
     assert done.returncode == 3 and "an agent cannot do this" in done.stderr
     assert not (paths.state_dir / "web.json").exists()
 
 
 def test_a_server_that_has_a_method_starts_normally(configure, person, needs) -> None:
-    from agentctl_core.auth.login import LoginService
-    from agentctl_core.web import logincmd
+    from orberad.auth.login import LoginService
+    from orberad.web import logincmd
 
     needs(logincmd.run, LoginService.enrolled)
     configure(CONFIG)
@@ -162,7 +162,7 @@ def test_the_time_limit_stops_the_server(setup) -> None:
 
 
 def _pipeline_knows_setup() -> None:
-    from agentctl_core.web.pipeline import session
+    from orberad.web.pipeline import session
 
     if "setup" not in inspect.getsource(session):
         pytest.skip("the pipeline has no setup gate yet")
@@ -185,15 +185,15 @@ def test_only_setup_routes_answer(setup) -> None:
 
 
 def test_old_device_cookies_are_ignored(setup, needs) -> None:
-    from agentctl_core.auth.login import LoginService
-    from agentctl_core.auth.types import Identity
+    from orberad.auth.login import LoginService
+    from orberad.auth.types import Identity
 
     _pipeline_knows_setup()
     token, _ = setup.context.sessions.issue(
         Identity("pair", "pair:x"), name="old", role="owner", method="pair"
     )
     old = setup.browser()
-    name = f"__Host-actl_s_{setup.context.instance}"
+    name = f"__Host-orberad_s_{setup.context.instance}"
     old.cookie, old.token = f"{name}={token}", token
     body = {"password": PASSWORD, "totp": "new"}
     found = setup.post(old, "/api/login/password/enrol/begin", body)
@@ -202,10 +202,10 @@ def test_old_device_cookies_are_ignored(setup, needs) -> None:
 
 
 def test_one_browser_enrols_a_password_and_setup_ends(setup, needs, state_text) -> None:
-    from agentctl_core.auth.login import LoginService
-    from agentctl_core.auth.password import PasswordProvider
-    from agentctl_core.web.routes import account
-    from agentctl_core.web.routes import login as login_routes
+    from orberad.auth.login import LoginService
+    from orberad.auth.password import PasswordProvider
+    from orberad.web.routes import account
+    from orberad.web.routes import login as login_routes
 
     needs(
         LoginService.enrol,
@@ -248,7 +248,7 @@ def test_one_browser_enrols_a_password_and_setup_ends(setup, needs, state_text) 
 
 
 def test_wrong_codes_through_the_route_are_rate_limited(setup, needs) -> None:
-    from agentctl_core.web.routes import login as login_routes
+    from orberad.web.routes import login as login_routes
 
     needs(login_routes.setup_code)
     _pipeline_knows_setup()

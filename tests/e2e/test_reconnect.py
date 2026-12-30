@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from playwright.sync_api import expect
 
-from agentctl_core.web.fixture import agent_refs
+from orberad.web.fixture import agent_refs
 
 from .conftest import SERVE, App, get, open_agent, post, retry, step, turn_ids
 
@@ -75,7 +75,7 @@ def test_a_missed_ring_is_refilled_like_a_fresh_load(app: App) -> None:
 
 
 def test_a_server_restart_keeps_what_was_typed(app: App) -> None:
-    from agentctl_core.testing import web
+    from orberad.testing import web
 
     with app.page() as (page, watch):
         watch.allow(r"(?i)events|ERR_|connection|interrupted|Failed to load|NetworkError")

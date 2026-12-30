@@ -11,12 +11,12 @@ from pathlib import Path
 
 import pytest
 
-from agentctl_core.kernel.contrib import McpTool
-from agentctl_core.kernel.errors import RateLimited, Refused
-from agentctl_core.mcp import server
-from agentctl_core.mcp.identity import Caller
-from agentctl_core.model.types import Actor, Agent
-from agentctl_core.testing.agents import make_context
+from orberad.kernel.contrib import McpTool
+from orberad.kernel.errors import RateLimited, Refused
+from orberad.mcp import server
+from orberad.mcp.identity import Caller
+from orberad.model.types import Actor, Agent
+from orberad.testing.agents import make_context
 
 CALLER = Caller(Actor("mcp", agent="box1/fake-1"), "box1/fake-1", None)
 MODERN_META = {server.META_VERSION: "2026-07-28", server.META_CAPS: {}}
@@ -68,7 +68,7 @@ def test_initialize_echoes_supported_legacy_version() -> None:
         # 2024-11-05 has no instructions yet
         wanted = None if version == "2024-11-05" else server.INSTRUCTIONS
         assert result.get("instructions") == wanted
-    assert result["serverInfo"] == {"name": "actl", "version": "9.9"}
+    assert result["serverInfo"] == {"name": "orberad", "version": "9.9"}
     assert result["capabilities"] == {"tools": {"listChanged": False}}
 
 
@@ -83,7 +83,7 @@ def test_discover_shape() -> None:
     assert result["resultType"] == "complete"
     assert result["supportedVersions"] == [*server.MODERN, *server.LEGACY]
     assert (result["ttlMs"], result["cacheScope"]) == (3_600_000, "public")
-    assert result["_meta"][server.META_SERVER] == {"name": "actl", "version": "9.9"}
+    assert result["_meta"][server.META_SERVER] == {"name": "orberad", "version": "9.9"}
     assert _code(_server().handle(_ask("server/discover"))) == -32602
 
 
@@ -197,7 +197,7 @@ def test_schema_failure_is_tool_error() -> None:
     assert _body(answer) == {"error": "arguments.mode: must be string", "code": "bad_request"}
 
 
-def test_actl_error_is_tool_error_with_code_and_retry_after() -> None:
+def test_orberad_error_is_tool_error_with_code_and_retry_after() -> None:
     refused = _server().handle(_call(mode="refuse"))
     assert refused["result"]["isError"] and _body(refused) == {
         "error": "it is busy",
@@ -273,7 +273,7 @@ def test_more_calls_than_slots_all_answer_and_eof_wakes_them() -> None:
     assert sorted(a["id"] for a in answers) == list(range(server.PARALLEL + 3))
 
 
-RUN = "import sys; from agentctl_core.mcp import server; "
+RUN = "import sys; from orberad.mcp import server; "
 RUN += "sys.exit(server.main(sys.stdin.buffer, sys.stdout.buffer))"
 
 
@@ -303,7 +303,7 @@ def test_eof_ends_the_process_while_a_wait_runs(tmp_path: Path) -> None:
 
 
 def test_serve_over_real_pipes_until_eof() -> None:
-    process = _process("-m", "agentctl_core", "mcp")
+    process = _process("-m", "orberad", "mcp")
     hello = _ask("initialize", {"protocolVersion": "2025-06-18", "capabilities": {}})
     lines = _line(hello) + _line(_ask("tools/list", ident=2))
     out, _ = process.communicate(lines, timeout=30)
@@ -316,10 +316,10 @@ def test_serve_over_real_pipes_until_eof() -> None:
 
 NOISY = """
 import subprocess, sys
-from agentctl_core.kernel.contrib import McpTool
-from agentctl_core.mcp import cmd, identity, server, tools
-from agentctl_core.mcp.identity import Caller
-from agentctl_core.model.types import Actor
+from orberad.kernel.contrib import McpTool
+from orberad.mcp import cmd, identity, server, tools
+from orberad.mcp.identity import Caller
+from orberad.model.types import Actor
 
 def noisy(args, caller):
     print("chatter from a plugin")

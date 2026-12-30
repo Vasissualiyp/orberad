@@ -10,10 +10,10 @@ from pathlib import Path
 
 import pytest
 
-from agentctl_core.kernel.errors import Refused
-from agentctl_core.plugins import gitsafe
-from agentctl_core.testing.homeguard import without_home
-from agentctl_core.testing.plugins import git_repo, make_tree
+from orberad.kernel.errors import Refused
+from orberad.plugins import gitsafe
+from orberad.testing.homeguard import without_home
+from orberad.testing.plugins import git_repo, make_tree
 
 ENV = {"GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1"}
 ENV |= {"GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@example.com"}

@@ -4,9 +4,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-const themes = fileURLToPath(
-  new URL('../../src/agentctl_core/web/static/css/themes/', import.meta.url),
-);
+const themes = fileURLToPath(new URL('../../src/orberad/web/static/css/themes/', import.meta.url));
 
 function tokens(theme) {
   const css = readFileSync(`${themes}${theme}.css`, 'utf8');

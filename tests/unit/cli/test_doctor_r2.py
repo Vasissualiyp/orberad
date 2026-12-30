@@ -1,4 +1,4 @@
-"""The checks `actl doctor` has for agent operations."""
+"""The checks `orberad doctor` has for agent operations."""
 
 from __future__ import annotations
 
@@ -9,14 +9,14 @@ from typing import Any
 
 import pytest
 
-from agentctl_core import agents
-from agentctl_core.agents import names
-from agentctl_core.cli import doctor
-from agentctl_core.harness.opencode import launch, store
-from agentctl_core.kernel.boot import Booted, boot
-from agentctl_core.kernel.config import Config
-from agentctl_core.kernel.corepoints import CorePoints
-from agentctl_core.kernel.paths import Paths
+from orberad import agents
+from orberad.agents import names
+from orberad.cli import doctor
+from orberad.harness.opencode import launch, store
+from orberad.kernel.boot import Booted, boot
+from orberad.kernel.config import Config
+from orberad.kernel.corepoints import CorePoints
+from orberad.kernel.paths import Paths
 
 
 def booted(config: dict | None = None) -> Booted:
@@ -94,7 +94,7 @@ def test_extra_sockets(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
 def test_global_hooks(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(tmp_path))
     assert doctor.hooks_check(booted()).detail == "not installed"
-    command = "python -m agentctl_core.hook claude Stop --global"
+    command = "python -m orberad.hook claude Stop --global"
     data = {"hooks": {"Stop": [{"hooks": [{"command": command}]}]}}
     (tmp_path / "settings.json").write_text(json.dumps(data))
     assert doctor.hooks_check(booted()).detail.startswith("installed")

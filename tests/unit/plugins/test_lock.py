@@ -9,9 +9,9 @@ from pathlib import Path
 
 import pytest
 
-from agentctl_core.kernel.paths import Paths
-from agentctl_core.kernel.store import JsonStore
-from agentctl_core.plugins import lock
+from orberad.kernel.paths import Paths
+from orberad.kernel.store import JsonStore
+from orberad.plugins import lock
 
 
 @pytest.fixture
@@ -21,7 +21,7 @@ def paths() -> Paths:
 
 def item(commit: str | None, version: str = "0.1.0", **more: object) -> dict:
     return {
-        "source": {"kind": "git", "url": "https://example.com/actl-sample.git", "ref": ""},
+        "source": {"kind": "git", "url": "https://example.com/orberad-sample.git", "ref": ""},
         "commit": commit,
         "tree": f"sha256:{commit}",
         "version": version,
@@ -122,7 +122,7 @@ def test_tree_digest_is_stable_and_ignores_what_is_added_later(tmp_path: Path) -
     file = tmp_path / "src" / "a.py"
     file.write_text("x = 1\n")
     first = lock.tree_digest(tmp_path)
-    (tmp_path / ".actl-tree").write_text(first + "\n")
+    (tmp_path / ".orberad-tree").write_text(first + "\n")
     (tmp_path / "src" / "__pycache__").mkdir()
     (tmp_path / "src" / "__pycache__" / "a.cpython-312.pyc").write_bytes(b"code")
     file.chmod(0o444)

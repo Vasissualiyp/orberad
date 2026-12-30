@@ -8,12 +8,12 @@ from pathlib import Path
 
 import pytest
 
-from agentctl_core import agents
-from agentctl_core.agents import records
-from agentctl_core.kernel import config
-from agentctl_core.model.types import Actor, Launch, StartSpec
-from agentctl_core.testing.agents import InMemoryHarness, install_harness, make_context
-from agentctl_core.tmux.server import TmuxServer
+from orberad import agents
+from orberad.agents import records
+from orberad.kernel import config
+from orberad.model.types import Actor, Launch, StartSpec
+from orberad.testing.agents import InMemoryHarness, install_harness, make_context
+from orberad.tmux.server import TmuxServer
 
 PERSON = Actor("cli", human=True)
 
@@ -38,7 +38,7 @@ def test_a_pane_of_an_extra_socket_is_found(tmp_path: Path, tmux_server, monkeyp
     ctx.config = config.load(ctx.paths)
     restore = records.use(ctx)
     try:
-        from agentctl_core.agents.discover import sweep_extra
+        from orberad.agents.discover import sweep_extra
 
         def found() -> bool:
             sweep_extra(None)

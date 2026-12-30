@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from agentctl_core.kernel.lazy import lazy, resolve
+from orberad.kernel.lazy import lazy, resolve
 
 
 @pytest.fixture

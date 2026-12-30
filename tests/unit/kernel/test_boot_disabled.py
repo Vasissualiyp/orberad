@@ -5,10 +5,10 @@ from typing import Any
 
 import pytest
 
-from agentctl_core.kernel.boot import Booted, boot
-from agentctl_core.kernel.config import Config
-from agentctl_core.kernel.errors import BootError
-from agentctl_core.kernel.paths import Paths
+from orberad.kernel.boot import Booted, boot
+from orberad.kernel.config import Config
+from orberad.kernel.errors import BootError
+from orberad.kernel.paths import Paths
 
 
 @dataclass

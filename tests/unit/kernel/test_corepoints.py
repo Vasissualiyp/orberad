@@ -1,8 +1,8 @@
 import pytest
 
-from agentctl_core.kernel.boot import boot
-from agentctl_core.kernel.config import Config
-from agentctl_core.kernel.contrib import (
+from orberad.kernel.boot import boot
+from orberad.kernel.config import Config
+from orberad.kernel.contrib import (
     CORE_POINTS,
     McpTool,
     Policy,
@@ -10,10 +10,10 @@ from agentctl_core.kernel.contrib import (
     SseEvent,
     TimelineKind,
 )
-from agentctl_core.kernel.corepoints import CorePoints, define_core_points
-from agentctl_core.kernel.errors import PointError
-from agentctl_core.kernel.paths import Paths
-from agentctl_core.kernel.points import Points
+from orberad.kernel.corepoints import CorePoints, define_core_points
+from orberad.kernel.errors import PointError
+from orberad.kernel.paths import Paths
+from orberad.kernel.points import Points
 
 
 @pytest.fixture

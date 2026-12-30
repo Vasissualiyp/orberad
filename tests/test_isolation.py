@@ -1,4 +1,4 @@
-"""The isolation of agentctl_core.testing.isolation works, here and in a plugin's tests."""
+"""The isolation of orberad.testing.isolation works, here and in a plugin's tests."""
 
 from __future__ import annotations
 
@@ -14,9 +14,9 @@ import pytest
 
 
 def test_homes_are_temporary(tmp_path: Path) -> None:
-    assert Path(os.environ["ACTL_HOME"]).is_relative_to(tmp_path)
+    assert Path(os.environ["ORBERAD_HOME"]).is_relative_to(tmp_path)
     assert Path(os.environ["HOME"]).is_relative_to(tmp_path)
-    assert os.environ["ACTL_HOST_NAME"] == "box1"
+    assert os.environ["ORBERAD_HOST_NAME"] == "box1"
     assert "TMUX" not in os.environ
 
 
@@ -30,8 +30,8 @@ def test_external_tools_are_stubbed(tool: str) -> None:
 
 
 def test_tmux_bin_points_at_the_stub() -> None:
-    assert Path(os.environ["ACTL_TMUX_BIN"]).parent.name == "bin"
-    assert subprocess.run([os.environ["ACTL_TMUX_BIN"]], check=False).returncode == 97
+    assert Path(os.environ["ORBERAD_TMUX_BIN"]).parent.name == "bin"
+    assert subprocess.run([os.environ["ORBERAD_TMUX_BIN"]], check=False).returncode == 97
 
 
 def test_outside_connections_are_blocked() -> None:
@@ -61,7 +61,7 @@ def test_real_tmux_is_opt_in(real_tmux_bin: str) -> None:
 
 
 def test_stubs_are_generated_outside_the_tree() -> None:
-    stub = Path(os.environ["ACTL_TMUX_BIN"])
+    stub = Path(os.environ["ORBERAD_TMUX_BIN"])
     assert not stub.is_relative_to(Path(__file__).resolve().parent.parent)
     assert os.environ["PATH"].split(os.pathsep)[0] == str(stub.parent)
 
@@ -72,9 +72,9 @@ from pathlib import Path
 import pytest
 
 def test_isolated(tmp_path):
-    assert Path(os.environ["ACTL_HOME"]).is_relative_to(tmp_path)
-    assert os.environ["ACTL_HOST_NAME"] == "box1"
-    assert "ACTL_SECRET" not in os.environ
+    assert Path(os.environ["ORBERAD_HOME"]).is_relative_to(tmp_path)
+    assert os.environ["ORBERAD_HOST_NAME"] == "box1"
+    assert "ORBERAD_SECRET" not in os.environ
     assert subprocess.run(["ssh"], capture_output=True).returncode == 97
     with pytest.raises(OSError, match="resolve"):
         socket.getaddrinfo("example.com", 443)
@@ -87,9 +87,9 @@ def test_marked(tmux_socket, request):
 def test_a_plugin_conftest_gets_the_same_isolation(tmp_path: Path) -> None:
     tree = tmp_path / "plugin"
     tree.mkdir()
-    (tree / "conftest.py").write_text('pytest_plugins = ["agentctl_core.testing.isolation"]\n')
+    (tree / "conftest.py").write_text('pytest_plugins = ["orberad.testing.isolation"]\n')
     (tree / "test_p.py").write_text(PLUGIN_TEST)
-    env = {**os.environ, "ACTL_SECRET": "x"}
+    env = {**os.environ, "ORBERAD_SECRET": "x"}
     result = subprocess.run(
         [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "--strict-markers", "."],
         cwd=tree,
@@ -106,12 +106,12 @@ def test_a_plugin_conftest_gets_the_same_isolation(tmp_path: Path) -> None:
 LEAK = """
 import json, os, subprocess, sys
 from pathlib import Path
-from agentctl_core.testing import require_home
+from orberad.testing import require_home
 require_home()
-home = Path(os.environ["ACTL_HOME"])
+home = Path(os.environ["ORBERAD_HOME"])
 (home / "state").mkdir(parents=True)
 (home / "state" / "instance.json").write_text(json.dumps({"id": sys.argv[1]}))
-sock = Path(f"/tmp/actl-{os.getuid()}/{sys.argv[1]}.sock")
+sock = Path(f"/tmp/orberad-{os.getuid()}/{sys.argv[1]}.sock")
 sock.parent.mkdir(mode=0o700, exist_ok=True)
 subprocess.run([sys.argv[2], "-S", str(sock), "new-session", "-d", "sleep 300"], check=True)
 print(sock, flush=True)
@@ -142,7 +142,7 @@ def test_a_failed_run_leaves_no_tmux_server(real_tmux_bin: str) -> None:
 
 HANGS = """
 import subprocess, time
-pytest_plugins = ["agentctl_core.testing.isolation"]
+pytest_plugins = ["orberad.testing.isolation"]
 def test_hangs(tmux_socket, real_tmux_bin):
     command = [real_tmux_bin, "-S", str(tmux_socket), "new-session", "-d", "sleep 300"]
     subprocess.run(command, check=True)
@@ -157,7 +157,7 @@ def test_hangs(tmux_socket, real_tmux_bin):
 
 
 def test_a_terminated_run_cleans_up(real_tmux_bin: str, tmp_path: Path) -> None:
-    from agentctl_core.testing.tmux import wait_for
+    from orberad.testing.tmux import wait_for
 
     (tmp_path / "test_it.py").write_text(HANGS)
     env = {**os.environ, "PATH": f"{Path(real_tmux_bin).parent}{os.pathsep}{os.environ['PATH']}"}
@@ -179,16 +179,16 @@ _SEEN: list[object] = []
 
 @pytest.mark.parametrize("turn", [1, 2])
 def test_each_test_has_a_record_context_of_its_own(turn: int) -> None:
-    from agentctl_core.agents import records
+    from orberad.agents import records
 
     context = records.context()
-    assert context.paths.state_dir.is_relative_to(Path(os.environ["ACTL_HOME"]))
+    assert context.paths.state_dir.is_relative_to(Path(os.environ["ORBERAD_HOME"]))
     assert context not in _SEEN
     _SEEN.append(context)
 
 
 def test_a_record_context_given_to_use_stays() -> None:
-    from agentctl_core.agents import records
+    from orberad.agents import records
 
     mine = records.context()
     restore = records.use(mine)

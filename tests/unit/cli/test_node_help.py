@@ -10,17 +10,17 @@ from types import SimpleNamespace
 
 import pytest
 
-from agentctl_core.agents import records
-from agentctl_core.auth.contrib import Auth
-from agentctl_core.cli import main
-from agentctl_core.cli.contrib import COMMANDS, Commands
-from agentctl_core.harness.contrib import Harnesses
-from agentctl_core.kernel.boot import boot
-from agentctl_core.kernel.contrib import CliCommand
-from agentctl_core.kernel.corepoints import CorePoints
-from agentctl_core.mcp import server
-from agentctl_core.mcp.contrib import Mcp
-from agentctl_core.testing.agents import FakeTmux, make_context
+from orberad.agents import records
+from orberad.auth.contrib import Auth
+from orberad.cli import main
+from orberad.cli.contrib import COMMANDS, Commands
+from orberad.harness.contrib import Harnesses
+from orberad.kernel.boot import boot
+from orberad.kernel.contrib import CliCommand
+from orberad.kernel.corepoints import CorePoints
+from orberad.mcp import server
+from orberad.mcp.contrib import Mcp
+from orberad.testing.agents import FakeTmux, make_context
 
 
 class Extra:
@@ -33,7 +33,7 @@ class Extra:
 
     def register(self, api) -> None:
         if "node" not in dict(COMMANDS):
-            command = CliCommand("node", "the node", "agentctl_core.cli.node:Command")
+            command = CliCommand("node", "the node", "orberad.cli.node:Command")
             api.points.contribute("core.cli", command)
 
 

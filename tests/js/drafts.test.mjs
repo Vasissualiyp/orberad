@@ -2,12 +2,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { createDrafts } from '../../src/agentctl_core/web/static/kernel/drafts.js';
+import { createDrafts } from '../../src/orberad/web/static/kernel/drafts.js';
 
 const DAY = 24 * 60 * 60 * 1000;
 
 function setup(initial, { failing = false } = {}) {
-  const data = new Map(initial ? [['actl.drafts', initial]] : []);
+  const data = new Map(initial ? [['orberad.drafts', initial]] : []);
   const writes = [];
   const storage = {
     getItem: (key) => data.get(key) ?? null,
@@ -33,7 +33,7 @@ function setup(initial, { failing = false } = {}) {
     changes,
     storage,
     later: (ms) => (now += ms),
-    stored: () => JSON.parse(data.get('actl.drafts') || '{}'),
+    stored: () => JSON.parse(data.get('orberad.drafts') || '{}'),
   };
 }
 
@@ -81,7 +81,7 @@ test('long text is cut, and another tab keeps its drafts', () => {
   const s = setup();
   s.made.set('a', 'x'.repeat(30000));
   assert.equal(s.made.get('a').length, 20000);
-  s.storage.setItem('actl.drafts', JSON.stringify({ other: { t: 'theirs', at: 100 * DAY } }));
+  s.storage.setItem('orberad.drafts', JSON.stringify({ other: { t: 'theirs', at: 100 * DAY } }));
   s.made.flush();
   assert.deepEqual(Object.keys(s.stored()).sort(), ['a', 'other']);
 });

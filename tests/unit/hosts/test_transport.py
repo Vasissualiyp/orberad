@@ -6,9 +6,9 @@ from pathlib import Path
 
 import pytest
 
-from agentctl_core.hosts import transport
-from agentctl_core.hosts.inventory import HostConf
-from agentctl_core.kernel.errors import Refused
+from orberad.hosts import transport
+from orberad.hosts.inventory import HostConf
+from orberad.kernel.errors import Refused
 
 BOX2 = HostConf("box2", ssh="alice@box2")
 
@@ -41,10 +41,10 @@ def test_run_bounded_kills_the_process_group_on_timeout(tmp_path: Path) -> None:
 
 
 def test_missing_program_is_127() -> None:
-    assert transport.run_bounded(["actl-no-such-program"]) == (
+    assert transport.run_bounded(["orberad-no-such-program"]) == (
         127,
         b"",
-        b"actl-no-such-program: not found",
+        b"orberad-no-such-program: not found",
     )
 
 
@@ -95,9 +95,9 @@ def test_ssh_terminal_is_interactive_and_quotes_every_remote_word() -> None:
 
 def test_ssh_program_comes_from_the_environment_at_each_run(monkeypatch) -> None:
     ssh = transport.Ssh()
-    monkeypatch.setenv("ACTL_SSH_BIN", "one")
+    monkeypatch.setenv("ORBERAD_SSH_BIN", "one")
     assert ssh.argv(BOX2, ["true"])[0] == "one"
-    monkeypatch.delenv("ACTL_SSH_BIN")
+    monkeypatch.delenv("ORBERAD_SSH_BIN")
     assert ssh.argv(BOX2, ["true"])[0] == "ssh"
 
 

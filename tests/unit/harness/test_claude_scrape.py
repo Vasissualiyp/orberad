@@ -6,9 +6,9 @@ from dataclasses import replace
 
 import pytest
 
-from agentctl_core.harness.claude import HARNESS, questions, scrape
-from agentctl_core.kernel.clock import FakeClock, iso
-from agentctl_core.model.types import Agent, PaneText, Permission
+from orberad.harness.claude import HARNESS, questions, scrape
+from orberad.kernel.clock import FakeClock, iso
+from orberad.model.types import Agent, PaneText, Permission
 
 NOW = 1_900_000_000.0
 HINT = "Enter to select · ↑/↓ to navigate · Esc to cancel"

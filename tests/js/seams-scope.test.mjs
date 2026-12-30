@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { conflicts, pageScope } from '../../src/agentctl_core/web/static/shell/keys-logic.js';
+import { conflicts, pageScope } from '../../src/orberad/web/static/shell/keys-logic.js';
 
 const PAGES = [
   { id: 'agents', route: '/app/agents' },

@@ -7,7 +7,7 @@ import re
 import pytest
 from playwright.sync_api import expect
 
-from agentctl_core.web.fixture import agent_refs
+from orberad.web.fixture import agent_refs
 
 from .test_seams_browser import SIZES, paired
 
@@ -61,7 +61,7 @@ def test_a_status_item_is_on_every_page_and_covers_nothing(size: str) -> None:
             ribbon = page.locator(".ribbon")
             assert apart(box(status), box(ribbon))
             assert box(status)["y"] + box(status)["height"] <= box(ribbon)["y"] + 0.5
-            page.evaluate("async () => (await import('@actl/sdk')).ui.toast('A toast')")
+            page.evaluate("async () => (await import('@orberad/sdk')).ui.toast('A toast')")
             toast = page.locator(".toast").filter(has_text="A toast")
             expect(toast).to_be_visible()
             assert apart(box(status), box(toast))
@@ -77,7 +77,7 @@ def test_a_status_item_is_on_every_page_and_covers_nothing(size: str) -> None:
             page.set_viewport_size({"width": 390, "height": 844})
             page.goto(f"{origin(page)}/app/agents")
             record.click()
-            page.evaluate("async () => (await import('@actl/sdk')).ui.toast('A toast')")
+            page.evaluate("async () => (await import('@orberad/sdk')).ui.toast('A toast')")
             expect(toast).to_be_visible()
             assert box(toast)["y"] + box(toast)["height"] <= box(status)["y"] + 0.5
 
@@ -118,7 +118,7 @@ def test_a_dock_stands_beside_the_page() -> None:
         before = box(dock)["width"]
         handle.press("ArrowLeft")
         assert box(dock)["width"] == before + 16
-        assert page.evaluate("localStorage.getItem('actl.dock.width')") == str(int(before + 16))
+        assert page.evaluate("localStorage.getItem('orberad.dock.width')") == str(int(before + 16))
 
         page.reload()
         expect(dock.get_by_role("heading", name="Notes of this dock")).to_be_visible()
@@ -136,7 +136,7 @@ def test_a_dock_stands_beside_the_page() -> None:
         dock.get_by_role("button", name="Done").click()
         expect(page.locator(".dock")).to_be_hidden()
         expect(notes).to_be_focused()
-        assert page.evaluate("sessionStorage.getItem('actl.dock')") is None
+        assert page.evaluate("sessionStorage.getItem('orberad.dock')") is None
 
 
 def test_dragging_the_width_of_a_dock_tells_the_window_once() -> None:

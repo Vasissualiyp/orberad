@@ -2,10 +2,10 @@ import json
 
 import pytest
 
-from agentctl_core import agents
-from agentctl_core.agents.search import search
-from agentctl_core.kernel.errors import Refused
-from agentctl_core.model.types import Turn, TurnPage
+from orberad import agents
+from orberad.agents.search import search
+from orberad.kernel.errors import Refused
+from orberad.model.types import Turn, TurnPage
 
 SECRET = "ghp_" + "Ab3" * 12
 SID = "11111111-2222-4333-8444-555555555555"

@@ -2,9 +2,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { createApi } from '../../src/agentctl_core/web/static/kernel/api.js';
-import { createEvents } from '../../src/agentctl_core/web/static/kernel/events.js';
-import { createStore } from '../../src/agentctl_core/web/static/kernel/store.js';
+import { createApi } from '../../src/orberad/web/static/kernel/api.js';
+import { createEvents } from '../../src/orberad/web/static/kernel/events.js';
+import { createStore } from '../../src/orberad/web/static/kernel/store.js';
 
 function setup(answer) {
   const store = createStore({ session: { csrf: 'tok' }, conn: {}, x: {} });
@@ -28,7 +28,7 @@ test('raw sends the bytes as they are, with CSRF and via, and returns the Respon
   const { api, sent } = setup(response);
   const bytes = new Uint8Array([1, 2, 3]).buffer;
   const got = await api.raw('PUT', '/api/x/voice/clip', bytes, {
-    headers: { 'content-type': 'audio/webm', 'X-Actl-Csrf': 'forged', 'x-actl-via': 'key' },
+    headers: { 'content-type': 'audio/webm', 'X-Orberad-Csrf': 'forged', 'x-orberad-via': 'key' },
     via: 'click',
   });
   assert.equal(got, response);
@@ -39,16 +39,16 @@ test('raw sends the bytes as they are, with CSRF and via, and returns the Respon
   assert.equal(init.credentials, 'same-origin');
   assert.deepEqual(init.headers, {
     'content-type': 'audio/webm',
-    'x-actl-csrf': 'tok',
-    'x-actl-via': 'click',
+    'x-orberad-csrf': 'tok',
+    'x-orberad-via': 'click',
   });
 });
 
 test('raw without via sends no via header and no body when none is given', async () => {
   const { api, sent } = setup({ ok: true, status: 204 });
-  await api.raw('GET', '/api/x/voice/clip', undefined, { headers: { 'x-actl-via': 'click' } });
+  await api.raw('GET', '/api/x/voice/clip', undefined, { headers: { 'x-orberad-via': 'click' } });
   assert.equal(sent[0].init.body, undefined);
-  assert.deepEqual(sent[0].init.headers, { 'x-actl-csrf': 'tok' });
+  assert.deepEqual(sent[0].init.headers, { 'x-orberad-csrf': 'tok' });
 });
 
 test('raw maps refusals, a lost session, network errors and aborts like post', async () => {

@@ -3,11 +3,11 @@ from dataclasses import replace
 
 import pytest
 
-from agentctl_core import agents
-from agentctl_core.agents import models, records
-from agentctl_core.kernel import config as configuration
-from agentctl_core.kernel.errors import HarnessError, Refused
-from agentctl_core.model.types import Actor, ModelInfo
+from orberad import agents
+from orberad.agents import models, records
+from orberad.kernel import config as configuration
+from orberad.kernel.errors import HarnessError, Refused
+from orberad.model.types import Actor, ModelInfo
 
 PERSON = Actor("cli", human=True)
 ROWS = (ModelInfo("m-small", "Small"), ModelInfo("m-large", "Huge One"))

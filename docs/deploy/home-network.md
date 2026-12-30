@@ -23,11 +23,11 @@ This is the class "Your local network". The server starts once you have a paired
 work here, because they need a name.
 
 ```
-actl web login add password --totp
-actl web serve
+orberad web login add password --totp
+orberad web serve
 ```
 
-Open `https://192.0.2.10:8790` on a device and sign in, or pair it with `actl web pair`.
+Open `https://192.0.2.10:8790` on a device and sign in, or pair it with `orberad web pair`.
 
 ### By name
 
@@ -62,7 +62,7 @@ insecure_lan = true
 address = "192.0.2.10:8790"
 ```
 
-Others on the network can also change what you send, and so act as you. Pair with `actl web pair`. The server needs a
+Others on the network can also change what you send, and so act as you. Pair with `orberad web pair`. The server needs a
 paired device or a password before it starts here: pair one on `localhost` first, or set a password (which plain HTTP
 pages will not offer). `insecure_lan` is refused when anything makes the server reachable from the internet.
 
@@ -71,7 +71,7 @@ pages will not offer). `insecure_lan` is refused when anything makes the server 
 By address, with a password with an authenticator code:
 
 ```
-actl doctor --exposure
+orberad doctor --exposure
 ```
 
 ```

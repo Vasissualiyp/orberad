@@ -5,10 +5,10 @@ import socket
 
 import pytest
 
-from agentctl_core.kernel.config import load
-from agentctl_core.kernel.errors import ConfigError
-from agentctl_core.kernel.paths import Paths
-from agentctl_core.model import ids
+from orberad.kernel.config import load
+from orberad.kernel.errors import ConfigError
+from orberad.kernel.paths import Paths
+from orberad.model import ids
 
 
 @pytest.mark.parametrize(
@@ -95,7 +95,7 @@ def config_with(text: str):
 def test_own_host_precedence(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(socket, "gethostname", lambda: "system.example.com")
     config = config_with('[instance]\nhost_name = "configured"\n')
-    assert ids.own_host(config, {"ACTL_HOST_NAME": "fromenv"}) == "fromenv"
+    assert ids.own_host(config, {"ORBERAD_HOST_NAME": "fromenv"}) == "fromenv"
     assert ids.own_host(config, {}) == "configured"
     assert ids.own_host(config_with(""), {}) == "system"
 
@@ -104,13 +104,13 @@ def test_own_host_reads_the_config_when_none_is_given(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     config_with('[instance]\nhost_name = "configured"\n')
-    monkeypatch.delenv("ACTL_HOST_NAME")
+    monkeypatch.delenv("ORBERAD_HOST_NAME")
     assert ids.own_host() == "configured"
 
 
 def test_own_host_refuses_bad_chosen_names() -> None:
     with pytest.raises(ConfigError):
-        ids.own_host(config_with(""), {"ACTL_HOST_NAME": "a/b"})
+        ids.own_host(config_with(""), {"ORBERAD_HOST_NAME": "a/b"})
     with pytest.raises(ConfigError):
         ids.own_host(config_with('[instance]\nhost_name = "a b"\n'), {})
 

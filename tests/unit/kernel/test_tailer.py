@@ -1,8 +1,8 @@
 import os
 
-from agentctl_core.kernel.clock import FakeClock, parse
-from agentctl_core.kernel.journal import Journal, Tailer
-from agentctl_core.model.types import Event
+from orberad.kernel.clock import FakeClock, parse
+from orberad.kernel.journal import Journal, Tailer
+from orberad.model.types import Event
 
 DAY = "2030-01-01"
 

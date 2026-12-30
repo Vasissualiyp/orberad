@@ -1,7 +1,7 @@
 import pytest
 
-from agentctl_core import agents
-from agentctl_core.model.types import (
+from orberad import agents
+from orberad.model.types import (
     Limit,
     Option,
     Permission,

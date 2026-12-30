@@ -3,7 +3,7 @@ import * as fs from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { makePlugin } from '../../src/agentctl_core/harness/opencode/plugin/index.js';
+import { makePlugin } from '../../src/orberad/harness/opencode/plugin/index.js';
 
 const ROOT = 'ses_0000demo';
 const CHILD = 'ses_0000child';
@@ -12,7 +12,7 @@ const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 /** A started plugin with a scripted event stream and recorders for everything it calls. */
 async function start({ events = [], env = {}, files = fs, form = {} } = {}) {
-  const dir = fs.mkdtempSync(join(tmpdir(), 'actl-oc-'));
+  const dir = fs.mkdtempSync(join(tmpdir(), 'orberad-oc-'));
   const inbox = join(dir, 'in');
   const replies = join(dir, 'out');
   fs.mkdirSync(inbox);
@@ -50,9 +50,9 @@ async function start({ events = [], env = {}, files = fs, form = {} } = {}) {
     spawn,
     fs: files,
     env: {
-      ACTL_OC_HOOK: '["py","-m","hook","opencode"]',
-      ACTL_OC_INBOX: inbox,
-      ACTL_OC_REPLIES: replies,
+      ORBERAD_OC_HOOK: '["py","-m","hook","opencode"]',
+      ORBERAD_OC_INBOX: inbox,
+      ORBERAD_OC_REPLIES: replies,
       ...env,
     },
     setInterval: (tick) => (timers.tick = tick),
@@ -136,7 +136,7 @@ test('background work is reported when its text changes', async () => {
     data: { info: { id, kind, status, sessionID } },
   });
   const run = await start({
-    env: { ACTL_OC_SESSION: ROOT },
+    env: { ORBERAD_OC_SESSION: ROOT },
     events: [
       job('a', 'shell', 'running'),
       job('a', 'shell', 'running'),
@@ -202,7 +202,10 @@ test('skips a request somebody else took', async () => {
 });
 
 test('does nothing without a hook command; cleanup stops polling', async () => {
-  const idle = await start({ env: { ACTL_OC_HOOK: '' }, events: [event('session.created', {})] });
+  const idle = await start({
+    env: { ORBERAD_OC_HOOK: '' },
+    events: [event('session.created', {})],
+  });
   assert.equal(idle.timers.tick, null);
   assert.deepEqual(idle.reports, []);
   idle.cleanup();

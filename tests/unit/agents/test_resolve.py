@@ -2,9 +2,9 @@ import hashlib
 
 import pytest
 
-from agentctl_core.agents.resolve import resolve
-from agentctl_core.kernel.errors import Ambiguous, NotFound, Refused
-from agentctl_core.model.types import Agent
+from orberad.agents.resolve import resolve
+from orberad.kernel.errors import Ambiguous, NotFound, Refused
+from orberad.model.types import Agent
 
 ONE = Agent(key="claude-one", host="box1", kind="claude")
 TWO = Agent(key="fake-two", host="box1", kind="fake")

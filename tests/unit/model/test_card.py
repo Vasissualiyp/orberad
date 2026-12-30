@@ -2,9 +2,9 @@ from __future__ import annotations
 
 import pytest
 
-from agentctl_core.model import card, ids
-from agentctl_core.model.codec import from_dict, to_dict
-from agentctl_core.model.types import (
+from orberad.model import card, ids
+from orberad.model.codec import from_dict, to_dict
+from orberad.model.types import (
     Agent,
     Card,
     Limit,
@@ -139,10 +139,16 @@ def test_rank_orders_cards() -> None:
         ("", ""),
         ("@agent:box1/ab12", "@agent:box1/ab12"),
         # what another agent sent: its text, not the line that says who sent it
-        ("[actl-message from=box1/c-0a1b hop=1/3]\nCheck the parser. Then go", "Check the parser"),
-        ("[actl-message from=unknown hop=2/3]\nHello there", "Hello there"),
+        (
+            "[orberad-message from=box1/c-0a1b hop=1/3]\nCheck the parser. Then go",
+            "Check the parser",
+        ),
+        ("[orberad-message from=unknown hop=2/3]\nHello there", "Hello there"),
         # only at the very start
-        ("Read [actl-message from=box1/x hop=1/3]", "Read [actl-message from=box1/x hop=1/3]"),
+        (
+            "Read [orberad-message from=box1/x hop=1/3]",
+            "Read [orberad-message from=box1/x hop=1/3]",
+        ),
     ],
 )
 def test_a_title_from_the_first_prompt_is_short(task: str, title: str) -> None:

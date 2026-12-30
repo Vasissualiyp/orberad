@@ -1,9 +1,9 @@
 import pytest
 
-from agentctl_core.agents import records
-from agentctl_core.kernel.bus import Bus
-from agentctl_core.kernel.errors import Refused
-from agentctl_core.model.types import (
+from orberad.agents import records
+from orberad.kernel.bus import Bus
+from orberad.kernel.errors import Refused
+from orberad.model.types import (
     Actor,
     Answer,
     Option,
@@ -11,8 +11,8 @@ from agentctl_core.model.types import (
     StartSpec,
     TurnPage,
 )
-from agentctl_core.testing.agents import FakeTmux, InMemoryHarness, install_harness, make_context
-from agentctl_core.web.realbackend import AgentsBackend
+from orberad.testing.agents import FakeTmux, InMemoryHarness, install_harness, make_context
+from orberad.web.realbackend import AgentsBackend
 
 WEB = Actor("web", human=True, device="d1", via="click")
 
@@ -68,8 +68,8 @@ def test_around_and_tool_output_need_the_cap(world) -> None:
 
 
 def test_a_permission_answer_over_http_needs_number_and_label(world) -> None:
-    from agentctl_core.testing import web
-    from agentctl_core.web.routes.contrib import ApiRoutes
+    from orberad.testing import web
+    from orberad.web.routes.contrib import ApiRoutes
 
     ctx, harness, backend, card = world
     permission = Permission("Bash: ls", options=(Option(1, "Yes"), Option(2, "No")))

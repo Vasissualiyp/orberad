@@ -2,23 +2,23 @@ import json
 
 import pytest
 
-from agentctl_core.hosts import protocol
-from agentctl_core.kernel.errors import (
+from orberad.hosts import protocol
+from orberad.kernel.errors import (
     REFUSED_CODES,
-    ActlError,
     Ambiguous,
     Conflict,
     HarnessError,
     NotFound,
+    OrberadError,
     RateLimited,
     Refused,
     TmuxError,
 )
-from agentctl_core.model.types import Actor
+from orberad.model.types import Actor
 
 
 def answer(body: object, number: str = "1") -> bytes:
-    return f"ACTL-NODE {number} {json.dumps(body)}\n".encode()
+    return f"ORBERAD-NODE {number} {json.dumps(body)}\n".encode()
 
 
 def decode(out: bytes):
@@ -33,7 +33,7 @@ def test_request_round_trip() -> None:
 def test_banner_before_answer_ignored() -> None:
     line = protocol.answer_ok({"n": 1}, host="box2", version="1")
     assert line.endswith(b"\n") and line.count(b"\n") == 1
-    assert decode(b"Welcome\x1b[1m to box2\nACTL-NODE is great\n" + line) == {"n": 1}
+    assert decode(b"Welcome\x1b[1m to box2\nORBERAD-NODE is great\n" + line) == {"n": 1}
 
 
 def test_last_answer_line_wins() -> None:
@@ -53,12 +53,12 @@ def test_no_answer_line_is_garbled_and_redacted() -> None:
 @pytest.mark.parametrize(
     "out",
     [
-        b"ACTL-NODE 1 {not json",
+        b"ORBERAD-NODE 1 {not json",
         answer([]),
         answer({"ok": 1}),
         answer({"ok": True}),
         answer({"ok": True, "result": []}),
-        b"ACTL-NODE 1 " + b"[" * 100_000,
+        b"ORBERAD-NODE 1 " + b"[" * 100_000,
     ],
 )
 def test_unreadable_answers_are_garbled(out: bytes) -> None:
@@ -68,7 +68,7 @@ def test_unreadable_answers_are_garbled(out: bytes) -> None:
 
 @pytest.mark.parametrize("number", ["2", "0", "one", ""])
 def test_other_protocol_is_wrong_version_with_update_text(number: str) -> None:
-    with pytest.raises(protocol.WrongVersion, match="update actl on box2"):
+    with pytest.raises(protocol.WrongVersion, match="update orberad on box2"):
         decode(answer({"ok": True, "result": {}}, number))
 
 
@@ -89,7 +89,7 @@ ERRORS = [
 @pytest.mark.parametrize(
     "error", ERRORS, ids=lambda e: f"{e.code}-{type(getattr(e, 'current', 0)).__name__}"
 )
-def test_error_codes_decode_to_the_same_classes(error: ActlError) -> None:
+def test_error_codes_decode_to_the_same_classes(error: OrberadError) -> None:
     line = protocol.answer_error(error, host="box2", version="1")
     with pytest.raises(type(error)) as found:
         decode(line)
@@ -105,11 +105,11 @@ def test_other_exceptions_name_only_their_type() -> None:
     assert b"internal error on box2: KeyError" in line
 
 
-def test_unknown_code_is_plain_actl_error_with_host() -> None:
+def test_unknown_code_is_plain_orberad_error_with_host() -> None:
     error = protocol.error_from({"code": "melted", "text": "oops"}, host="box2")
-    assert type(error) is ActlError and str(error) == "box2: oops"
+    assert type(error) is OrberadError and str(error) == "box2: oops"
     for hostile in (None, [], {"code": "rate"}, {"code": "conflict", "extra": {"current": "x"}}):
-        assert type(protocol.error_from(hostile, host="box2")) is ActlError
+        assert type(protocol.error_from(hostile, host="box2")) is OrberadError
 
 
 def test_extra_keys_filtered_and_capped() -> None:

@@ -14,8 +14,8 @@ import {
   takesTyped,
   tokenBefore,
   tokensIn,
-} from '../../src/agentctl_core/web/static/chat/compose-logic.js';
-import { enterAction } from '../../src/agentctl_core/web/static/kernel/enter.js';
+} from '../../src/orberad/web/static/chat/compose-logic.js';
+import { enterAction } from '../../src/orberad/web/static/kernel/enter.js';
 
 const key = (more = {}) => ({ key: 'Enter', ...more });
 

@@ -2,12 +2,12 @@
 
 import pytest
 
-from agentctl_core.kernel import config
-from agentctl_core.kernel.boot import boot
-from agentctl_core.kernel.corepoints import CorePoints
-from agentctl_core.kernel.lazy import resolve
-from agentctl_core.kernel.paths import Paths
-from agentctl_core.web.routes.contrib import ApiRoutes
+from orberad.kernel import config
+from orberad.kernel.boot import boot
+from orberad.kernel.corepoints import CorePoints
+from orberad.kernel.lazy import resolve
+from orberad.kernel.paths import Paths
+from orberad.web.routes.contrib import ApiRoutes
 
 # method, path: role, human, rate (besides "post"), audit
 ROWS = """

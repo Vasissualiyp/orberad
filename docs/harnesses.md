@@ -72,7 +72,7 @@ The record's model changes only once the harness took the switch.
 
 ## Global hooks
 
-Only for Claude Code: `actl hook install --global` adds tagged entries to its settings file after showing the change and
+Only for Claude Code: `orberad hook install --global` adds tagged entries to its settings file after showing the change and
 asking, and keeps a backup; `uninstall` removes them and `status` shows them. An agent cannot install or uninstall. A
 global hook does nothing inside an agent the program started. Codex and opencode have no global hooks.
 
@@ -106,17 +106,17 @@ model, id and prompt (without `--`); the row types of the rollout file; the mode
 
 ## Verified in two real runs
 
-Claude Code 2.1.347 (its cheapest model) and opencode 2.5.1, each started, driven and ended through `actl`:
+Claude Code 2.1.347 (its cheapest model) and opencode 2.5.1, each started, driven and ended through `orberad`:
 
 - questions: Claude Code's question dialog with a single-choice and a multi-choice part, answered by the menu driver;
   opencode's form, answered through the plugin's inbox;
 - permission prompts: Claude Code's options read off the screen (a long label wrapped at 80 columns is joined), "No"
   chosen by the menu driver, and the record idle within seconds although no hook says so;
 - the workspace trust dialog before the first hook, shown as a question;
-- resume (`actl revive` brings a killed agent back in the same record), the transcript (Claude Code's session file,
+- resume (`orberad revive` brings a killed agent back in the same record), the transcript (Claude Code's session file,
   opencode's database while it runs), the brief, search and a handoff from Claude Code to opencode;
 - the opencode plugin loaded from the package directory, and its replies;
-- the model picker driver run by `actl model` (Claude Code 2.1.347): rows, the `s` key, the "Switch model?" dialog and
+- the model picker driver run by `orberad model` (Claude Code 2.1.347): rows, the `s` key, the "Switch model?" dialog and
   its confirmation; the switch holds for the session only and Claude Code's global settings stayed unchanged;
 - the watcher against live panes; the fleet's MCP tools inside Claude Code; the web page with both agents.
 

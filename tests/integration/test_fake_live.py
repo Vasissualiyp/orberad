@@ -5,17 +5,17 @@ from __future__ import annotations
 import time
 from pathlib import Path
 
-from agentctl_core.harness.claude.submit import submit_text
-from agentctl_core.harness.fake import HARNESS
-from agentctl_core.kernel.clock import SystemClock
-from agentctl_core.testing.harness_contract import (
+from orberad.harness.claude.submit import submit_text
+from orberad.harness.fake import HARNESS
+from orberad.kernel.clock import SystemClock
+from orberad.testing.harness_contract import (
     HarnessContract,
     hook_calls,
     start_live,
     wait_for_hook,
     write_hook_script,
 )
-from agentctl_core.tmux.server import TmuxServer
+from orberad.tmux.server import TmuxServer
 
 
 class TestFakeLive(HarnessContract):

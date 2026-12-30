@@ -3,10 +3,10 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
-from agentctl_core.kernel.clock import FakeClock
-from agentctl_core.kernel.journal import Journal
-from agentctl_core.kernel.types import Event
-from agentctl_core.timeline.journal import Cursor, read_new
+from orberad.kernel.clock import FakeClock
+from orberad.kernel.journal import Journal
+from orberad.kernel.types import Event
+from orberad.timeline.journal import Cursor, read_new
 
 DAY = "2026-01-02"
 

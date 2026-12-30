@@ -1,0 +1,37 @@
+import argparse
+import io
+import json
+from pathlib import Path
+
+from orberad.kernel import lazy
+from orberad.testing import plugins
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def item(booted, point, **wanted):
+    return next(
+        found
+        for found in booted.points.items(point)
+        if all(getattr(found, key) == value for key, value in wanted.items())
+    )
+
+
+def test_it_keeps_the_contract():
+    assert plugins.contract(ROOT) == []
+
+
+def test_route_command_and_tool():
+    booted = plugins.boot_with(ROOT)
+    assert plugins.report_of(booted, "{{id}}").status == "ok"
+
+    route = item(booted, "core.routes", path="/api/x/{{id}}/hello")
+    assert json.loads(route.handler(None).body) == {"hello": "{{id}}"}
+
+    command = lazy.resolve(item(booted, "core.cli", name="{{id}}").target)
+    out = io.StringIO()
+    command.run(argparse.Namespace(action="hello", name="alice", json=False), out)
+    assert out.getvalue() == "Hello, alice\n"
+
+    tool = item(booted, "core.mcp_tools", name="{{id}}_hello")
+    assert tool.handler({"name": "alice"}, None) == {"text": "Hello, alice"}

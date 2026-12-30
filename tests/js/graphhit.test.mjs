@@ -2,12 +2,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import {
-  hitGroup,
-  hitNode,
-  hitRhombus,
-  hitRing,
-} from '../../src/agentctl_core/web/static/graph/hit.js';
+import { hitGroup, hitNode, hitRhombus, hitRing } from '../../src/orberad/web/static/graph/hit.js';
 
 const circles = new Map([
   ['big', { x: 0, y: 0, r: 200 }],

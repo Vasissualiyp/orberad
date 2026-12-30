@@ -8,11 +8,11 @@ from pathlib import Path
 
 import pytest
 
-from agentctl_core import builtin
-from agentctl_core.cli import main
-from agentctl_core.kernel.boot import boot
-from agentctl_core.kernel.config import Config
-from agentctl_core.kernel.paths import Paths
+from orberad import builtin
+from orberad.cli import main
+from orberad.kernel.boot import boot
+from orberad.kernel.config import Config
+from orberad.kernel.paths import Paths
 
 ROOT = Path(__file__).resolve().parent.parent
 DOCS = [
@@ -42,22 +42,22 @@ SAMPLES = ("sample-b", "demo", "<id>")
 
 
 def commands(text: str) -> list[list[str]]:
-    """The arguments of every `actl ...` in code blocks and inline code."""
+    """The arguments of every `orberad ...` in code blocks and inline code."""
     lines = [line for block in FENCE.findall(text) for line in block.splitlines()]
     lines += INLINE.findall(FENCE.sub("", text))
     found = []
     for line in lines:
-        words = shlex.split(line, comments=True) if "actl" in line else []
+        words = shlex.split(line, comments=True) if "orberad" in line else []
         while words and re.match(r"[A-Z_]+=", words[0]):
             del words[0]
-        if len(words) > 1 and words[0] == "actl":
+        if len(words) > 1 and words[0] == "orberad":
             found.append(words[1:])
     return found
 
 
 @pytest.fixture(scope="module")
 def cli_items(tmp_path_factory: pytest.TempPathFactory) -> dict:
-    paths = Paths.from_env({"ACTL_HOME": str(tmp_path_factory.mktemp("docs"))})
+    paths = Paths.from_env({"ORBERAD_HOME": str(tmp_path_factory.mktemp("docs"))})
     config = Config()
     booted = boot(
         builtin.contributors(config=config, env={}, plugins=False), paths=paths, config=config
@@ -66,7 +66,7 @@ def cli_items(tmp_path_factory: pytest.TempPathFactory) -> dict:
 
 
 def test_the_checker_finds_commands() -> None:
-    text = 'run `actl ls -a` or\n```\nX=1 actl new "a b"  # actl no\necho actl\n```\n'
+    text = 'run `orberad ls -a` or\n```\nX=1 orberad new "a b"  # orberad no\necho orberad\n```\n'
     assert commands(text) == [["new", "a b"], ["ls", "-a"]]
 
 
@@ -77,7 +77,7 @@ def test_every_command_in_the_documents_parses(path: Path, cli_items: dict) -> N
             continue
         args, _ = main.split_json(argv)
         args = [a for a in args if a != "--safe"]  # entry.py takes it before parsing
-        assert args[0] in cli_items, f"{path.name}: actl {' '.join(argv)}"
+        assert args[0] in cli_items, f"{path.name}: orberad {' '.join(argv)}"
         if len(args) == 1:  # a command named in passing, without its arguments
             continue
         parser, _ = main.build_parser(cli_items, args[0])

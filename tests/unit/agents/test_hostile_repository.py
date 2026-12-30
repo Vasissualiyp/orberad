@@ -11,10 +11,10 @@ from pathlib import Path
 
 import pytest
 
-from agentctl_core.agents import gitx, records, worktree
-from agentctl_core.testing.agents import make_context
+from orberad.agents import gitx, records, worktree
+from orberad.testing.agents import make_context
 
-start = importlib.import_module("agentctl_core.agents.start")
+start = importlib.import_module("orberad.agents.start")
 
 
 def git(cwd, *args: str) -> str:

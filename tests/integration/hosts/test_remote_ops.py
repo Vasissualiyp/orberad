@@ -7,27 +7,27 @@ from types import SimpleNamespace
 
 import pytest
 
-from agentctl_core.agents import records
-from agentctl_core.hosts import fleet, node, route, setup
-from agentctl_core.kernel.errors import NotFound, Refused
-from agentctl_core.mcp import server, tools
-from agentctl_core.mcp.identity import Caller
-from agentctl_core.model.types import Actor, StartSpec
-from agentctl_core.testing import fakessh
-from agentctl_core.testing.agents import make_context
+from orberad.agents import records
+from orberad.hosts import fleet, node, route, setup
+from orberad.kernel.errors import NotFound, Refused
+from orberad.mcp import server, tools
+from orberad.mcp.identity import Caller
+from orberad.model.types import Actor, StartSpec
+from orberad.testing import fakessh
+from orberad.testing.agents import make_context
 
 PERSON = Actor("web", human=True)
 
 
 @pytest.fixture
 def two(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, tmux_server):
-    config = tmp_path / "actl" / "config"
+    config = tmp_path / "orberad" / "config"
     config.mkdir(parents=True)
     (config / "config.toml").write_text('[[hosts]]\nname = "box2"\n')
     context = make_context(tmp_path)
     restore = records.use(context)
     home = tmp_path / "home2"
-    remote_config = home / "actl" / "config"
+    remote_config = home / "orberad" / "config"
     remote_config.mkdir(parents=True)
     socket = json.dumps(str(tmux_server.socket))
     (remote_config / "config.toml").write_text(
@@ -97,7 +97,7 @@ def test_files_on_box2(two) -> None:
     route.send(ref, "read it", actor=PERSON, attachments=[item])
     wait_for("done", ref)
     assert done.rel in route.peek(ref, actor=PERSON).text
-    outbox = two.project / ".actl" / "outbox"
+    outbox = two.project / ".orberad" / "outbox"
     outbox.mkdir(parents=True)
     (outbox / "out.bin").write_bytes(bytes(range(256)) * 4)
     assert [(f.name, f.size) for f in route.outbox_list(ref)] == [("out.bin", 1024)]
@@ -144,7 +144,7 @@ def test_cleanup_by_spawner_across_hosts(two, monkeypatch: pytest.MonkeyPatch) -
     message = {"jsonrpc": "2.0", "id": 1, "method": "tools/call"}
     params = {"name": "fleet_cleanup", "arguments": args}
     # a record changed a moment ago is kept by the sweep: ten minutes pass on box2
-    state = two.home / "actl"
+    state = two.home / "orberad"
     stored = next(state.rglob(f"{worker.split('/')[1]}.json"))
     data = json.loads(stored.read_text())
     data["state_since"] = data["last_event_at"] = "2000-01-01T00:00:00Z"
@@ -159,21 +159,21 @@ def test_cleanup_by_spawner_across_hosts(two, monkeypatch: pytest.MonkeyPatch) -
 def test_the_agent_commands_reach_box2(two, monkeypatch) -> None:
     import io
 
-    from agentctl_core.agents import rails
-    from agentctl_core.cli import main
-    from agentctl_core.cli.contrib import Commands
-    from agentctl_core.harness.contrib import Harnesses
-    from agentctl_core.kernel.boot import boot
-    from agentctl_core.kernel.corepoints import CorePoints
+    from orberad.agents import rails
+    from orberad.cli import main
+    from orberad.cli.contrib import Commands
+    from orberad.harness.contrib import Harnesses
+    from orberad.kernel.boot import boot
+    from orberad.kernel.corepoints import CorePoints
 
     monkeypatch.setattr(rails, "_under_harness", lambda pid, proc: False)  # a person types
-    monkeypatch.delenv("ACTL_AGENT", raising=False)
+    monkeypatch.delenv("ORBERAD_AGENT", raising=False)
     context = two.context
     booted = boot(
         [CorePoints(), Harnesses(), Commands()], paths=context.paths, config=context.config
     )
 
-    def actl(*argv: str) -> str:
+    def orberad(*argv: str) -> str:
         out, err = io.StringIO(), io.StringIO()
         status = main.run(list(argv), booted, out, err)
         assert status == 0, err.getvalue()
@@ -182,14 +182,14 @@ def test_the_agent_commands_reach_box2(two, monkeypatch) -> None:
     ref = two.start()
     wait_for("idle", ref)
     said(ref, "hello there")
-    actl("mark", ref, "done")
+    orberad("mark", ref, "done")
     assert route.get(ref, max_age=0).mark.state == "done"
-    assert "hello there" in actl("transcript", ref)
-    actl("name", ref, "far-one")
+    assert "hello there" in orberad("transcript", ref)
+    orberad("name", ref, "far-one")
     assert route.get(ref, max_age=0).name == "far-one"
-    actl("kill", ref, "--yes")
+    orberad("kill", ref, "--yes")
     wait_for("dead", ref)
-    assert "deleted box2/" in actl("delete", ref, "--yes")
+    assert "deleted box2/" in orberad("delete", ref, "--yes")
     with pytest.raises(NotFound):
         route.get(ref, max_age=0)
 
@@ -200,11 +200,11 @@ def test_an_agents_message_to_box2_carries_one_stamp_and_hop_four_is_refused_her
     import dataclasses
     import io
 
-    from agentctl_core.cli import main
-    from agentctl_core.cli.contrib import Commands
-    from agentctl_core.harness.contrib import Harnesses
-    from agentctl_core.kernel.boot import boot
-    from agentctl_core.kernel.corepoints import CorePoints
+    from orberad.cli import main
+    from orberad.cli.contrib import Commands
+    from orberad.harness.contrib import Harnesses
+    from orberad.kernel.boot import boot
+    from orberad.kernel.corepoints import CorePoints
 
     context = two.context
     booted = boot(
@@ -217,27 +217,27 @@ def test_an_agents_message_to_box2_carries_one_stamp_and_hop_four_is_refused_her
         route.get(target, max_age=0),
         host="box1",
         key="fake-sender",
-        last_prompt="[actl-message from=box1/fake-other hop=1/3]\nplease ask box2",
+        last_prompt="[orberad-message from=box1/fake-other hop=1/3]\nplease ask box2",
     )
     context.store.create(sender)
-    monkeypatch.setenv("ACTL_AGENT", "fake-sender")
+    monkeypatch.setenv("ORBERAD_AGENT", "fake-sender")
     log = two.home.parent / "ssh.log"
     monkeypatch.setenv(fakessh.LOG_ENV, str(log))
 
-    def actl(*argv: str) -> tuple[int, str]:
+    def orberad(*argv: str) -> tuple[int, str]:
         out, err = io.StringIO(), io.StringIO()
         return main.run(list(argv), booted, out, err), err.getvalue()
 
-    assert actl("send", target, "hello far") == (0, "")
+    assert orberad("send", target, "hello far") == (0, "")
     wait_for("done", target)
     got = route.get(target, max_age=0).last_prompt
-    assert got == "[actl-message from=box1/fake-sender hop=2/3]\nhello far"
+    assert got == "[orberad-message from=box1/fake-sender hop=2/3]\nhello far"
 
     context.store.set_fields(
-        "fake-sender", {"last_prompt": "[actl-message from=box1/x hop=3/3]\nmore"}, source="t"
+        "fake-sender", {"last_prompt": "[orberad-message from=box1/x hop=3/3]\nmore"}, source="t"
     )
     calls = log.read_text().count("\n")
-    status, err = actl("send", target, "one hop too many")
+    status, err = orberad("send", target, "one hop too many")
     assert status == 3 and "too many hops" in err
     assert log.read_text().count("\n") == calls  # nothing went to box2, not even a lookup
     assert route.get(target, max_age=0).last_prompt == got

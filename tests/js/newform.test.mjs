@@ -2,8 +2,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import * as logic from '../../src/agentctl_core/web/static/agents/new/logic.js';
-import { createSessions } from '../../src/agentctl_core/web/static/agents/new/sessions.js';
+import * as logic from '../../src/orberad/web/static/agents/new/logic.js';
+import { createSessions } from '../../src/orberad/web/static/agents/new/sessions.js';
 import { installDom } from './fakedom.mjs';
 
 const DAY = 86400000;

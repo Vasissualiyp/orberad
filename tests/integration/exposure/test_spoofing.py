@@ -15,12 +15,12 @@ from collections.abc import Iterator
 
 import pytest
 
-from agentctl_core.auth import exposure
-from agentctl_core.auth.exposure import TAILNET_V4
-from agentctl_core.kernel.contrib import Policy, Route
-from agentctl_core.testing.web import InProcessServer, exchange
-from agentctl_core.web import listeners, serve
-from agentctl_core.web.pipeline import client, host, listener, run
+from orberad.auth import exposure
+from orberad.auth.exposure import TAILNET_V4
+from orberad.kernel.contrib import Policy, Route
+from orberad.testing.web import InProcessServer, exchange
+from orberad.web import listeners, serve
+from orberad.web.pipeline import client, host, listener, run
 
 PUBLIC = "https://agents.example.com"
 SECRET = "s3cret-" * 6
@@ -134,7 +134,7 @@ def _proof(tag: str) -> list[tuple[str, str]]:
     if tag not in PROXIES:
         return []
     chain = [("X-Forwarded-For", "192.0.2.1, 198.51.100.9")]
-    return chain if tag == "unix-proxy" else [*chain, ("X-Actl-Proxy-Secret", SECRET)]
+    return chain if tag == "unix-proxy" else [*chain, ("X-Orberad-Proxy-Secret", SECRET)]
 
 
 def _claims(headers: dict) -> dict:
@@ -146,10 +146,10 @@ def test_without_a_proof_every_claim_is_dropped(world: World, tag: str) -> None:
     forged = [(name, PEER) for name in SPOOFS if name.replace("_", "-") == name]
     underscored = [(name, PEER) for name in SPOOFS if "_" in name]
     for sent in (forged, underscored, [("Remote-User", "mallory"), ("Forwarded", "for=x")]):
-        status, seen = world.send(tag, [*sent, ("X-Actl-Proxy-Secret", SECRET), ("Accept", "a")])
+        status, seen = world.send(tag, [*sent, ("X-Orberad-Proxy-Secret", SECRET), ("Accept", "a")])
         assert status == 200, seen
         assert _claims(seen["headers"]) == {}
-        assert "x-actl-proxy-secret" not in seen["headers"]
+        assert "x-orberad-proxy-secret" not in seen["headers"]
         assert seen["headers"]["accept"] == "a"
         assert seen["trust"] == "none"
         assert seen["client"] == ("127.0.0.1" if tag == "tcp" else "unix")
@@ -165,7 +165,7 @@ def test_a_proven_proxy_passes_on_only_what_is_listed(world: World, tag: str) ->
         status, seen = world.send(tag, [*_proof(tag), *forged, ("Remote-User", "alice")])
         assert status == 200, seen
         assert _claims(seen["headers"]) == {"remote-user": "alice"}
-        assert "x-actl-proxy-secret" not in seen["headers"]
+        assert "x-orberad-proxy-secret" not in seen["headers"]
         assert (seen["client"], seen["trust"], seen["origin"]) == ("198.51.100.9", "proxy", PUBLIC)
 
 
@@ -173,7 +173,7 @@ def test_a_proven_proxy_passes_on_only_what_is_listed(world: World, tag: str) ->
 @pytest.mark.parametrize(
     "name",
     ["Tailscale-User-Login", "X-Forwarded-For", "Cf-Access-Jwt-Assertion", "Forwarded",
-     "X-Real-IP", "Remote-User", "X-Actl-Proxy-Secret"],
+     "X-Real-IP", "Remote-User", "X-Orberad-Proxy-Secret"],
 )  # fmt: skip
 def test_a_repeated_header_is_400(world: World, tag: str, name: str) -> None:
     for other in (name, name.replace("-", "_"), name.lower()):
@@ -193,10 +193,10 @@ def test_a_funnel_request_is_refused_on_every_listener(world: World, tag: str) -
 
 def test_the_tcp_proxy_without_the_secret_is_untrusted(world: World) -> None:
     chain = [("X-Forwarded-For", "198.51.100.9"), ("Remote-User", "alice")]
-    for extra in ([], [("X-Actl-Proxy-Secret", SECRET[:-1] + "x")]):
+    for extra in ([], [("X-Orberad-Proxy-Secret", SECRET[:-1] + "x")]):
         status, body = world.send("tcp-proxy", [*chain, *extra])
         assert (status, body["code"]) == (403, "untrusted")
-    status, body = world.send("tcp-proxy", [*chain, *[("X-Actl-Proxy-Secret", SECRET)] * 2])
+    status, body = world.send("tcp-proxy", [*chain, *[("X-Orberad-Proxy-Secret", SECRET)] * 2])
     assert (status, body["code"]) == (400, "bad_request")
 
 
@@ -222,7 +222,7 @@ def test_own_uid_on_tailscale_socket(world: World) -> None:
 
 def test_a_peer_listed_for_the_socket_is_believed() -> None:
     """With SO_PEERCRED read from the real socket; only a configuration refuses the own uid."""
-    if "actl.peer" not in inspect.getsource(listeners):
+    if "orberad.peer" not in inspect.getsource(listeners):
         pytest.skip("the listeners of this tree do not read the peer of a unix socket")
     kinds = {"tailscale": ("tailscale", True, (UID,), None)}
     sent = [
@@ -255,7 +255,7 @@ def test_the_stages_with_a_proven_peer_keep_only_that_listeners_headers(tag: str
     sent = {name: "forged" for name in SPOOFS}
     sent |= {"host": "agents.example.com", "x-forwarded-for": PEER, "remote-user": "alice"}
     sent |= {"x-forwarded-host": "agents.example.com", "x-forwarded-proto": "https"}
-    sent |= {"x-actl-proxy-secret": SECRET}
+    sent |= {"x-orberad-proxy-secret": SECRET}
     del sent["x_forwarded_for"]
     if tag == "tcp":
         sent["host"] = "127.0.0.1:8790"

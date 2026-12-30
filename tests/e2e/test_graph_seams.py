@@ -11,7 +11,7 @@ pytest.importorskip("playwright.sync_api")
 
 from playwright.sync_api import expect
 
-from agentctl_core.testing import browser
+from orberad.testing import browser
 
 from .conftest import App, node, sheet
 from .test_graph import camera, opened, selected

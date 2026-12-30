@@ -6,10 +6,10 @@ from typing import Any
 
 import pytest
 
-from agentctl_core.harness.codex import HARNESS, scrape
-from agentctl_core.kernel.clock import FakeClock, iso
-from agentctl_core.kernel.errors import HarnessError, Refused
-from agentctl_core.model.types import (
+from orberad.harness.codex import HARNESS, scrape
+from orberad.kernel.clock import FakeClock, iso
+from orberad.kernel.errors import HarnessError, Refused
+from orberad.model.types import (
     Agent,
     Answer,
     Option,
@@ -19,8 +19,8 @@ from agentctl_core.model.types import (
     QuestionPart,
     TmuxLoc,
 )
-from agentctl_core.testing.menus import MenuPane
-from agentctl_core.tmux import server as tmux
+from orberad.testing.menus import MenuPane
+from orberad.tmux import server as tmux
 
 HOOKS_REVIEW = """Hooks need review
 › 1. Review hooks
@@ -54,7 +54,7 @@ def record(state: str = "working", **fields: Any) -> Agent:
         host="box1",
         kind="codex",
         state=state,
-        tmux=TmuxLoc(socket="actl-fake.sock", pane_id="%0"),
+        tmux=TmuxLoc(socket="orberad-fake.sock", pane_id="%0"),
         **values,
     )
 

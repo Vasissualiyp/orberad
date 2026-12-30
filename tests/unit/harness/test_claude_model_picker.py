@@ -2,13 +2,15 @@
 
 import pytest
 
-from agentctl_core.harness.claude import models
-from agentctl_core.kernel.clock import FakeClock
-from agentctl_core.kernel.errors import HarnessError, Refused
-from agentctl_core.model.types import Agent, PaneText, TmuxLoc
-from agentctl_core.tmux import server as tmux
+from orberad.harness.claude import models
+from orberad.kernel.clock import FakeClock
+from orberad.kernel.errors import HarnessError, Refused
+from orberad.model.types import Agent, PaneText, TmuxLoc
+from orberad.tmux import server as tmux
 
-REC = Agent(key="claude-demo", host="box1", kind="claude", tmux=TmuxLoc("actl.sock", pane_id="%0"))
+REC = Agent(
+    key="claude-demo", host="box1", kind="claude", tmux=TmuxLoc("orberad.sock", pane_id="%0")
+)
 RULE = "─" * 40
 ROWS = ["Default (recommended)", "Opus 5.5", "Sonnet 5.5", "Haiku 5.5", "Opus 5.6"]
 SESSION = "Enter to set as default · s to use this session only · Esc to cancel"

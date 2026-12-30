@@ -1,8 +1,8 @@
 import json
 from dataclasses import dataclass
 
-from agentctl_core.mcp import results
-from agentctl_core.model.types import Card, Turn, TurnPage
+from orberad.mcp import results
+from orberad.model.types import Card, Turn, TurnPage
 
 SECRET = "sk-ant-" + "a" * 30
 

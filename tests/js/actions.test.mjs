@@ -2,9 +2,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { explain, viaOf } from '../../src/agentctl_core/web/static/actions/errors.js';
-import { actionsFor, runAction } from '../../src/agentctl_core/web/static/actions/menu.js';
-import { createPoints, withCorePoints } from '../../src/agentctl_core/web/static/kernel/points.js';
+import { explain, viaOf } from '../../src/orberad/web/static/actions/errors.js';
+import { actionsFor, runAction } from '../../src/orberad/web/static/actions/menu.js';
+import { createPoints, withCorePoints } from '../../src/orberad/web/static/kernel/points.js';
 
 function registry(items) {
   const points = withCorePoints(createPoints());

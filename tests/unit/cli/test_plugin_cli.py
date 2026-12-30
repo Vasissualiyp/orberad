@@ -1,4 +1,4 @@
-"""`actl plugin`: the answers of each subcommand, and who may run which."""
+"""`orberad plugin`: the answers of each subcommand, and who may run which."""
 
 from __future__ import annotations
 
@@ -13,20 +13,20 @@ from types import ModuleType, SimpleNamespace
 
 import pytest
 
-import agentctl_core.plugins
-from agentctl_core.agents import rails
-from agentctl_core.cli import main
-from agentctl_core.kernel import config as configs
-from agentctl_core.kernel.boot import boot
-from agentctl_core.kernel.contrib import CliCommand
-from agentctl_core.kernel.corepoints import CorePoints
-from agentctl_core.kernel.paths import Paths
+import orberad.plugins
+from orberad.agents import rails
+from orberad.cli import main
+from orberad.kernel import config as configs
+from orberad.kernel.boot import boot
+from orberad.kernel.contrib import CliCommand
+from orberad.kernel.corepoints import CorePoints
+from orberad.kernel.paths import Paths
 
 
 def _sibling() -> ModuleType:
     """The tree writer of the ops tests."""
     path = Path(__file__).resolve().parents[1] / "plugins" / "test_ops.py"
-    spec = importlib.util.spec_from_file_location("actl_ops_test_helpers", path)
+    spec = importlib.util.spec_from_file_location("orberad_ops_test_helpers", path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
@@ -42,13 +42,13 @@ class Command:
     optional: tuple[str, ...] = ()
 
     def register(self, api) -> None:
-        target = "agentctl_core.cli.plugin:COMMAND"
+        target = "orberad.cli.plugin:COMMAND"
         api.points.contribute("core.cli", CliCommand("plugin", "plugins", target))
 
 
 @pytest.fixture
 def env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> SimpleNamespace:
-    # The tests may run inside an agent: the caller is a person unless ACTL_AGENT says otherwise.
+    # The tests may run inside an agent: the caller is a person unless ORBERAD_AGENT says otherwise.
     monkeypatch.setattr(rails, "_under_harness", lambda pid, proc: False)
     paths = Paths.from_env()
     booted = boot([CorePoints(), Command()], paths=paths, config=configs.load(paths))
@@ -101,7 +101,7 @@ def test_add_ls_info_disable_enable_remove(env, capsys) -> None:
 def test_add_takes_relative_paths_and_prints_the_notice(env, monkeypatch, capsys) -> None:
     helpers.make_tree(env.trees, "mine")
     monkeypatch.chdir(env.trees)
-    done = env.run("add", "./actl-mine", "--yes")
+    done = env.run("add", "./orberad-mine", "--yes")
     assert done.status == 0 and done.out == "added mine 0.1.0 (linked)\n"
     assert "with all your rights" in capsys.readouterr().err
 
@@ -147,19 +147,19 @@ MUTATING = [
 
 @pytest.mark.parametrize("argv", MUTATING, ids=lambda argv: argv[0])
 def test_an_agent_may_not_change_plugins(env, monkeypatch, argv: list[str]) -> None:
-    monkeypatch.setenv("ACTL_AGENT", "claude-0123abcd")
+    monkeypatch.setenv("ORBERAD_AGENT", "claude-0123abcd")
     done = env.run(*argv, "--json")
     assert error(done) == (3, "inside_agent")
-    assert f"`actl plugin {argv[0]}`" in done.err
+    assert f"`orberad plugin {argv[0]}`" in done.err
 
 
 def test_an_agent_may_look(env, monkeypatch) -> None:
-    monkeypatch.setenv("ACTL_AGENT", "claude-0123abcd")
+    monkeypatch.setenv("ORBERAD_AGENT", "claude-0123abcd")
     assert env.answer("ls")["plugins"] == []
 
 
 RUNNERS = [
-    (["add", "https://example.com/actl-x.git"], "installcmd"),
+    (["add", "https://example.com/orberad-x.git"], "installcmd"),
     (["add", "sample"], "installcmd"),
     (["update", "mine", "--check"], "installcmd"),
     (["rollback", "mine", "--to", "abcdef1"], "installcmd"),
@@ -171,7 +171,7 @@ RUNNERS = [
 
 @pytest.mark.parametrize(("argv", "module"), RUNNERS)
 def test_the_runners_take_over(env, monkeypatch, argv: list[str], module: str) -> None:
-    name = f"agentctl_core.plugins.{module}"
+    name = f"orberad.plugins.{module}"
     stand = ModuleType(name)
     command = {"add": "add", "update": "update", "rollback": "rollback"}.get(argv[0], argv[0])
     seen = []
@@ -185,28 +185,28 @@ def test_check_and_new(env, monkeypatch) -> None:
     lint, scaffold = ModuleType("lint"), ModuleType("scaffold")
     problems = [{"level": "error", "text": "no LICENSE"}]
     lint.check = lambda paths, config, target: {"ok": not target, "problems": problems, "boot": []}
-    scaffold.new = lambda ident, directory: {"dir": f"/x/actl-{ident}", "files": ["plugin.toml"]}
+    scaffold.new = lambda ident, directory: {"dir": f"/x/orberad-{ident}", "files": ["plugin.toml"]}
     for name, module in (("lint", lint), ("scaffold", scaffold)):
-        monkeypatch.setitem(sys.modules, f"agentctl_core.plugins.{name}", module)
-        monkeypatch.setattr(agentctl_core.plugins, name, module, raising=False)
+        monkeypatch.setitem(sys.modules, f"orberad.plugins.{name}", module)
+        monkeypatch.setattr(orberad.plugins, name, module, raising=False)
 
     assert env.answer("check")["ok"] is True
     done = env.run("check", "mine")
     assert done.status == 1 and done.out == "error: no LICENSE\nnot ok\n"
-    assert env.answer("new", "demo") == {"dir": "/x/actl-demo", "files": ["plugin.toml"]}
+    assert env.answer("new", "demo") == {"dir": "/x/orberad-demo", "files": ["plugin.toml"]}
 
 
 def test_no_command_imports_a_plugin(tmp_path: Path) -> None:
     for name in ("contrib", "loader"):
-        pytest.importorskip(f"agentctl_core.plugins.{name}")
+        pytest.importorskip(f"orberad.plugins.{name}")
     tree = helpers.make_tree(tmp_path, "crash")
-    (tree / "src" / "actl_crash" / "__init__.py").write_text("import os\nos._exit(9)\n")
+    (tree / "src" / "orberad_crash" / "__init__.py").write_text("import os\nos._exit(9)\n")
     paths = Paths.from_env()
     paths.config_dir.mkdir(parents=True)
     paths.config_file.write_text(f'[plugins]\npaths = ["{tree}"]\n')
     for argv in (["plugin", "ls"], ["--version"], ["hook", "claude", "Stop"]):
         done = subprocess.run(
-            [sys.executable, "-m", "agentctl_core", *argv],
+            [sys.executable, "-m", "orberad", *argv],
             env=os.environ.copy(),
             input="{}",
             capture_output=True,

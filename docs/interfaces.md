@@ -1,4 +1,4 @@
-# agentctl-core interfaces
+# Orberad interfaces
 
 Interface version **1.18**. This document is the contract between the parts of the base and between the base and its
 plugins. Code blocks marked `# file: <path>` are normative declarations: the named file holds exactly these classes,
@@ -16,7 +16,7 @@ Changing anything here follows section 18.
 
 Contents: 1 conventions · 2 packages and import rules · 3 files, sockets and environment · 4 kernel · 5 model ·
 6 harnesses and the hook entry · 7 tmux · 8 agents · 9 machines, groups, timeline, workspaces · 10 login and sessions ·
-11 web: routes, policies, requests, pipeline, backend · 12 server-sent events · 13 HTTP API · 14 `@actl/sdk` ·
+11 web: routes, policies, requests, pipeline, backend · 12 server-sent events · 13 HTTP API · 14 `@orberad/sdk` ·
 15 CLI · 16 fixture backend · 17 core extension points · 18 versioning.
 
 ---
@@ -26,7 +26,7 @@ Contents: 1 conventions · 2 packages and import rules · 3 files, sockets and e
 | Thing | Rule |
 |---|---|
 | Time | ISO-8601 UTC with offset, `2030-01-01T12:00:00.123456+00:00` (`kernel.clock.iso()`); durations in seconds (float); epoch seconds only where a field says `_at: float` |
-| Host name | `^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$`; this machine's name is `ACTL_HOST_NAME`, else `[instance] host_name` in config, else the short system host name (text before the first `.`) |
+| Host name | `^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$`; this machine's name is `ORBERAD_HOST_NAME`, else `[instance] host_name` in config, else the short system host name (text before the first `.`) |
 | Harness kind | `^[a-z][a-z0-9_]{0,15}$` (`claude`, `codex`, `opencode`, `fake`) |
 | Agent key | `^[a-z][a-z0-9_]{0,15}-[A-Za-z0-9_.-]{1,64}$`, never containing `..`. Agents started by the base get `<kind>-<12 lowercase hex>`; agents found otherwise (planned) get `<kind>-<session id>` or `<kind>-tmux<server pid>-<pane number>` |
 | Agent ref | `host/key`. Resolvers also accept a bare key, a sid and a name (`host/name`, the name, or a unique prefix of 3 or more characters) |
@@ -42,7 +42,7 @@ Contents: 1 conventions · 2 packages and import rules · 3 files, sockets and e
 ## 2. Packages and import rules
 
 ```
-src/agentctl_core/
+src/orberad/
   kernel/    paths config store journal bus points services api boot contrib corepoints redact text clock log errors
              types lazy workers
   model/     agent turns actions fleet history lifecycle (types re-exports them all)
@@ -72,8 +72,8 @@ src/agentctl_core/
              manager (the service of the web page)
   testing/   reusable test helpers and contract suites                  -> anything
   builtin.py the list of built-in contributors, in order                -> anything
-  entry.py   the `actl` program: boot, then the command line             -> anything
-  __main__.py  `python -m agentctl_core`                                 -> entry
+  entry.py   the `orberad` program: boot, then the command line             -> anything
+  __main__.py  `python -m orberad`                                 -> entry
 ```
 
 Rules, enforced by `tests/test_imports.py` (static, AST based):
@@ -88,7 +88,7 @@ Rules, enforced by `tests/test_imports.py` (static, AST based):
    "only `kernel`": `plugins.push` imports `hosts.node`, inside the function that sends, because `plugin push` has to
    reach another machine and nothing else in `plugins` does.
 2. `web`, `tui`, `cli` and `mcp` never import each other statically. A surface reaches another only through lazy import
-   strings contributed to `core.cli` (section 17), so `actl web serve` is a command contributed by `web`.
+   strings contributed to `core.cli` (section 17), so `orberad web serve` is a command contributed by `web`.
 3. Third-party imports: `web` may import `starlette`, `uvicorn` and `segno`, but of its modules only `web/app.py` and
    `web/listeners.py` import Starlette or uvicorn; `auth` may import `cryptography` and `fido2`; `cli` may import
    `segno`; `tui` may import `textual`; `notify` may import `cryptography`, only inside the functions that need it.
@@ -102,42 +102,42 @@ Rules, enforced by `tests/test_imports.py` (static, AST based):
 5. `agents.rails` imports nothing from `agents` except `agents.records` (it is a leaf that others call).
 6. No surface imports `builtin` or `entry`, with one exception: `web/serve.py` imports `builtin`, because the server
    boots its own contributors.
-7. `actl node call` and `actl mcp` boot only `builtin.light_contributors`, which must stay standard-library-only so
+7. `orberad node call` and `orberad mcp` boot only `builtin.light_contributors`, which must stay standard-library-only so
    that both also run from the node archive. This is tested. `Timeline` and `Workspaces` are among them. The modules
    of `plugins` that run at boot (`manifest lock loader pyenv safe status contrib`) are standard library only.
 8. `timeline.query` and `timeline.lanes` are functions of the package, although modules of the same names lie beside
-   them: names of those modules are imported as `from agentctl_core.timeline.lanes import ...`.
+   them: names of those modules are imported as `from orberad.timeline.lanes import ...`.
 
 The kernel itself hands out `Event` (journal, tailer, bus) and `Actor` (`Api.actor`), so both are declared in
 `kernel/types.py`. `model.types` re-exports them with every other declared type; it is the name most code imports from.
 
 ### 2.1 Test isolation [available]
 
-`agentctl_core.testing.isolation` is a pytest plugin. This repository's `tests/conftest.py` and a plugin's conftest load it
-the same way, with exactly `pytest_plugins = ["agentctl_core.testing.isolation"]`. It gives every test:
+`orberad.testing.isolation` is a pytest plugin. This repository's `tests/conftest.py` and a plugin's conftest load it
+the same way, with exactly `pytest_plugins = ["orberad.testing.isolation"]`. It gives every test:
 
-- `isolated` (autouse, yields the `ACTL_HOME` path): its own `ACTL_HOME`, `HOME` and `XDG_{CONFIG,DATA,STATE,CACHE}_HOME`
-  under `tmp_path`, `ACTL_HOST_NAME=box1`, no `ACTL_*`, `TMUX` or `TMUX_PANE` from outside, and the failing stubs
-  first on `PATH` with `ACTL_TMUX_BIN` set to the tmux stub. After the test it kills a tmux server on the
+- `isolated` (autouse, yields the `ORBERAD_HOME` path): its own `ORBERAD_HOME`, `HOME` and `XDG_{CONFIG,DATA,STATE,CACHE}_HOME`
+  under `tmp_path`, `ORBERAD_HOST_NAME=box1`, no `ORBERAD_*`, `TMUX` or `TMUX_PANE` from outside, and the failing stubs
+  first on `PATH` with `ORBERAD_TMUX_BIN` set to the tmux stub. After the test it kills a tmux server on the
   program's instance socket. Since 1.15 a record context that was built from the environment is dropped before and
   after each test (`agents.records.forget()`; one given to `records.use` stays).
-- `actl_stubs` (session): the directory of the stubs, generated once per session under pytest's temporary directory
+- `orberad_stubs` (session): the directory of the stubs, generated once per session under pytest's temporary directory
   (`write_stubs(directory)` writes them anywhere). Each of `STUB_TOOLS` (`ssh tmux tailscale claude codex opencode curl`)
   prints `blocked in tests` and exits with `STUB_EXIT` (97).
 - A network guard (session, autouse): sockets connect only to loopback addresses and unix sockets, names resolve only
   if they are loopback names; anything else raises `BlockedNetwork` (an `OSError`).
 - `real_tmux_bin`, `tmux_socket` and `tmux_server` for tests that need the real tmux: they skip without tmux, set
-  `ACTL_TMUX_BIN`, use a short socket of their own that is killed after the test, and mark the test `real_tmux`
+  `ORBERAD_TMUX_BIN`, use a short socket of their own that is killed after the test, and mark the test `real_tmux`
   (the plugin registers that marker).
 
 Since 1.15 `testing.plugins.contract(tree, beside=())` boots the trees of `beside` with the plugin (those it requires),
 and `testing.browser.browser_page(..., launch={...})` hands the engine launch arguments; with `shared_browsers()` pages
 with other arguments get a browser of their own.
 
-`agentctl_core.testing.homeguard` (since 1.14) is a second pytest plugin, **opt-in**: name it beside `isolation`. Some
+`orberad.testing.homeguard` (since 1.14) is a second pytest plugin, **opt-in**: name it beside `isolation`. Some
 tests give their processes a home of their own making, which it refuses. On import the homes of the environment become
 an empty temporary one (homes already temporary are kept). From then on an audit hook refuses, with `RealHome` (not an
-`Exception`), every process this one starts that has no `HOME`, or a `HOME`, `ACTL_HOME`, XDG root, `CLAUDE_CONFIG_DIR`
+`Exception`), every process this one starts that has no `HOME`, or a `HOME`, `ORBERAD_HOME`, XDG root, `CLAUDE_CONFIG_DIR`
 or `CODEX_HOME` outside the temporary directories (`TMPDIR` and pytest's `--basetemp`), and a command whose arguments
 set one. `with homeguard.without_home():` lets processes without `HOME` start, to test what a program does then.
 
@@ -145,14 +145,14 @@ set one. `with homeguard.without_home():` lets processes without `HOME` start, t
 
 ### 3.1 Directories [available]
 
-All paths come from `kernel.paths.Paths` (4.1). With `ACTL_HOME=D` set, everything lives under `D` (`D/config`,
-`D/data`, `D/state`, `D/cache`); otherwise the XDG roots are used with the directory name `agentctl-core`.
+All paths come from `kernel.paths.Paths` (4.1). With `ORBERAD_HOME=D` set, everything lives under `D` (`D/config`,
+`D/data`, `D/state`, `D/cache`); otherwise the XDG roots are used with the directory name `orberad`.
 
 **No HOME** (since 1.14). The program never asks the password database for the account's home: a process with a small
-environment would read and write that person's real files. Without `ACTL_HOME` and `HOME`, the four `XDG_*_HOME` must
-all be set and absolute, else `NoHome` (`no_home`, exit 1, one sentence). With `ACTL_HOME` but no `HOME` the program
+environment would read and write that person's real files. Without `ORBERAD_HOME` and `HOME`, the four `XDG_*_HOME` must
+all be set and absolute, else `NoHome` (`no_home`, exit 1, one sentence). With `ORBERAD_HOME` but no `HOME` the program
 runs; a harness reader finds nothing unless its own variable (`CLAUDE_CONFIG_DIR`, `CODEX_HOME`, `XDG_DATA_HOME`, the
-`db` setting) says where to look, `actl hook install` refuses, and a `~` in a path is refused. The hook says it on
+`db` setting) says where to look, `orberad hook install` refuses, and a `~` in a path is refused. The hook says it on
 stderr and exits 0, as for every failure. `kernel.paths` holds the helpers: `account_home(env=None) -> Path | None`,
 `require_home(env=None) -> Path`, `expand_user(path, env=None) -> str` (use it in place of `os.path.expanduser`) and
 `tool_home(variable, default) -> Path | None`.
@@ -190,7 +190,7 @@ stderr and exits 0, as for every failure. `kernel.paths` holds the helpers: `acc
     fleet/<host>.json                per-host fleet cache (9.2)
     groups-cache.json                cached registry away from the hub (9.3)
     workspaces-cache.json            cached workspaces away from the hub (9.6)
-/tmp/actl-<uid>/<instance id>.sock   the program's own tmux server (7)
+/tmp/orberad-<uid>/<instance id>.sock   the program's own tmux server (7)
 ```
 
 Every JSON file of the state directory is a `JsonStore` file (4.4): top-level object with `v` (schema version) and `rev`
@@ -200,25 +200,25 @@ Every JSON file of the state directory is a `JsonStore` file (4.4): top-level ob
 
 | Variable | Meaning | Status |
 |---|---|---|
-| `ACTL_HOME` | put config, data, state and cache under this directory | available |
-| `ACTL_HOST_NAME` | this machine's name | available |
-| `ACTL_AGENT` | set in every agent the base starts: the agent's key. The hook entry ignores calls without it | available |
-| `ACTL_TMUX_BIN` | tmux executable (default `tmux` on `PATH`) | available |
-| `ACTL_LOG` | log level `debug info warning error` (default `warning` for the CLI, `info` for the server) | available |
-| `ACTL_CONTRIB` | comma-separated `module:attr` entries of extra contributors (4.8), for development. They run as the owner | available |
-| `ACTL_SAFE` | `1`: safe mode, no plugin and no extra contributor is imported (19.3); `actl --safe` sets it | available |
-| `ACTL_RESTARTED` | set by a web server that restarts itself to its own pid, so that it shows no new pairing code; internal | available |
-| `ACTL_REDACT_EXTRA` | file with one extra regular expression per line for `kernel.redact` | available |
-| `ACTL_HOOK_WATCHDOG_S` | seconds after which the hook entry exits silently (default 2.5) | available |
-| `ACTL_E2E_SLOTS` | browser test slots for `scripts/check e2e` (default 1) | available |
-| `ACTL_SSH_BIN` | ssh program used by the ssh transport (default `ssh`) | available |
-| `ACTL_CHECK_TMP` | set by `scripts/check`: the run's temporary directory, which a nested run reuses and leaves to its parent to remove | available |
-| `XDG_CONFIG_HOME XDG_DATA_HOME XDG_STATE_HOME XDG_CACHE_HOME` | standard roots when `ACTL_HOME` is unset | available |
+| `ORBERAD_HOME` | put config, data, state and cache under this directory | available |
+| `ORBERAD_HOST_NAME` | this machine's name | available |
+| `ORBERAD_AGENT` | set in every agent the base starts: the agent's key. The hook entry ignores calls without it | available |
+| `ORBERAD_TMUX_BIN` | tmux executable (default `tmux` on `PATH`) | available |
+| `ORBERAD_LOG` | log level `debug info warning error` (default `warning` for the CLI, `info` for the server) | available |
+| `ORBERAD_CONTRIB` | comma-separated `module:attr` entries of extra contributors (4.8), for development. They run as the owner | available |
+| `ORBERAD_SAFE` | `1`: safe mode, no plugin and no extra contributor is imported (19.3); `orberad --safe` sets it | available |
+| `ORBERAD_RESTARTED` | set by a web server that restarts itself to its own pid, so that it shows no new pairing code; internal | available |
+| `ORBERAD_REDACT_EXTRA` | file with one extra regular expression per line for `kernel.redact` | available |
+| `ORBERAD_HOOK_WATCHDOG_S` | seconds after which the hook entry exits silently (default 2.5) | available |
+| `ORBERAD_E2E_SLOTS` | browser test slots for `scripts/check e2e` (default 1) | available |
+| `ORBERAD_SSH_BIN` | ssh program used by the ssh transport (default `ssh`) | available |
+| `ORBERAD_CHECK_TMP` | set by `scripts/check`: the run's temporary directory, which a nested run reuses and leaves to its parent to remove | available |
+| `XDG_CONFIG_HOME XDG_DATA_HOME XDG_STATE_HOME XDG_CACHE_HOME` | standard roots when `ORBERAD_HOME` is unset | available |
 
 Agents started by the base get, through tmux `-e` (a tmux window inherits the tmux *server's* environment, not the
-caller's, so these are always passed explicitly): `ACTL_AGENT`, `ACTL_HOST_NAME`, `ACTL_HOME` and the four `XDG_*`
+caller's, so these are always passed explicitly): `ORBERAD_AGENT`, `ORBERAD_HOST_NAME`, `ORBERAD_HOME` and the four `XDG_*`
 variables when set in the starting process, then `[agents.env]` from config, then `StartSpec.env` and `Launch.env`.
-`ACTL_AGENT` is always the started agent's key and cannot be overridden; every other variable follows that precedence.
+`ORBERAD_AGENT` is always the started agent's key and cannot be overridden; every other variable follows that precedence.
 
 ---
 
@@ -232,14 +232,14 @@ Standard library only. Everything is importable without side effects; nothing re
 class Paths:
     @classmethod
     def from_env(cls, env: Mapping[str, str] | None = None) -> "Paths": ...   # env defaults to os.environ
-    home: Path | None          # ACTL_HOME when set
+    home: Path | None          # ORBERAD_HOME when set
     config_dir: Path; config_file: Path; config_d: Path
     data_dir: Path; plugins_dir: Path
     state_dir: Path; records_dir: Path; run_dir: Path; journal_dir: Path; auth_dir: Path; plugin_state_dir: Path
     cache_dir: Path
     def ensure(self) -> None              # creates state_dir (0700) and its subdirectories; idempotent; fixes looser modes
     def instance(self) -> "Instance"      # reads or creates instance.json (JsonStore); Instance(id: str, protocol: int)
-    def tmux_socket(self) -> Path         # /tmp/actl-<uid>/<instance id>.sock (directory not created here)
+    def tmux_socket(self) -> Path         # /tmp/orberad-<uid>/<instance id>.sock (directory not created here)
     def agent_run_dir(self, key: str) -> Path   # run_dir/<key>; key must match KEY_RE (section 1), ValueError otherwise
 
 KEY_RE: re.Pattern[str]    # the agent key rule of section 1; model.ids uses the same object
@@ -271,7 +271,7 @@ host_name = ""                       # str
 default_kind = "claude"              # str
 env = {}                             # table of str -> str, passed to started agents
 watch_s = 2.0                        # float: seconds between passes of the watcher
-mcp = true                           # bool: inject the actl MCP server into started agents (9.4)
+mcp = true                           # bool: inject the orberad MCP server into started agents (9.4)
 worktree_root = ""                   # str: "" = beside the repository, <top>-wt-<slug>; else <root>/<project>/<slug>
 answer_from = []                     # array of str: ids of person channels whose linked chats may answer (10.11); config files only, at the next start
 
@@ -301,7 +301,7 @@ name = "box2"                        # host name, unique
 ssh = "box2"                         # ssh destination; default: name
 mode = "node"                        # "node" | "agentless" | "off"
 transport = "ssh"                    # core.transports id
-node = ["sh", "-c", "...", "actl"]   # remote program before "node call OP"
+node = ["sh", "-c", "...", "orberad"]   # remote program before "node call OP"
 tmux_socket = "/tmp/tmux-1000/default"  # agentless only: tmux -S on that host
 colour = 39                          # xterm-256 index, 0-255
 group = "lab"                        # free text shown on the hosts board
@@ -415,17 +415,17 @@ saved from the web page (11.4, settings), and the server lays what is saved over
 ### 4.3 Errors
 
 ```python
-# file: src/agentctl_core/kernel/errors.py
+# file: src/orberad/kernel/errors.py
 from __future__ import annotations
 
 
-class ActlError(Exception):
+class OrberadError(Exception):
     """Base of every error the base raises on purpose. `code` is a stable token for programs."""
 
     code = "error"
 
 
-class ConfigError(ActlError):
+class ConfigError(OrberadError):
     code = "config"
 
     def __init__(self, file: str, line: int | None, message: str) -> None:
@@ -433,11 +433,11 @@ class ConfigError(ActlError):
         self.file, self.line, self.message = file, line, message
 
 
-class StoreError(ActlError):
+class StoreError(OrberadError):
     code = "store"
 
 
-class NoHome(ActlError):
+class NoHome(OrberadError):
     """HOME is needed and not set: the password database is never asked for one."""
 
     code = "no_home"
@@ -460,7 +460,7 @@ class StoreVersionError(StoreError):
     code = "store_version"
 
 
-class PointError(ActlError):
+class PointError(OrberadError):
     code = "point"
 
 
@@ -468,15 +468,15 @@ class FrozenError(PointError):
     code = "frozen"
 
 
-class BootError(ActlError):
+class BootError(OrberadError):
     code = "boot"
 
 
-class ServiceMissing(ActlError):
+class ServiceMissing(OrberadError):
     code = "service_missing"
 
 
-class NotFound(ActlError):
+class NotFound(OrberadError):
     code = "not_found"
 
 
@@ -488,7 +488,7 @@ class Ambiguous(NotFound):
         self.candidates = candidates
 
 
-class Refused(ActlError):
+class Refused(OrberadError):
     """A rail refused an action. `code` is one of REFUSED_CODES; `text` is shown to people."""
 
     def __init__(self, code: str, text: str, **extra: object) -> None:
@@ -500,15 +500,15 @@ def bad_request(text: str) -> Refused:  # the core's own; a plugin raises Refuse
     return Refused("bad_request", text)
 
 
-class TmuxError(ActlError):
+class TmuxError(OrberadError):
     code = "tmux"
 
 
-class HarnessError(ActlError):
+class HarnessError(OrberadError):
     code = "harness"
 
 
-class Denied(ActlError):
+class Denied(OrberadError):
     """Login or session refusal. `code` goes to the audit log only; people see a generic text."""
 
     def __init__(self, code: str) -> None:
@@ -516,7 +516,7 @@ class Denied(ActlError):
         self.code = code
 
 
-class RateLimited(ActlError):
+class RateLimited(OrberadError):
     code = "rate"
 
     def __init__(self, retry_after: int) -> None:
@@ -560,7 +560,7 @@ REFUSED_CODES: dict[str, tuple[int, int]] = {
 Mapping of other errors: `NotFound` 404 / exit 4, `Ambiguous` 409 / exit 4 (with `candidates`), `Conflict` 409 / exit 5
 (with `current`), `RateLimited` 429 / exit 3 (`Retry-After`), `Denied` 403 / exit 3, `ConfigError` exit 2, an error
 with code `manifest` (a bad `plugin.toml` or plugin id, 19.2) exit 2, any other
-`ActlError` 500 / exit 1. A `NotImplementedError` whose message starts with `planned:` is 501 `{"error", "code":
+`OrberadError` 500 / exit 1. A `NotImplementedError` whose message starts with `planned:` is 501 `{"error", "code":
 "planned"}` / exit 3; any other `NotImplementedError` is unexpected. `TimeoutError` is 504 `timeout` / exit 1. An
 unexpected exception is 500 `{"error": "internal error"}` and is logged with its traceback.
 
@@ -691,7 +691,7 @@ class Services:
 ### 4.8 Contributors, Api and boot
 
 ```python
-# file: src/agentctl_core/kernel/contrib.py  (first part; point item types follow in section 17)
+# file: src/orberad/kernel/contrib.py  (first part; point item types follow in section 17)
 from __future__ import annotations
 
 from collections.abc import Callable
@@ -727,7 +727,7 @@ class Api:                              # what register(api) receives; one per c
     bus: Bus                            # subscribe() is recorded and becomes active at the end of boot; publish() before then raises BootError
     settings: Settings                  # read-only: config section of this owner overlaid with settings.json
                                         # (a snapshot taken at boot: see below)
-    log: logging.Logger                 # "actl.<owner>"
+    log: logging.Logger                 # "orberad.<owner>"
     paths: Paths
     clock: Clock
     actor: Actor                        # Actor(surface="core") for core, Actor(surface="plugin:<owner>") otherwise
@@ -801,20 +801,20 @@ speed, crowd, hostile). Built-ins import nothing heavy when registering: route h
 `WebCore` contributes the web server settings (`web.port`, `web.threads`, `web.body_timeout_s`, `web.header_timeout_s`,
 `web.sse_keepalive_s`) under `("web", "server")`; the fixture adds its own schema.
 
-`light_contributors` is the contributor list of `actl node call` and `actl mcp`: `CorePoints`, `Harnesses`, `Hosts`,
+`light_contributors` is the contributor list of `orberad node call` and `orberad mcp`: `CorePoints`, `Harnesses`, `Hosts`,
 `Groups`, `Mcp`, `plugins.contrib:PluginsCore` (`core.plugins`), then the installed plugins
-(`plugins.loader.load(..., light=True)`, 19.3) and the extra contributors from config `[plugins] extra` and `ACTL_CONTRIB`. It imports nothing
+(`plugins.loader.load(..., light=True)`, 19.3) and the extra contributors from config `[plugins] extra` and `ORBERAD_CONTRIB`. It imports nothing
 outside the standard library, so both commands also run from the node archive, which leaves out the web, login and
 terminal packages. Workers are not run by these two commands.
 
 After the built-ins comes `plugins.contrib:PluginsCore` (`core.plugins`, owner `core`), then one guarded contributor for
 each installed plugin that may load (19.3), in both lists. `plugins=False` leaves out the installed plugins and the
 entries of config and environment; safe mode imports none of them either. `lock_path` is the candidate lock
-of a trial boot (19.6). `surface` is `"cli"` (safe mode is `ACTL_SAFE=1` in `env`) or `"web"`, which `web/serve.py`
+of a trial boot (19.6). `surface` is `"cli"` (safe mode is `ORBERAD_SAFE=1` in `env`) or `"web"`, which `web/serve.py`
 passes: the server also goes by its start marker (19.10).
 
 Then come the extra contributors: the objects in `extra`, then the entries of config `[plugins] extra`, then
-those of `ACTL_CONTRIB`. An entry is `module:attr`; `attr` names a contributor, a list or tuple of contributors, or a
+those of `ORBERAD_CONTRIB`. An entry is `module:attr`; `attr` names a contributor, a list or tuple of contributors, or a
 zero-argument callable (a class included) returning either. An entry that cannot be imported or resolved, an object
 that is not a contributor, an `owner` that is not a plugin id or is `core` ("extra contributors may not use owner
 core") becomes a placeholder with owner `unknown` and the entry string as id (`<entry>#n` for the n-th item of a list;
@@ -822,18 +822,18 @@ for a Python object its id, else its type name) that fails at `register` with th
 nothing else is affected. Importing an entry runs its code as the owner, the same trust as installing a plugin; only
 the owner's environment and config file name entries, never a request, a repository file or the network.
 
-**The program** [available]. `entry.main(argv=None) -> int` (the `actl` script and `python -m agentctl_core`) runs
-`hook` (6.3) and `--version` without booting. `--safe` among the flags before the command sets `ACTL_SAFE=1`. Every
-`actl plugin` command boots with `plugins=False`, so that a plugin which hangs or ends the process can always be
-switched off. `actl web serve` does too: the server boots the plugins itself, after it wrote its start marker (19.10);
-and `actl web restart`, whose trial boot names a plugin that would end or hang it.
-`actl plugin _trial` is the child of a trial boot (19.6). `node call OP` and `mcp` take a light boot: `light_contributors(...)`
+**The program** [available]. `entry.main(argv=None) -> int` (the `orberad` script and `python -m orberad`) runs
+`hook` (6.3) and `--version` without booting. `--safe` among the flags before the command sets `ORBERAD_SAFE=1`. Every
+`orberad plugin` command boots with `plugins=False`, so that a plugin which hangs or ends the process can always be
+switched off. `orberad web serve` does too: the server boots the plugins itself, after it wrote its start marker (19.10);
+and `orberad web restart`, whose trial boot names a plugin that would end or hang it.
+`orberad plugin _trial` is the child of a trial boot (19.6). `node call OP` and `mcp` take a light boot: `light_contributors(...)`
 with `surface="cli"`, and then `hosts.node.serve` or `mcp.server.main` on the real stdin and a duplicate of the real
 stdout; file descriptor 1 and `sys.stdout` point to stderr, so nothing else printed, also by programs they run, reaches
 the protocol. Every other command boots `contributors(...)` with `surface="cli"` and
 `disabled_owners(config)`, calls `harness.registry.install(booted.points.items("core.harnesses"))` and returns
-`cli.main.run(argv, booted)`. An `ActlError` while loading the config or booting is one line on stderr (`{"error",
-"code"}` with `--json`) and exit 2 for `ConfigError`, else 1; for `node call` it is one `ACTL-NODE 1` error answer.
+`cli.main.run(argv, booted)`. An `OrberadError` while loading the config or booting is one line on stderr (`{"error",
+"code"}` with `--json`) and exit 2 for `ConfigError`, else 1; for `node call` it is one `ORBERAD-NODE 1` error answer.
 
 `kernel.corepoints.define_core_points(points)` defines every `core.*` point of section 17 with its item type and key; the
 first built-in contributor (`core.points`) calls it, so the points exist in every process whatever surface runs.
@@ -860,7 +860,7 @@ without a password]. Token shapes
 `sk-`, `gh`, `github_pat_`, `xox`, telegram, GitLab, Google, npm and JWT match only at a word start (not preceded by a letter or digit), so
 `task-...` is not a key. The secret rule matches names with up to 4 `-x`/`_x` suffixes (e.g. `GITHUB_TOKEN=`), allows a
 quoted key or value, and leaves references (`$VAR`, `${VAR}`), `none`/`null`/`true`/`false`, already redacted values and
-values under 3 characters after a suffixed name (`token_count: 5`) alone. Lines of the file named by `ACTL_REDACT_EXTRA` add patterns of kind
+values under 3 characters after a suffixed name (`token_count: 5`) alone. Lines of the file named by `ORBERAD_REDACT_EXTRA` add patterns of kind
 `extra` (invalid lines are skipped with a warning). Every rule takes linear time: 100 KB of
 hostile text stays under 0.2 s. A 40-character hex git SHA is never redacted. `path_hidden` is true
 when the basename matches `.env*`, `*.pem`, `*.key`, `id_*`, `*secret*`, `*credential*`, `*.age`, `secrets.nix` (names
@@ -887,7 +887,7 @@ def iso(t: float | None = None, clock: Clock | None = None) -> str
 def parse(ts: str | None) -> float               # 0.0 when empty or invalid
 
 # kernel.log
-def get(name: str) -> logging.Logger             # child of "actl"; level from ACTL_LOG; messages pass kernel.redact.text
+def get(name: str) -> logging.Logger             # child of "orberad"; level from ORBERAD_LOG; messages pass kernel.redact.text
 ```
 
 ### 4.10 Lazy targets
@@ -907,15 +907,15 @@ be imported, lacks the attribute or (for `lazy`) is not callable raises `ImportE
 ```python
 # kernel.selfcmd
 def module_argv(module: str, *args: str) -> list[str]
-def actl_argv(*args: str) -> list[str]
+def orberad_argv(*args: str) -> list[str]
 ```
 
 `module_argv(module, *args)` is how a process runs another module of this program: normally `[sys.executable, "-P",
-"-m", module, *args]`; when `agentctl_core` was imported from a zip archive, `[sys.executable, "-P", "-c", <code>,
+"-m", module, *args]`; when `Orberad` was imported from a zip archive, `[sys.executable, "-P", "-c", <code>,
 *args]`, where the code puts the archive first on `sys.path` and runs the module with `runpy.run_module(module,
-run_name="__main__", alter_sys=True)`. `-P` keeps the working directory off `sys.path` (10.4). `actl_argv(*args)` is
-`module_argv("agentctl_core", *args)`. `agents.start` uses `module_argv("agentctl_core.hook")` for its hook command and
-`actl_argv("mcp")` for the MCP server definition; the fake harness uses `module_argv` for its agent program.
+run_name="__main__", alter_sys=True)`. `-P` keeps the working directory off `sys.path` (10.4). `orberad_argv(*args)` is
+`module_argv("orberad", *args)`. `agents.start` uses `module_argv("orberad.hook")` for its hook command and
+`orberad_argv("mcp")` for the MCP server definition; the fake harness uses `module_argv` for its agent program.
 
 ---
 
@@ -927,7 +927,7 @@ The types are declared by subject; `model/types.py` re-exports every name below,
 same objects. Import from `model.types` or from the subject module.
 
 ```python
-# file: src/agentctl_core/kernel/types.py
+# file: src/orberad/kernel/types.py
 """The types the kernel itself hands out: what happened and who acts."""
 from dataclasses import dataclass, field
 from typing import Any
@@ -957,7 +957,7 @@ class Actor:
 ```
 
 ```python
-# file: src/agentctl_core/model/agent.py
+# file: src/orberad/model/agent.py
 """One agent as it is stored: the record, what it waits for, and what a hook may change."""
 from dataclasses import dataclass, field
 from typing import Any
@@ -1177,7 +1177,7 @@ characters. `whole` is true only when nothing was cut or left out, and redaction
 an option (`token="$(sh x)" make` would hide a command); an option with an unseen character is not whole either, nor
 a request that came while another was waiting (the screen may still show that one). An input the hook did not see (a
 prompt read off the screen) gives `""` and false. opencode's tool input is its permission request without the ids.
-Cards, streams and the record a page is sent (`AgentView.record`) hold neither: `actl node call dump` does.
+Cards, streams and the record a page is sent (`AgentView.record`) hold neither: `orberad node call dump` does.
 
 **The prompt and its digest** (since 1.16, `agents.shown`): `prompt(rec) -> Prompt | None` (None: nothing that can be
 answered) and `digest(rec) -> str`, the sha256 hex of the canonical JSON (sorted keys, no spaces) of
@@ -1186,12 +1186,12 @@ options, id or `state_since` changes it. For a question `text` is its title and 
 speaks of permissions only: it is always false for a question, which is answered without it.
 
 ```python
-# file: src/agentctl_core/model/turns.py
+# file: src/orberad/model/turns.py
 """What an agent shows: its screen, its conversation, and a summary of both."""
 from dataclasses import dataclass, field
 from typing import Any
 
-from agentctl_core.model.agent import Option
+from orberad.model.agent import Option
 
 ROLES = ("user", "assistant", "tool", "system", "event")
 MARKERS = (
@@ -1296,12 +1296,12 @@ class Brief:
 ```
 
 ```python
-# file: src/agentctl_core/model/actions.py
+# file: src/orberad/model/actions.py
 """What is asked of an agent, by whom, and how it is started."""
 from dataclasses import dataclass, field
 from typing import Any
 
-from agentctl_core.kernel.types import Actor
+from orberad.kernel.types import Actor
 
 __all__ = [
     "Actor",
@@ -1330,7 +1330,7 @@ class StartSpec:
     host: str | None = None  # None = this machine; other machines are planned
     model: str | None = None
     name: str | None = None
-    tmux_session: str | None = None  # None = "actl-<project>" on the base's tmux server
+    tmux_session: str | None = None  # None = "orberad-<project>" on the base's tmux server
     resume: str | None = None  # session id to resume (harness cap "resume")
     # None = no worktree, "" = a worktree named after the agent, else its name (beside the repository)
     worktree: str | None = None
@@ -1362,7 +1362,7 @@ class LaunchSpec:
     model: str | None = None
     resume: str | None = None
     args: tuple[str, ...] = ()
-    mcp: dict[str, Any] | None = None  # filled by agents.start when agentctl_core.mcp.server is importable and config [agents] mcp is not false; command from kernel.selfcmd.actl_argv("mcp")
+    mcp: dict[str, Any] | None = None  # filled by agents.start when orberad.mcp.server is importable and config [agents] mcp is not false; command from kernel.selfcmd.orberad_argv("mcp")
     settings: dict[str, Any] = field(default_factory=dict)  # config section [harness.<kind>]
     # top-level keys that core.launch_settings items add to the harness's settings file; only
     # keys the harness names in plugin_settings_keys
@@ -1385,13 +1385,13 @@ class Launch:
 ```
 
 ```python
-# file: src/agentctl_core/model/fleet.py
+# file: src/orberad/model/fleet.py
 """Many agents together: cards, hosts, groups and projects."""
 from dataclasses import dataclass, field
 from typing import Any
 
-from agentctl_core.kernel.types import Event
-from agentctl_core.model.agent import Limit, Permission, Question
+from orberad.kernel.types import Event
+from orberad.model.agent import Limit, Permission, Question
 
 __all__ = [
     "Assignment",
@@ -1430,7 +1430,7 @@ class HostRow:
     mode: str = "node"  # "node" | "agentless" | "off"
     interactive: bool = True
     tmux: bool = True
-    version: str | None = None  # actl version on that host
+    version: str | None = None  # orberad version on that host
     counts: dict[str, int] = field(default_factory=dict)  # agents per display word
     x: dict[str, Any] = field(default_factory=dict)
 
@@ -1593,10 +1593,10 @@ class Fleet:
 A card's title made from the first prompt is `model.card.short_title(task)`: the first sentence, without leading
 reference tokens (`@agent:...`), markdown marks or a leading path (a prompt that is only a path gives its last part),
 cut at a word near 48 characters with "…". Every surface shows `title` as it is (list, chat header, graph, inbox,
-`actl ls`, the page title); the page offers `task` in full as the title's tooltip.
+`orberad ls`, the page title); the page offers `task` in full as the title's tooltip.
 
 ```python
-# file: src/agentctl_core/model/history.py
+# file: src/orberad/model/history.py
 """The past of the fleet, and saved workspaces."""
 from dataclasses import dataclass, field
 from typing import Any
@@ -1645,13 +1645,13 @@ displayed (whitespace collapsed); both are required. For a question, `parts = ({
 accepted too) and `text` is typed text for the "type something" entry.
 
 ```python
-# file: src/agentctl_core/model/lifecycle.py
+# file: src/orberad/model/lifecycle.py
 """What is asked about an agent's life beyond one message, and what is found in past work."""
 
 from dataclasses import dataclass, field
 from typing import Any
 
-from agentctl_core.model.fleet import HostRef
+from orberad.model.fleet import HostRef
 
 
 @dataclass(frozen=True)
@@ -1921,14 +1921,14 @@ def rank(cards: Iterable[Card]) -> list[Card]
 ### 6.1 Protocol [available]
 
 ```python
-# file: src/agentctl_core/harness/base.py
+# file: src/orberad/harness/base.py
 from __future__ import annotations
 
 from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Any, Protocol
 
-from agentctl_core.model.types import Agent, Answer, Launch, LaunchSpec, PaneText, Patch, TurnPage
+from orberad.model.types import Agent, Answer, Launch, LaunchSpec, PaneText, Patch, TurnPage
 
 CAPS = frozenset(
     {
@@ -1998,7 +1998,7 @@ class Harness(Protocol):
     #   subagents(rec) -> tuple[SubInfo, ...]  cap "subagents"; never raises (returns ())
 ```
 
-Rules for every harness (checked by the contract suite `agentctl_core.testing.harness_contract`, section 6.6):
+Rules for every harness (checked by the contract suite `orberad.testing.harness_contract`, section 6.6):
 
 - `launch` is pure apart from reading `spec`: no files written, no processes. `Launch.files` keys are relative paths
   without `..`; `argv[0]` is a program name or absolute path; every env name matches `[A-Za-z_][A-Za-z0-9_]*`.
@@ -2021,10 +2021,10 @@ subagent of a live record and never raises.
 
 ```python
 # harness.registry
-BUILTIN: Mapping[str, str] = {"claude": "agentctl_core.harness.claude:HARNESS",
-                              "fake": "agentctl_core.harness.fake:HARNESS",
-                              "codex": "agentctl_core.harness.codex:HARNESS",
-                              "opencode": "agentctl_core.harness.opencode:HARNESS"}
+BUILTIN: Mapping[str, str] = {"claude": "orberad.harness.claude:HARNESS",
+                              "fake": "orberad.harness.fake:HARNESS",
+                              "codex": "orberad.harness.codex:HARNESS",
+                              "opencode": "orberad.harness.opencode:HARNESS"}
 def get(kind: str) -> Harness          # NotFound for an unknown kind; imports only that harness's module; cached
 def kinds() -> tuple[str, ...]         # BUILTIN plus installed ones
 def install(items: Iterable[Harness]) -> None   # called after boot with points.items("core.harnesses")
@@ -2038,22 +2038,22 @@ same harness object every time it registers.
 
 ### 6.3 The hook entry [available]
 
-Command: `<python> -P -m agentctl_core.hook <kind> <event>` (`actl hook <kind> <event>` is the same entry). Harnesses put
+Command: `<python> -P -m orberad.hook <kind> <event>` (`orberad hook <kind> <event>` is the same entry). Harnesses put
 `LaunchSpec.hook_argv + (kind, event)` into their per-launch settings; `hook_argv` is `(sys.executable, "-P",
-"-m", "agentctl_core.hook")` of the process that started the agent, so it works without `actl` on `PATH`. `-P` keeps the
+"-m", "orberad.hook")` of the process that started the agent, so it works without `Orberad` on `PATH`. `-P` keeps the
 agent's working directory off the import path: a `json.py` in a project must neither break nor enter the hook.
 
-`agentctl_core.hook.main(argv, stdin=sys.stdin, env=os.environ) -> int` always returns 0 and prints nothing:
+`orberad.hook.main(argv, stdin=sys.stdin, env=os.environ) -> int` always returns 0 and prints nothing:
 
-1. `ACTL_AGENT` missing or not a valid key: return (an agent the base did not start).
-2. A watchdog timer (`ACTL_HOOK_WATCHDOG_S`, default 2.5 s) calls `os._exit(0)`: a late update is better than a
+1. `ORBERAD_AGENT` missing or not a valid key: return (an agent the base did not start).
+2. A watchdog timer (`ORBERAD_HOOK_WATCHDOG_S`, default 2.5 s) calls `os._exit(0)`: a late update is better than a
    blocked harness.
 3. Read at most 1 MiB from stdin; anything but a JSON object: return.
 4. `Paths.from_env(env)`, `RecordStore(paths, host=own_host(env=env), journal=Journal(paths.journal_dir))`.
 5. `rec = store.get(key)`; `None`: return.
 6. `patch = registry.get(kind).on_hook(event, payload, rec)`; `None`: return.
 7. `store.apply(key, replace(patch, order=process_order()), source="hook")`, where `process_order()` is read at entry.
-8. Any exception is swallowed (logged at debug level to stderr only when `ACTL_LOG=debug`).
+8. Any exception is swallowed (logged at debug level to stderr only when `ORBERAD_LOG=debug`).
 
 **Hook order** [available]. Harnesses run hooks in the background, so their processes may finish in any order.
 `process_order()` is `(boot id, start time of the hook process in seconds since boot)` from `/proc/self/stat` and
@@ -2065,9 +2065,9 @@ On an equal start time, `working` from a tool event (`PreToolUse`, `PostToolUse`
 `done`, `idle` or `dead`. Another boot id, or a stored time more than 60 s newer than the hook's (a clock that started
 again), never blocks. Patches without an order (screen reads, surfaces) are not ordered. This holds for every harness.
 
-**Global hooks** [available]. `actl hook install|uninstall|status --global [--kind claude] [--yes]` manages tagged
+**Global hooks** [available]. `orberad hook install|uninstall|status --global [--kind claude] [--yes]` manages tagged
 entries in Claude Code's own settings file (opt-in; an agent cannot install or uninstall). The entries run
-`actl hook KIND EVENT --global`, which without `ACTL_AGENT` takes the record of the pane `$TMUX_PANE` on the socket
+`orberad hook KIND EVENT --global`, which without `ORBERAD_AGENT` takes the record of the pane `$TMUX_PANE` on the socket
 of `$TMUX`, exits 0 silently when there is none, and never creates one.
 
 ### 6.4 Claude Code [available]
@@ -2121,7 +2121,7 @@ cursor. A missing or unreadable pane raises `NotFound`.
 
 *Launch.* The settings file also hooks `PermissionRequest`; every hook is `async` with a timeout of 4 s. With
 `LaunchSpec.mcp`, `--mcp-config <run_dir>/claude-mcp.json` holds `{"mcpServers": {<name>: {"type": "stdio", "command",
-"args", "env"}}}`, where `env` is the definition's plus the `ACTL_*` and `XDG_*` variables of the agent. Order of argv:
+"args", "env"}}}`, where `env` is the definition's plus the `ORBERAD_*` and `XDG_*` variables of the agent. Order of argv:
 `command args --settings F [--mcp-config M] [--tools Read,Grep,Glob --strict-mcp-config] [--model m] [--resume id] spec.args [-- prompt]`,
 where the bracket with `--tools` comes with `tools == "read"`: an allow-list, so a tool Claude Code adds later is not in
 it; the built-in tools are those three, and of MCP servers only core's own (none without `LaunchSpec.mcp`). Its
@@ -2184,10 +2184,10 @@ finished one leaves the list 10 min after its last write.
 ### 6.5 The fake harness and fake agent [available]
 
 `caps = {"hooks", "submit", "answer", "transcript", "questions"}`. The fake agent is a small terminal program shipped in
-the package (`python -m agentctl_core.harness.fake.agent`), used by tests, the demo mode and the fixture fleet. It
+the package (`python -m orberad.harness.fake.agent`), used by tests, the demo mode and the fixture fleet. It
 emits **Claude Code shaped** hook payloads by running the hook command, so the Claude mapping above is exercised.
 
-`launch`: `argv = [*selfcmd.module_argv("agentctl_core.harness.fake.agent"), "--key", key, "--hook", <json of
+`launch`: `argv = [*selfcmd.module_argv("orberad.harness.fake.agent"), "--key", key, "--hook", <json of
 hook_argv>, "--log", "<run_dir>/fake.jsonl", "--work-s", <settings.work_s>, ("--prompt", prompt), ("--mcp", <json of
 spec.mcp> when spec.mcp is not None)]`, `prompt_in_argv = True`. The argv comes from `kernel.selfcmd.module_argv`, so
 the fake agent also runs from the node archive.
@@ -2225,7 +2225,7 @@ and Enter. `submit` types the text and one Enter.
 
 ### 6.6 Contract suite [available]
 
-`agentctl_core.testing.harness_contract.HarnessContract` is a pytest base class. A subclass sets `harness` (an instance)
+`orberad.testing.harness_contract.HarnessContract` is a pytest base class. A subclass sets `harness` (an instance)
 and gets tests for the rules of 6.1 (launch purity and file safety, hook commands in the settings use `hook_argv`, on_hook
 total on garbage payloads, protected fields never set, unknown events give `None`). `live = True` additionally starts the
 agent on a real tmux server (`real_tmux` marker) and expects `SessionStart` to reach the record.
@@ -2238,7 +2238,7 @@ agent on a real tmux server (`real_tmux` marker) and expects `SessionStart` to r
 - *Launch*: `command args ["resume"] <one -c hooks.<Event>=... per event> -c hooks.state={...} [-c mcp_servers.<name>={...}]
   [-m model] spec.args [-- [id] [prompt]]`. Events: `SessionStart UserPromptSubmit PreToolUse PostToolUse
   PermissionRequest Stop Interrupt SessionEnd`. `hooks.state` carries the trusted hash of exactly these commands;
-  Codex's flag that skips hook trust is never used. The MCP server's `env` carries the `ACTL_*` and `XDG_*` variables.
+  Codex's flag that skips hook trust is never used. The MCP server's `env` carries the `ORBERAD_*` and `XDG_*` variables.
 - *Hooks*: `UserPromptSubmit` → `working`; `PreToolUse` of the question tool → `waiting_input` (a `Stop` without a last
   message then keeps it); other `PreToolUse` → `working`; `PermissionRequest` → `needs_permission`; `Stop` → `done`;
   `Interrupt` → `idle`; `SessionEnd` → `dead` (not for `clear` or `resume`).
@@ -2254,7 +2254,7 @@ agent on a real tmux server (`real_tmux` marker) and expects `SessionStart` to r
 
 - *Launch*: `command args --standalone [--session id] spec.args [--prompt=TEXT]`: each agent has a private server.
   `OPENCODE_CONFIG_CONTENT` (merged over the owner's config) names the plugin of this package, the model and the MCP
-  server. `ACTL_OC_HOOK`, `ACTL_OC_INBOX`, `ACTL_OC_REPLIES` and `ACTL_OC_SESSION` tell the plugin where to report.
+  server. `ORBERAD_OC_HOOK`, `ORBERAD_OC_INBOX`, `ORBERAD_OC_REPLIES` and `ORBERAD_OC_SESSION` tell the plugin where to report.
 - *Events*: the plugin passes session, permission, form and execution events to the hook entry. Events of child
   sessions never touch the agent's state, except a child's `permission.*` and `form.*` events, which the plugin reports
   with `child: true`: they show on the parent with the text prefixed `subagent: `, and the request id (`Permission.id`,
@@ -2306,12 +2306,12 @@ class PaneInfo:                                                           # tmux
 ```
 
 - Every command is `[tmux_bin, "-S", socket, "-u", ...]` (`-u` keeps non-ASCII text intact in a non-UTF-8 locale);
-  `tmux_bin` is the argument, else `ACTL_TMUX_BIN`, else `tmux`. `TMUX`, `TMUX_PANE` and `ACTL_AGENT` are removed from
+  `tmux_bin` is the argument, else `ORBERAD_TMUX_BIN`, else `tmux`. `TMUX`, `TMUX_PANE` and `ORBERAD_AGENT` are removed from
   the child environment. Missing binary: `TmuxError("tmux not found")`.
-- `default_server`: `[tmux] socket` from config or `paths.tmux_socket()`. The directory `/tmp/actl-<uid>` is created
+- `default_server`: `[tmux] socket` from config or `paths.tmux_socket()`. The directory `/tmp/orberad-<uid>` is created
   0700; if it exists it must be a real directory (not a symlink) owned by this uid with no group/other permission bits,
   else `TmuxError` explaining it. A socket path longer than 100 bytes is refused.
-- `new_window`: session names have `.`, `:`, `\` and non-printable characters replaced by `_` (empty becomes `actl`);
+- `new_window`: session names have `.`, `:`, `\` and non-printable characters replaced by `_` (empty becomes `orberad`);
   an existing session is targeted as `=<name>:` (exact match); `-d -P -F <format> -c <cwd> -n <name> -e K=V ...
   <argv...>`. The arguments are passed separately, which tmux executes directly; it would give a single one to its
   `default-shell`, so an argv of one element is run as `/bin/sh -c 'exec "$0"' <argv[0]>`. The whole tmux command,
@@ -2320,7 +2320,7 @@ class PaneInfo:                                                           # tmux
   match `[A-Za-z_][A-Za-z0-9_]*` and values must not contain NUL.
 - `capture`: `capture-pane -p [-e] [-J] -t <pane> -S -<lines>`; `-J` only when not on the alternate screen; size,
   alternate flag and cursor come from one `display-message -p` call.
-- `send_text`: literal text starts with `--`; a buffer is named `actl-<uuid4 hex>` and deleted in a `finally` when the
+- `send_text`: literal text starts with `--`; a buffer is named `orberad-<uuid4 hex>` and deleted in a `finally` when the
   paste fails.
 - Pane-targeted methods accept only `%<digits>` (an empty target would mean "the current pane"). With `server_pid`
   set, `panes()` and `pane()` show only that server's panes, `kill_pane` returns `False` for a pane of another server,
@@ -2446,7 +2446,7 @@ them without a copy: `denied(model: str) -> bool` says whether a glob of `[model
    so MCP, the command line inside an agent, `duplicate` and `handoff` alike); a harness without the cap then refuses,
    saying so, and a caller whose record is not found changes nothing. Reviving an agent keeps that agent's own `tools`,
    and a reading agent can still message others under the usual rails. `hosts.route.start` refuses `"read"` towards a
-   machine that has not reported an interface of at least 1.5 (`unsupported`, "update actl there"), as an older core
+   machine that has not reported an interface of at least 1.5 (`unsupported`, "update orberad there"), as an older core
    would drop the field and start a full agent; and `hosts.route.duplicate`/`handoff` of an agent on another machine
    asked by a reading agent are refused unless that agent's record says `"read"` too (`rails.check_remote_tools`; a
    record without the field has every tool).
@@ -2472,9 +2472,9 @@ them without a copy: `denied(model: str) -> bool` says whether a glob of `[model
    `("/bin/sh", "<run_dir>/launch.sh")`; `env` is exported by that script, so that no value shows on a command line, and
    `again` replaces the files of an earlier launch (revive). A harness with `prompt_in_argv = False` cannot take a first
    prompt: `HarnessError`.
-   `LaunchSpec.mcp` is `{"name": "actl", "command": selfcmd.actl_argv("mcp"), "env": {}}` when
-   `agentctl_core.mcp.server` can be found (`importlib.util.find_spec`) and config `[agents] mcp` is true; else `None`.
-7. tmux: `new_window(session=spec.tmux_session or "actl-" + project, cwd, <that command>, env={},
+   `LaunchSpec.mcp` is `{"name": "orberad", "command": selfcmd.orberad_argv("mcp"), "env": {}}` when
+   `orberad.mcp.server` can be found (`importlib.util.find_spec`) and config `[agents] mcp` is true; else `None`.
+7. tmux: `new_window(session=spec.tmux_session or "orberad-" + project, cwd, <that command>, env={},
    name=launch.window_name or "<kind>:<basename>")`; the record gets `tmux` (`TmuxLoc`) and `pid` (the pane pid,
    which is the harness itself because of the `exec`).
 8. Any failure after step 4 removes the record (no tombstone) and the run dir, then re-raises; nothing is journaled
@@ -2502,7 +2502,7 @@ accepts up to 100 000 characters.
    `@<prefix>:<id>` tokens of the whole text as it was written (before the cut; since 1.14 before `core.refs` added its
    data, so a token inside a resolver's own data is not listed: the web passes that text as `typed`) whose prefix a `core.refs` item registered, in order, each
    once, at most 20 (`agents.send.refs_in`).
-   When the acting `Actor` names an agent (MCP `fleet_send`, an agent's `actl send` or `put`), the data also has
+   When the acting `Actor` names an agent (MCP `fleet_send`, an agent's `orberad send` or `put`), the data also has
    `"from": "<host>/<key>"` (the sender's ref, as the stamp says) and `"hop": n` (1 to 3); a person's send, and one of
    an agent not known to its machine (stamp `from=unknown`), carries neither. Both come from the `Actor` alone, never
    from the text or a request body (`agents.stamp.sender`): an agent of this machine counts its hop from its record, a
@@ -2584,7 +2584,7 @@ identity, neither copied nor pickled, used once) for exactly that agent, whose c
 then), and an actor that names no agent. With any other action a tap changes nothing.
 
 **A person of another machine** (since 1.17). All that the asked machine sees of such a request is the command line
-`actl node call`, so it looks what is above it. `rails.relay_state(pid=None, *, proc=Path("/proc"))` is the one
+`orberad node call`, so it looks what is above it. `rails.relay_state(pid=None, *, proc=Path("/proc"))` is the one
 function that walks the ancestors for this; it needs `/proc` and gives, from the parent upwards:
 
 | state | when |
@@ -2604,17 +2604,17 @@ actor that `inside_agent` or the request names as an agent stays one. `rails.rel
 a person reads instead, `agent=True` the one for an agent. The table is in
 [hosts.md](hosts.md#who-may-answer-from-another-machine). This guard stops a request that only *states* a person or an
 agent; it does not hold a program of the same user that changes core's files or config, runs core's code changed or in an
-environment of its own making (`XDG_CONFIG_HOME`, `ACTL_HOME`, `PYTHONPATH`, `ACTL_AGENT`, a false `/proc`), or runs a
+environment of its own making (`XDG_CONFIG_HOME`, `ORBERAD_HOME`, `PYTHONPATH`, `ORBERAD_AGENT`, a false `/proc`), or runs a
 command where `cli_actor` sees no agent. The stand-in ssh of the tests (`testing/relaymark`) answers `ssh` in its place;
-it is neither in the wheel nor in the node archive, so an installed `actl` does not bring it.
+it is neither in the wheel nor in the node archive, so an installed `orberad` does not bring it.
 
 A refusal `inside_agent` that another agent might not have got (`kill`, `delete`, `name`, `outbox_publish`) has `extra`
 `{"by_ref": true}` (since 1.17).
 
 `cli_actor` gives `Actor("cli", human=True)` outside agents and
-`Actor("cli", human=False, agent=<ref>)` inside one: `ACTL_AGENT` set, or an ancestor process (up to 8 levels, read
+`Actor("cli", human=False, agent=<ref>)` inside one: `ORBERAD_AGENT` set, or an ancestor process (up to 8 levels, read
 from `/proc` where available; both take the keyword `proc: Path = Path("/proc")` as a test seam) whose command is a
-known harness (`claude`, `codex`, `opencode`); the agent ref is then `"<host>/<ACTL_AGENT>"` or `"unknown"`.
+known harness (`claude`, `codex`, `opencode`); the agent ref is then `"<host>/<ORBERAD_AGENT>"` or `"unknown"`.
 
 `set_user_fields` maps each field to a rails action: `pinned` → `pin`, `tags` and `label` → `label`, `seen_at` →
 `seen`, `mark` → `mark`, `name` → `name`, `dismissed` → `dismiss`. `dismissed` takes `True` or `None`, is stored as
@@ -2622,17 +2622,17 @@ known harness (`claude`, `codex`, `opencode`); the agent ref is then `"<host>/<A
 
 **Labels an agent may set** (`rails.check_labels(spec)`, in `agents.start` and before a start is relayed). Plugins read `origin` and `refs`, so a start whose actor names an agent (`"unknown"` too) is refused
 `inside_agent` when it sets a ref, or an origin other than `user`, `mcp`, `web`, `handoff` or `duplicate`. This holds for
-`actl new`, the MCP tools, `duplicate`, `handoff`, the node op `start` and `StartSpec` alike. A command line that is not
+`orberad new`, the MCP tools, `duplicate`, `handoff`, the node op `start` and `StartSpec` alike. A command line that is not
 inside an agent keeps both (an outside scheduler labels its runs so). A plugin's code that acts for an agent is
-excepted: the plugin of `actor.surface` `plugin:<id>`, and every package `actl_<id>` among the callers, may set the
+excepted: the plugin of `actor.surface` `plugin:<id>`, and every package `orberad_<id>` among the callers, may set the
 origin and ref keys of its own namespace (its id, or the id followed by `_` or `-` and more, `-` and `_` alike:
 `runner`, `runner_run`), and ref keys in no installed plugin's namespace (disabled plugins are installed). A plugin that
 starts an agent from a thread of its own names itself with its surface: its package is not among the callers there. The
-machine that relays a start does this check, the other one does not repeat it; an agent that runs `actl node call start`
+machine that relays a start does this check, the other one does not repeat it; an agent that runs `orberad node call start`
 itself is checked where it runs. None of this holds against a process of the same user that writes the records itself.
 
 Every ref is refused, not only those of installed plugins: a plugin installed later would read what an agent wrote
-before. So a harmless tag (`actl new --ref my-tag=7`) is refused inside an agent too; a program that tags its starts,
+before. So a harmless tag (`orberad new --ref my-tag=7`) is refused inside an agent too; a program that tags its starts,
 such as an assistant or a scheduler, runs outside any agent or is a plugin. The refusal says so.
 
 **What a record proves.** Nothing here is a signature: a same-user process can write any record. The table is what
@@ -2642,16 +2642,16 @@ core's own surfaces keep.
 |---|---|---|
 | `started_by` | core, once, at the start, from the acting actor; never a client, `StartSpec`, `x` or `set_user_fields` | `"person"` (a signed-in device's click or key in the web of this machine) and your own `"plugin:<id>"` may carry rights, together with your own store, on a record of this machine. `"cli"`, `"agent"`, `"unknown"` and `""` carry none |
 | `origin`, `refs` | the starting surface or plugin; not an agent, except as above; a command line outside agents, so anything that hides where it runs | display and finding; never a right |
-| `spawned_by` | core: the acting agent, as `ACTL_AGENT` names it, which a process can set to another agent's key | whom an agent may kill or delete (the rails). `None` is not "a person" |
+| `spawned_by` | core: the acting agent, as `ORBERAD_AGENT` names it, which a process can set to another agent's key | whom an agent may kill or delete (the rails). `None` is not "a person" |
 | `handoff_from`, `handoff_to`, `duplicate_of` | core, at a handoff or duplicate, which any agent may ask for | links only: no right travels to a successor |
 
 `rails.started_by(actor)`: a surface `plugin:<id>` gives that; else an actor that names an agent gives `"agent"`
 (`"unknown"` when nobody can name it); else `cli` gives `"cli"` (not seen inside an agent, which proves no person); else
 `web` with `human` and a device gives `"person"`; anything else `"unknown"`. A start, handoff or duplicate that another
 machine relays is `"agent"` or `"unknown"` when its actor names an agent, else always `"cli"`, also for a person's click or
-a plugin there: what this machine sees is the command line `actl node call`, which any process can run with any request.
+a plugin there: what this machine sees is the command line `orberad node call`, which any process can run with any request.
 So a plugin that starts an agent on another machine keeps the ref in its own store. The card of another machine's agent
-shows what that machine says. A process that hides where it runs (`setsid`, no `ACTL_AGENT`) gets `"cli"` and nothing
+shows what that machine says. A process that hides where it runs (`setsid`, no `ORBERAD_AGENT`) gets `"cli"` and nothing
 better by any command; it could pair a device of its own, as every process of the account can. `handoff` and `duplicate` take `refs`, `origin`, `spawned_by` and `started_by` from the acting caller,
 never from the source; only `tools` is the source's (a successor of a `"read"` agent is `"read"`).
 
@@ -2804,8 +2804,8 @@ set to a short text; such a host is listed as down with status `config` and neve
 wins, the next are skipped and journaled. A `hosts` value that is not a list of tables gives the own host alone and one
 journal event `hosts.config`.
 
-`DEFAULT_NODE = ("sh", "-c", NODE_SH, "actl")` with
-`NODE_SH = 'PATH="$HOME/.local/bin:$PATH"; if command -v actl >/dev/null 2>&1; then exec actl "$@"; elif [ -f .local/share/actl/node.pyz ]; then exec python3 .local/share/actl/node.pyz "$@"; else exit 127; fi'`.
+`DEFAULT_NODE = ("sh", "-c", NODE_SH, "orberad")` with
+`NODE_SH = 'PATH="$HOME/.local/bin:$PATH"; if command -v orberad >/dev/null 2>&1; then exec orberad "$@"; elif [ -f .local/share/orberad/node.pyz ]; then exec python3 .local/share/orberad/node.pyz "$@"; else exit 127; fi'`.
 So a machine with a normal installation needs no set-up; exit 127 is state `missing`. `hosts.setup.plan` accepts this
 default; its second command shows the archive call.
 
@@ -2815,12 +2815,12 @@ default; its second command shows the archive call.
 {"v": 1, "op": "dump", "from": "box1", "payload": {"dead": true, "actor": {"surface": "cli", "human": true, "agent": null, "role": "owner"}}}
 ```
 
-Answer: the last line on stdout that starts with `ACTL-NODE `; the protocol number comes next, then one JSON object.
+Answer: the last line on stdout that starts with `ORBERAD-NODE `; the protocol number comes next, then one JSON object.
 Everything before it is ignored, such as a login banner or motd.
 
 ```
-ACTL-NODE 1 {"ok": true, "host": "box2", "version": "0.1.0", "result": {...}}
-ACTL-NODE 1 {"ok": false, "host": "box2", "version": "0.1.0", "error": {"code": "not_found", "text": "no agent 'k3x9'", "extra": {}}}
+ORBERAD-NODE 1 {"ok": true, "host": "box2", "version": "0.1.0", "result": {...}}
+ORBERAD-NODE 1 {"ok": false, "host": "box2", "version": "0.1.0", "error": {"code": "not_found", "text": "no agent 'k3x9'", "extra": {}}}
 ```
 
 - **`payload["actor"]`**: the acting `Actor` with keys `surface human agent role` and, on a message to
@@ -2845,7 +2845,7 @@ ACTL-NODE 1 {"ok": false, "host": "box2", "version": "0.1.0", "error": {"code": 
   name; anything doubtful gives the read-only actor above.
 - **Error codes** are the `code` of the error classes (4.3), decoded back by `hosts.protocol.error_from`: `not_found`,
   `ambiguous` (with `candidates`, at most 20), `conflict` (with `current`), `rate` (with `retry_after`), a key of
-  `REFUSED_CODES` (with filtered `extra`), `tmux`, `harness`, `version`, anything else a plain `ActlError` naming the
+  `REFUSED_CODES` (with filtered `extra`), `tmux`, `harness`, `version`, anything else a plain `OrberadError` naming the
   host. Error text is redacted, one line and capped at 500 characters; `extra` keeps at most 10 keys matching
   `^[a-z_]{1,30}$` with scalar values (strings capped at 200).
 - **Host states** (`extra["status"]` of the refusal, and `HostRow.x["status"]`): `ok`; `unreachable` (ssh exit 255
@@ -2860,7 +2860,7 @@ ACTL-NODE 1 {"ok": false, "host": "box2", "version": "0.1.0", "error": {"code": 
   at least it for a longer one; the routes give `start`, `handoff` and `duplicate` 60 s. A host whose last poll failed
   or whose last call timed out is refused at once (`host_down` with that status) until its back-off ends. A wait another
   machine asks for (`retry_after`) is kept within 1-86400 s. `Ssh.argv` quotes every remote word with `shlex.quote`,
-  puts `--` before the destination and rechecks the destination against the 3.1 regex. `ACTL_SSH_BIN` selects the ssh
+  puts `--` before the destination and rechecks the destination against the 3.1 regex. `ORBERAD_SSH_BIN` selects the ssh
   program (default `ssh`).
 - **Ops** (besides `actor` and `from`; `ref` is always `host/key` of the node itself):
 
@@ -2902,10 +2902,10 @@ Since 1.16 `answer` may hold `shown` (the digest, 8.3) and `channel`: then it is
 from a linked chat, with the actor `plugin:<owner>`, `human: false`. It is refused `human_only` unless all hold: the
 actor names no agent, its surface is the channel's owner, the config files of *this* machine list the channel in
 `[agents] answer_from`, and `rails.believed(relay())` (since 1.17, the rule for people: `over_ssh`, or the setting;
-otherwise every process here could run `actl node call act` under a plugin's name). A request refused for that last
-reason says `rails.relay_refusal(...)`, which the chat shows. The digest and `whole` are checked here, under this machine's lock. Only `actl node call` can carry
+otherwise every process here could run `orberad node call act` under a plugin's name). A request refused for that last
+reason says `rails.relay_refusal(...)`, which the chat shows. The digest and `whole` are checked here, under this machine's lock. Only `orberad node call` can carry
 such a request: a handler called inside a process refuses it. An older node ignores both fields and finds no person,
-which the sender reports as `unsupported`, "update actl on <host>". The link is checked for the last time before the
+which the sender reports as `unsupported`, "update orberad on <host>". The link is checked for the last time before the
 request leaves: a revoke while it is on its way to another machine comes too late for that one answer.
 
 `act` actions are `send` (`text`, `expect_since`, `enter`, `force`, `typed`: since 1.14 the message as written when
@@ -2933,10 +2933,10 @@ poll started before a `touch` is discarded when it ends. `asked_at` is when the 
 at `since` or later and returns those that gave none. A write on another machine is put into the cache as that machine
 answered it (`remember(rec)`, unless a newer `rev` is there; `drop(host, keys)` after a delete), so the next listing
 shows it without waiting for a poll. An answer whose `host` is not the inventory name is
-`garbled`, with a text naming the host name to set there (`actl hosts check` says the same). A hostile answer is
+`garbled`, with a text naming the host name to set there (`orberad hosts check` says the same). A hostile answer is
 data: records of another host are dropped; more than 2000 records are cut; a record that does not decode, has an invalid key, unknown
 state, repeated key or lone surrogate is skipped and counted in `bad`; long strings are capped; an unknown error code
-is a plain `ActlError`; extra error keys are filtered. `Fleet.rev` changes only when cards or hosts change, never
+is a plain `OrberadError`; extra error keys are filtered. `Fleet.rev` changes only when cards or hosts change, never
 because time passes. `HostRow.x["status"]` is one of `local`, `ok`, `unreachable`, `timeout`, `missing`, `version`,
 `garbled`, `config`, `off`, `unpolled`; `HostRow.x["bad"]` is present when records were skipped. Agentless panes keep
 the `state_since` they were first seen with, so `rev` does not move at every poll.
@@ -2980,8 +2980,8 @@ type names are the same dataclasses; `tool_output` stays a plain dict); a missin
 `delete_dead` believe a node only about its own records: an answer naming another machine is ignored (`partial` /
 `host_down`), and more than `REFS_MAX` refs or records are sent in chunks. A missing lifecycle
 function is `Refused("planned")`; an error inside one that exists is not. `handoff_preview` answers `{"preview": ...}`
-(across hosts `planned` while the lifecycle function is missing). A node that runs an older actl answers an op this
-build added with `unsupported`; the text says `update actl on <host>`. The new fields of old ops (`fit`, `around`,
+(across hosts `planned` while the lifecycle function is missing). A node that runs an older Orberad answers an op this
+build added with `unsupported`; the text says `update orberad on <host>`. The new fields of old ops (`fit`, `around`,
 `attachments`, `delete`'s `expect_since`) are ignored by an older node without saying so. `complete_dir` and
 `start_options` send the owner actor `Actor("web")`; whoever calls them must already have checked that the caller is
 the owner.
@@ -2996,16 +2996,16 @@ skipped as `stale`; a protocol-version failure is `old version`, any other error
 `agents.delete` and reports `eligible`/`deleted` per item.
 
 **Setup and the node archive.** `hosts.setup.build(dest_dir) -> Path` writes `node.pyz` (ZIP_DEFLATED) with
-`__main__.py` and every `*.py` under the installed `agentctl_core` package, sorted, leaving out the subpackages
+`__main__.py` and every `*.py` under the installed `orberad` package, sorted, leaving out the subpackages
 `EXCLUDE = ("web", "auth", "tui", "testing", "cli")` and `__pycache__`. Every entry uses a fixed `ZipInfo` date
 `(1980, 1, 1, 0, 0, 0)`, so the same source gives the same bytes; over `ARCHIVE_MAX = 4 MiB` is `bad_request`. The
-archive's `__main__.py` is valid on old Python versions; below 3.11 it prints an `ACTL-NODE 1` error answer with code
+archive's `__main__.py` is valid on old Python versions; below 3.11 it prints an `ORBERAD-NODE 1` error answer with code
 `version` and text "Python 3.11 or newer is needed" for `node call ...` (and exits 1 for `mcp`).
 `plan(host, *, work) -> SetupPlan` accepts only a non-local host with `mode == "node"`, `transport == "ssh"` and the
 default node; its `commands` show the install script (`INSTALL`, a constant script that writes
-`.local/share/actl/node.pyz` atomically with umask 077) and the `node call info` check. `run(plan, *, yes)` refuses
+`.local/share/orberad/node.pyz` atomically with umask 077) and the `node call info` check. `run(plan, *, yes)` refuses
 without `yes` (`confirm_required`), sends the archive over the transport with a 60 s time-out, then calls `node.call`
-`info` and returns `{"host", "path", "version", "python"}`. `actl hosts setup` shows the commands and asks before
+`info` and returns `{"host", "path", "version", "python"}`. `orberad hosts setup` shows the commands and asks before
 `setup.run` installs it.
 
 **Agentless hosts.** `hosts.agentless.panes(conf, *, timeout=10)`, `capture(conf, pane_id, *, lines=200, ansi=False)`,
@@ -3100,7 +3100,7 @@ machine, as `Actor("core", human=False)`. `forget(refs)` removes the stored assi
 expect_since=None)` calls `route.delete` and forgets the returned ref; `delete_dead(refs, *, actor, dry_run=False)`
 forgets the refs whose result has `deleted=True` (not on a dry run); `handoff(ref, spec, *, actor)` and `duplicate(ref,
 spec, *, actor)` resolve the source, call `route.handoff` / `route.duplicate` and `follow` the new agent. A group failure
-never fails the operation that already happened: `ActlError` is logged at debug level (`actl.groups`). A kept move to
+never fails the operation that already happened: `OrberadError` is logged at debug level (`orberad.groups`). A kept move to
 the hub is enough; a project change refused while the hub is away is dropped and gc repairs it. Through
 `groups.hub.apply_after(op, actor, args, *, look_up)` a hub that failed within 30 s is not asked again (`set` is
 kept at once, anything else dropped), and `forget` sends its refs unresolved (`look_up=False`): a delete, handoff or
@@ -3126,12 +3126,12 @@ member never seen and never assigned is counted from the first time it is missin
 `groups.store.gc(fleet.snapshot(all=True), now=...)`), `groups-replay` (every 30 s, only while moves are queued:
 `groups.hub.view()`, which replays unless a call failed within 30 s), and `sweep-gc` (every 3600 s, this
 machine: `groups.lineage.forget(hosts.sweep.gc(now=...))`, so deleted records leave their groups at once). A worker that meets a down machine logs at debug level and never raises for an
-`ActlError`. There is no separate fleet poller: `sse-reconcile` (every 5 s, `when="watched"`) polls through
+`OrberadError`. There is no separate fleet poller: `sse-reconcile` (every 5 s, `when="watched"`) polls through
 `backend.fleet()`.
 
 ### 9.4 MCP server [available]
 
-`actl mcp` is a small stdio JSON-RPC MCP server (`agentctl_core.mcp.server`), booted lightly (4.8). It speaks MCP
+`orberad mcp` is a small stdio JSON-RPC MCP server (`orberad.mcp.server`), booted lightly (4.8). It speaks MCP
 `2026-07-28` (no handshake, `server/discover`, `_meta` versions) and the four handshake revisions `2025-11-25`,
 `2025-06-18`, `2025-03-26` and `2024-11-05`. Published protocol facts win where they differ from older tables:
 `2026-07-28` has no `ping` or `initialize` (with modern `_meta` they answer `-32601`; without it they work as
@@ -3148,13 +3148,13 @@ values that fail the schema stay `isError` tool results so the model can correct
   thread, at most 8 at once (more wait), answers are written under one lock, other methods are answered at once;
   `notifications/cancelled` for a running request suppresses its answer and wakes a `fleet_wait`; after EOF the server
   exits within 2 s even while a wait runs. Only protocol messages reach stdout (4.8).
-- **Identity.** `Caller(actor, ref, record, cancelled)`; `ACTL_AGENT` with an existing record is the identity (no
+- **Identity.** `Caller(actor, ref, record, cancelled)`; `ORBERAD_AGENT` with an existing record is the identity (no
   ancestor check; a harness may run MCP servers outside the pane's process tree); an agent of kind `tmux` never is a
   caller; an unknown caller has `actor = Actor("mcp", human=False, agent="unknown")`. `McpTool.handler` receives this
   `Caller`, not an `Actor` (4.8, 17).
-- **Stamps and hops.** A message carries `[actl-message from={ref} hop={hop}/3]` as its first line; `MAX_HOPS = 3`.
+- **Stamps and hops.** A message carries `[orberad-message from={ref} hop={hop}/3]` as its first line; `MAX_HOPS = 3`.
   Hop 4 is refused (`hop_limit`). A person typing resets the count; a forged stamp typed by a person only raises the
-  hop count. `agents.stamp` writes it for `fleet_send` and for `actl send` and `actl put` run by an agent (an agent
+  hop count. `agents.stamp` writes it for `fleet_send` and for `orberad send` and `orberad put` run by an agent (an agent
   without a record is `unknown`). Text is 1-4000 characters, control characters removed except newline and tab.
   `model.stamp` holds the line and its parser (`parse(text) -> Stamp(sender, hop, text) | None`, `text_of`,
   `senders`), the web page `kernel/stamp.js` the same (`unstamp`, `fromWords`); only a stamp at the very start
@@ -3216,8 +3216,8 @@ agent; the machine that owns the record still applies the kill rail with the rec
 `core.mcp_tools` are installed beside the core ones; a tool whose name is taken or whose schema is not an object is
 left out and reported on stderr.
 
-`LaunchSpec.mcp` (3.5) is `{"name": "actl", "command": kernel.selfcmd.actl_argv("mcp"), "env": {}}`; the harnesses add
-`ACTL_AGENT`, `ACTL_HOST_NAME`, `ACTL_HOME` and `XDG_*`. `fleet_wait`'s default `timeout_s` is 50 because some
+`LaunchSpec.mcp` (3.5) is `{"name": "orberad", "command": kernel.selfcmd.orberad_argv("mcp"), "env": {}}`; the harnesses add
+`ORBERAD_AGENT`, `ORBERAD_HOST_NAME`, `ORBERAD_HOME` and `XDG_*`. `fleet_wait`'s default `timeout_s` is 50 because some
 harnesses end a tool call after 60 s.
 
 ### 9.5 Timeline [available]
@@ -3301,7 +3301,7 @@ only core issues sessions and cookies.
 ### 10.1 Types [available]
 
 ```python
-# file: src/agentctl_core/auth/types.py
+# file: src/orberad/auth/types.py
 from __future__ import annotations
 
 from collections.abc import Mapping
@@ -3426,7 +3426,7 @@ A provider may also have the optional attribute `sso: bool` (missing = `False`).
 a person signed in at a single sign-on service in front of it (a reverse proxy login such as Authelia, Authentik or
 Cloudflare Access). A *listed* identity (10.4) of a registered provider (a disabled plugin's provider is not registered)
 counts in `Enrolled.sso` when the provider's `kind` is `redirect` or its `sso` is `True`, else in `Enrolled.identities`
-when its kind is `ambient` (`auth.login.counted_as(provider) -> "sso" | "identities" | None`); the start-up check, `actl
+when its kind is `ambient` (`auth.login.counted_as(provider) -> "sso" | "identities" | None`); the start-up check, `orberad
 login remove` and the removal routes count the same way, so removing the last such identity on a public server is
 `Refused("last_method")`. `sso` changes nothing else: an ambient provider with it still gives no step-up proof, and its
 revoked devices stay blocked. The built-in Tailscale provider never sets it.
@@ -3477,10 +3477,10 @@ class LinkStore(SessionStore):
     def fresh(self, device_id: str, *, method: str, subject: str | None = None) -> Device | None  # writes nothing
     def use(self, device_id: str, *, method: str, subject: str) -> Device | None  # fresh, and touched or expired
 
-def cookie_name(instance: str, secure: bool) -> str          # "__Host-actl_<instance>" | "actl_<instance>"
+def cookie_name(instance: str, secure: bool) -> str          # "__Host-orberad_<instance>" | "orberad_<instance>"
 def set_cookie(name: str, token: str, *, secure: bool, max_age: int) -> str   # Set-Cookie header value
 def clear_cookie(name: str, *, secure: bool) -> str
-def marker_name(instance: str, secure: bool) -> str            # "__Host-actl_out_<instance>" | "actl_out_<instance>"
+def marker_name(instance: str, secure: bool) -> str            # "__Host-orberad_out_<instance>" | "orberad_out_<instance>"
 ```
 
 - Token: `secrets.token_urlsafe(32)` (256 bits). Only `sha256(token)` hex is stored. A token longer than 200 characters
@@ -3613,7 +3613,7 @@ does not count it, and no login provider may have an id that starts with `channe
 exists; password: one is set; other providers: at least one identity of theirs is listed) and may carry `totp: bool`
 for `password` and `auto: bool` for an ambient provider (true unless `signed_out`, i.e. the request carried the
 signed-out marker cookie). The login page offers only methods that are enrolled, or `offered: true`: nobody is listed, and
-`actl web login try PROVIDER` asked for the button within the last 10 minutes (`auto` is then false; refused once an identity is listed). An offer lets nobody
+`orberad web login try PROVIDER` asked for the button within the last 10 minutes (`auto` is then false; refused once an identity is listed). An offer lets nobody
 in: the sign-in is refused as `not_owner`, and its audit line names the subject to list. The page tries every ambient
 method with `ok` and `auto` in turn; the first that answers `new_machine` is the one it asks to confirm. Before
 `begin`, `login` and `step_up`, core calls `provider.available(ctx)` and refuses with `Denied("unavailable")` when it
@@ -3624,15 +3624,15 @@ while its identity is still listed. `step_up` refuses a viewer device (`Denied("
 the new device (10.7); an ambient login never does. `enrol` calls `provider.enrol` and lists the returned subject in
 `identities.json` with `by`. `remove` calls `provider.forget`, removes the listing and revokes the devices that signed
 in with that subject (`revoke_where`, reason `method_removed`) except `keep`; the caller checks the exposure first
-(`last_method`). `step_up` takes `method` `"code"` (a code from `actl web login code`) or a provider id; a provider proof
+(`last_method`). `step_up` takes `method` `"code"` (a code from `orberad web login code`) or a provider id; a provider proof
 must be an identity listed as the owner's and from a provider not of kind `ambient`.
 
 ### 10.5 CSRF, rate limits, audit [available]
 
 ```python
 # auth.csrf
-HEADER = "x-actl-csrf"
-def token_for(session_token: str) -> str          # hmac_sha256(key=sha256(token).digest(), msg=b"actl-csrf").hexdigest()[:32]
+HEADER = "x-orberad-csrf"
+def token_for(session_token: str) -> str          # hmac_sha256(key=sha256(token).digest(), msg=b"orberad-csrf").hexdigest()[:32]
 def check(*, method: str, headers: Mapping[str, str], session_token: str | None, origin: str) -> None   # raises Denied
 
 # auth.ratelimit
@@ -3676,7 +3676,7 @@ class Audit:
   request (a command). The action is `x.<owner>.<action>` (`action`: `[a-z0-9][a-z0-9_.-]{0,59}`, `outcome`: `ok`,
   `error` or `denied`; else `ValueError`), so a plugin's line cannot pass for core's or another plugin's. Who acted is
   core's to say: in a command line `surface` is `cli`, or `agent` when an agent runs it; in the web server it is
-  `plugin:<owner>`, also inside a request. `device`, `address` and `args` are null. `actl mcp` and `actl node call` load
+  `plugin:<owner>`, also inside a request. `device`, `address` and `args` are null. `orberad mcp` and `orberad node call` load
   no login code and write no line; the call does nothing there.
 - Since 1.16 the audit also has core's `channel.code`, `channel.link`, `channel.unlink`, `channel.refused` and
   `agent.answer` (10.11).
@@ -3731,7 +3731,7 @@ class Problem:
     text: str                         # what is wrong, one sentence
     fix: str                          # what to do: commands or config lines, may span lines
 
-class ExposureError(ActlError):       # code "config"; .problems: list[Problem]
+class ExposureError(OrberadError):       # code "config"; .problems: list[Problem]
 def parse_listen(entry: Mapping[str, Any], *, own_uid: int) -> ListenSpec          # raises ExposureError
 def address_class(host: str, tailnet_ips: Collection[str]) -> str
 def url_class(public_url: str, tailnet_ips: Collection[str], magic_suffix: str = "") -> str
@@ -3767,7 +3767,7 @@ public. **Effective class**: the most exposed of every listener class and `url_c
 |---|---|
 | `bad_entry` | malformed address, port outside 1-65535 (0 allowed only through `--port 0` in tests), unix path not absolute or ≥ 104 bytes, unknown key, value of the wrong type, `proxy_hops` < 1 |
 | `hostname` | a TCP host that is neither an IP literal nor `localhost` |
-| `identity_header` | an `identity_headers` name that never reaches a provider: not one that names the client or the user (`auth.exposure.claims_identity`), or `forwarded`, `x-real-ip`, `x-forwarded-*`, `x-actl-proxy-secret`, `tailscale-funnel-request` |
+| `identity_header` | an `identity_headers` name that never reaches a provider: not one that names the client or the user (`auth.exposure.claims_identity`), or `forwarded`, `x-real-ip`, `x-forwarded-*`, `x-orberad-proxy-secret`, `tailscale-funnel-request` |
 | `trust_unknown` | trust not `none`/`tailscale`/`proxy` |
 | `own_uid` | `peers` contains the owner's own uid (checked with trust `tailscale`, default included, and wherever `peers` is written) |
 | `tls_pair` | only one of `tls_cert`/`tls_key` |
@@ -3808,11 +3808,11 @@ and `refusal()` on stderr, or, with `--setup` and `setup_possible`, starts setup
 while the server runs. Removing a sign-in method (CLI or web) that would make `check` fail is refused with
 `Refused("last_method", ...)` naming what to add first; the web uses the running plan, the CLI the stricter of the
 plan of the current config and the class a running server reports in `web.json` (`"exposure"`, `"public_url"`), so a
-config edited since the start cannot hide the running exposure. `ACTL_*` variables do not change listeners;
+config edited since the start cannot hide the running exposure. `ORBERAD_*` variables do not change listeners;
 `--port` changes only the first TCP listener's port, never its class. When counting the enrolled methods fails,
 nothing counts as enrolled: the server refuses to start.
 
-When a listener's server ends without having been asked to, `actl web serve` stops the others, says so in one line on
+When a listener's server ends without having been asked to, `orberad web serve` stops the others, says so in one line on
 stderr and exits 1.
 
 ### 10.7 Step-up [available]
@@ -3832,7 +3832,7 @@ File: `{"v":1,"rev":n,"proofs":{"<device id>":{"until":float,"method":str}},"cod
 "fails":[float],"locked_until":float|null}`; expired proofs and codes are dropped on every write. A route with
 `Policy.step_up` answers a device without a fresh proof `403 {"error": "confirm it is you", "code": "step_up",
 "methods": [...], "window": seconds}` (`LoginService.step_up_methods`; `window`: how long a proof lasts). Proofs: a passkey assertion or a password (with its
-authenticator code when on) through `POST /api/login/step-up`, a code from `actl web login code`, and the first
+authenticator code when on) through `POST /api/login/step-up`, a code from `orberad web login code`, and the first
 `web.session.step_up_s` (at least 60) seconds after a pairing or a non-ambient login. An ambient (Tailscale) login is never a proof:
 a person who signs in only with Tailscale confirms with a code from the host, or does the change on the host.
 Revoking a device forgets its proof. Routes with `step_up`: `POST /api/pair`, `POST /api/channels/{id}/code`, `POST /api/login/{provider}/enrol/begin`,
@@ -3860,10 +3860,10 @@ class SetupState:
     def finish(self) -> None                   # after the first enrolment: state done, token dropped
     def tick(self) -> str                      # moves waiting/paired to expired after `until`; returns the state
 
-def setup_cookie_name(instance: str, secure: bool) -> str   # "__Host-actl_setup_<instance>" | "actl_setup_<instance>"
+def setup_cookie_name(instance: str, secure: bool) -> str   # "__Host-orberad_setup_<instance>" | "orberad_setup_<instance>"
 ```
 
-`actl web serve --setup` starts setup mode when the exposure check fails only for `no_method` and every listener is a
+`orberad web serve --setup` starts setup mode when the exposure check fails only for `no_method` and every listener is a
 unix socket or loopback (`setup_possible`); otherwise it refuses as without `--setup`, or starts normally when the check
 passes (saying so on stderr). In setup mode every route whose policy lacks `setup_ok` answers `503 {"code": "setup"}`. Routes with
 `setup_ok`: `GET /login`, the static files, `GET /login/state`, `POST /login/setup`,
@@ -3871,7 +3871,7 @@ passes (saying so on stderr). In setup mode every route whose policy lacks `setu
 device is its pairing). In setup a passkey may be enrolled only on an origin whose host is the `public_url` host (a
 fitting passkey, 10.6), so that setup always ends with a method that counts; `/login/state` lists `passkey` in
 `setup.allowed` only there, and the enrol routes refuse it elsewhere (`Refused("bad_request", "a passkey made here
-would not count for <host>")`). The setup cookie (`actl_setup_<instance>`, `__Host-` on https, HttpOnly, SameSite=Strict, 15
+would not count for <host>")`). The setup cookie (`orberad_setup_<instance>`, `__Host-` on https, HttpOnly, SameSite=Strict, 15
 min) is read only on `setup_ok` routes while setup is active; in setup mode ordinary device cookies are ignored on
 every route, so only the setup browser acts. The setup code works once; `pairing.MAX_FAILS` (100) wrong codes end
 setup mode and the process (exit 3); the `pair` and `pairfail` rates per address apply as for pairing. A second browser cannot pair (the code is used up). The first successful enrolment ends
@@ -3929,7 +3929,7 @@ read:
 | `tailscale`, unix, other peer | none: handled exactly as trust `none` | `unix` | as trust `none` | none |
 | `tailscale`, TCP (direct path) | the socket is on this machine's tailnet address with TLS, and the peer is not that same address (a local process would be looked up as the owner; otherwise trust `none`) | socket peer IP; port in `LoginContext.client_port` | `https://<Host>` for the listener's address or `public_url` | none (identity from `whois` of peer IP and port) |
 | `proxy`, unix | the socket's directory is the owner's and not writable by group or others (checked at bind; `group` may read) | `X-Forwarded-For` entry `proxy_hops` from the end | `public_url` (when `Host` or `X-Forwarded-Host` equals its host; else 421) | the names in `identity_headers` |
-| `proxy`, TCP | socket peer in `proxy_peers` **and** one `X-Actl-Proxy-Secret` equal (constant time) to the secret file; else `403 untrusted` | as above | as above | as above |
+| `proxy`, TCP | socket peer in `proxy_peers` **and** one `X-Orberad-Proxy-Secret` equal (constant time) to the secret file; else `403 untrusted` | as above | as above | as above |
 
 The Tailscale provider refuses (`this_machine`) a peer that is the node the server runs on, on both paths: it compares
 `whois` with `Self` of `tailscale status`, and refuses (`status`) when that cannot be read.
@@ -3938,7 +3938,7 @@ A proven proxy may send `Host` without the port of `public_url` (nginx `$host`);
 A tagged machine is never the owner's identity (`TailscaleProvider.me()` refuses it too).
 
 On every listener (stage 1, so these win over a 421): a request in which a header that names the client or the user (`auth.exposure.claims_identity`),
-`host`, `x-actl-proxy-secret` or a listed `identity_headers` name occurs more than once (names compared lower-case with `_` read as `-`) is refused
+`host`, `x-orberad-proxy-secret` or a listed `identity_headers` name occurs more than once (names compared lower-case with `_` read as `-`) is refused
 `400 bad_request` (`a header that names the client or the user is repeated`); `Forwarded`,
 `X-Real-IP` and every `X-Forwarded-*` are deleted after use; every identity header not kept above is deleted; a
 request carrying `Tailscale-Funnel-Request` (any value, `_` variants too) is refused `403 funnel` on **every**
@@ -3965,8 +3965,8 @@ config files (never `settings.json`), read at start.
 
 A plugin contributes `PersonChannel(id, title)` to `core.person_channels` (`id` `<its id>.<name>` of `a-z 0-9 . -`, at
 most 60; `title` 1 to 40 characters, one line) and, after boot, takes `api.person_channel(id)`: `ValueError` for an id of
-another namespace, `NotFound` for one nobody contributed, `Refused("unsupported")` where there is no handle (`actl mcp`,
-`actl node call`; with the fixture backend `prompt` and `answer`). Every call of the handle is refused `human_only` when
+another namespace, `NotFound` for one nobody contributed, `Refused("unsupported")` where there is no handle (`orberad mcp`,
+`orberad node call`; with the fixture backend `prompt` and `answer`). Every call of the handle is refused `human_only` when
 another plugin's code is among the callers.
 
 ```python
@@ -4026,7 +4026,7 @@ Declared in `kernel/contrib.py` (section 17) because the `core.routes` point exi
 @dataclass(frozen=True)
 class Policy:
     role: str = "owner"               # "public" (no session) | "viewer" (any device) | "owner"
-    human: bool = False               # the request must carry "via": "click"|"key" (JSON body) or X-Actl-Via
+    human: bool = False               # the request must carry "via": "click"|"key" (JSON body) or X-Orberad-Via
     rate: str | None = None           # rate category besides the general "post" for non-GET (see own_rate)
     audit: str | None = None          # audit action; None = not audited
     csrf: bool = True                 # ignored for GET/HEAD
@@ -4057,7 +4057,7 @@ one or more segments, after normalisation. Precedence, segment by segment: liter
 ### 11.2 Request and Response
 
 ```python
-# file: src/agentctl_core/web/http.py
+# file: src/orberad/web/http.py
 """The request and response types every handler and pipeline stage sees."""
 ERROR_STATUS: Mapping[str, int] = MappingProxyType(
     {
@@ -4086,7 +4086,7 @@ ERROR_STATUS: Mapping[str, int] = MappingProxyType(
 )
 
 
-class HttpError(ActlError):
+class HttpError(OrberadError):
     """Raise from a handler or a stage to answer an error."""
 
     def __init__(self, status: int, code: str, message: str, **extra: Any) -> None: ...
@@ -4159,12 +4159,12 @@ Handlers see only these types (never Starlette's) and run in a bounded thread po
 returning a dict, list or dataclass gives JSON 200; `None` gives 204. The handler of a route with `policy.stream` is
 `async def handler(req) -> Response`, runs on the event loop and answers with `Response.sse` (content type
 `text/event-stream`, `cache-control: no-store`, `x-accel-buffering: no`). A page response sets the header
-`x-actl-nonce`; the headers stage puts that value into the CSP and removes the header.
+`x-orberad-nonce`; the headers stage puts that value into the CSP and removes the header.
 
 What a handler reaches through `req.app`:
 
 ```python
-# file: src/agentctl_core/web/context.py
+# file: src/orberad/web/context.py
 """What a request handler can reach: the services of one server process."""
 @dataclass
 class AppContext:
@@ -4211,7 +4211,7 @@ class AuthRuntime:
 A pipeline that finds `AppContext.auth` None refuses every `step_up` route (`403 step_up`, no methods) and treats the
 plan as `local`.
 
-**Markdown for plugins.** `agentctl_core.web.render.markdown.render_markdown(text: str) -> str` turns markdown into
+**Markdown for plugins.** `orberad.web.render.markdown.render_markdown(text: str) -> str` turns markdown into
 the HTML core shows for messages: every character is escaped first, the only tags are fixed ones, a link keeps an
 `http(s)` `href` only, and long lines and deep nesting are not parsed. Its result may be put into a page as it is; the
 other functions of the module are core's own.
@@ -4269,7 +4269,7 @@ Fixed order, one module each under `web/pipeline/`:
 Beyond the server's connection limit the answer is 503 `{"error", "code": "busy"}` with the security headers,
 before the pipeline.
 
-A request with a non-matching `Host` (421) is remembered in `AuthRuntime.note_bad_host` for `actl doctor --exposure`.
+A request with a non-matching `Host` (421) is remembered in `AuthRuntime.note_bad_host` for `orberad doctor --exposure`.
 
 Errors become JSON `{"error": <text>, "code": <token>, ...extra}` with the statuses of 4.3; `GET` never changes state, with one exception: an owner's `GET .../screen?fit=1` resizes the
 terminal window of the agent (never its record).
@@ -4284,7 +4284,7 @@ The web routes use only the backend service, never `agents`, `hosts` or `groups`
 fixture backend (section 16) both provide service `core.backend`, version `1.0`; exactly one is provided per process.
 
 ```python
-# file: src/agentctl_core/web/backend.py
+# file: src/orberad/web/backend.py
 """The only door from the web routes to agents, hosts and groups."""
 @dataclass(frozen=True)
 class AgentView:
@@ -4689,7 +4689,7 @@ The devices page (pairing, the list, revoking) is built with the login methods, 
 Static assets: every file of each `core.assets` bundle is read once at start, hashed (SHA-1 over sorted relative path +
 bytes; the build id is the first 10 hex digits) and gzipped when that saves bytes. Absolute `/static/` references inside
 JS and CSS are rewritten to `/static/b/<build>/`. Each page carries one import map with a CSP nonce mapping
-`@actl/sdk` to `/static/b/<build>/sdk/index.js` and `@plugin/<id>` to the plugin bundle's entry; `modulepreload` links
+`@orberad/sdk` to `/static/b/<build>/sdk/index.js` and `@plugin/<id>` to the plugin bundle's entry; `modulepreload` links
 for the shell's static import graph and, marked `data-first`, for that of the agents page with its list and chat; and the first payload `{"session", "fleet"}` as
 `<script type="application/json" id="boot">` (JSON escaped so that `<`, `>` and `&` cannot end the block). The shell
 page computes that payload by calling the registered `GET /api/session` and `GET /api/fleet` handlers; when either
@@ -4697,9 +4697,9 @@ fails the value is null and the page fetches it.
 
 **A plugin's own page** [available]. `AssetBundle(owner, directory, entries, surface="<plugin id>[.<name>]")` puts
 files on a surface of their own; the plugin serves it with a route of its own that returns
-`agentctl_core.web.pages.document(req, surface, title, *, boot=None, session=True, fleet=True) -> Response`. The
+`orberad.web.pages.document(req, surface, title, *, boot=None, session=True, fleet=True) -> Response`. The
 surface's *owner* is the plugin its name starts with (the part before the first `.`). The document is the shell's for
-another surface: CSP nonce, import map (`@actl/sdk` and `@plugin/<id>` of the surface's bundles), their CSS and
+another surface: CSP nonce, import map (`@orberad/sdk` and `@plugin/<id>` of the surface's bundles), their CSS and
 `modulepreload`, `shell/theme.js`, an empty `<div id="app">`, and as the page's one script the entry of the owner's
 bundle. The boot block holds the keys of `boot`, then (they win) `owner`, `session` and `fleet` as in the shell page
 (null when turned off or unavailable), `plugins` (the entries of the other owners' bundles of the surface, in boot
@@ -4708,7 +4708,7 @@ page are those of the surface's bundles. Core's style sheets are not linked: a p
 `/static/css/tokens.css` and others itself.
 
 The page's script builds the markup in `#app` and calls `startPage({sse = true, plugins = true, before, onLost})` of
-`@actl/sdk`, which is what the shell does without its frame, router and keys: read the boot block, fill the `session`,
+`@orberad/sdk`, which is what the shell does without its frame, router and keys: read the boot block, fill the `session`,
 `fleet` and `conn` slices (`GET /api/session` when the block has none), warn on plain HTTP, provide the service
 `core.device_settings`, await `before(sdk)` (the owner's `sdk`; the page defines its points there), import the
 `plugins` and call `register(sdk)` of each, freeze the points and start the event stream (`sse: false`: none). A plugin
@@ -4728,10 +4728,10 @@ The body of `POST /api/agents/{ref}/answer` also takes `label`, the label of the
 
 ---
 
-## 14. `@actl/sdk` [available]
+## 14. `@orberad/sdk` [available]
 
 Plain ES modules, no build step. Imported as `import { points, services, events, api, state, ui, nav, dnd, words, stepUp }
-from "@actl/sdk"`. Types are JSDoc (checked by `tsc --checkJs`).
+from "@orberad/sdk"`. Types are JSDoc (checked by `tsc --checkJs`).
 
 ```js
 /** @typedef {import('./types.js').Card} Card */          // same fields as the Python Card (codec JSON)
@@ -4881,8 +4881,8 @@ browser's own drag and drop.
 
 **A file of an agent** is the drag kind `agent-file`, payload `{ref, path}`, without a token: no target of the base
 takes it. It starts with a mouse or a pen (a finger scrolls), and only while some target of `core.drop_targets`
-accepts it, from a row of the chat's Files list (`path` = `.actl/outbox/<name>`), from an attached file that is on the
-machine (its `rel`, `.actl/uploads/...` in the agent's directory) and from the line of a tool that reads or edits one
+accepts it, from a row of the chat's Files list (`path` = `.orberad/outbox/<name>`), from an attached file that is on the
+machine (its `rel`, `.orberad/uploads/...` in the agent's directory) and from the line of a tool that reads or edits one
 file and names it in its input (`path` as the tool wrote it, relative or absolute). The path is what the agent offered
 or a tool named: **it proves nothing** about what may be read, and a plugin checks it on the server as any other input.
 
@@ -4915,7 +4915,7 @@ runLast(): Promise<boolean>, size()}` (the shell; entries last 60 s, at most 10,
 `{count(): number, subscribe(fn): () => void}` (optional: whatever provides notifications), `core.drag` 1.0
 `{start(ev, {kind, payload, ghost?, threshold?, targets, sdk?, onStart?, onMove?, onEnd?})}` (the shell; what
 `dnd.start` calls) and `core.device_settings` 1.0 `{get(owner), set(owner, values), subscribe(owner, fn)}` (the shell):
-settings of this device, one object per owner in `localStorage` `actl.settings.<owner>`; `set` lays `values` over what is
+settings of this device, one object per owner in `localStorage` `orberad.settings.<owner>`; `set` lays `values` over what is
 kept (a key set to `undefined` goes) and `subscribe` hears the whole object after each change and returns the way out.
 `core.workspace` 1.0 `{open(ref, {turn?, split?}) -> boolean, shown(): boolean}` is provided once the workspaces page has been
 mounted: `shown()` is true while the route is under `/app/workspaces`, and `open` then shows the agent in a pane (`turn`
@@ -4934,10 +4934,10 @@ Local events (`events.emit` only; never sent to the server):
 | `shell.theme` | `{theme: 'light' \| 'dark' \| 'system'}` | switch the theme |
 | `shell.look` | `{look: string}` | choose an installed look, or `'base'` (loads the page again) |
 | `shell.ended` | none | show or hide ended agents |
-| `list.ended` | `{on: boolean}` | a list shows or hides ended agents (`localStorage` `actl.list.ended`) |
+| `list.ended` | `{on: boolean}` | a list shows or hides ended agents (`localStorage` `orberad.list.ended`) |
 | `list.reveal` | `{ref}` | a list opens what folds the agent's row away (its group, the quiet rows, its parent, its project) and scrolls to it; see **Revealing a row** below |
 | `shell.dock` | `{id}` | open or close the dock `id` of `core.docks`, as its key does |
-| `filter.set` | `{page, text}` | set a page's filter (kept in `sessionStorage` as `actl.filter.<page>`) |
+| `filter.set` | `{page, text}` | set a page's filter (kept in `sessionStorage` as `orberad.filter.<page>`) |
 | `draft.changed` | `{ref, has}` | an agent has or no longer has a draft |
 | `badges.refresh` | `{refs?}` | badges are to be drawn again (`sdk.badges.refresh`) |
 | `composer.attach` | `{ref}` | open the file picker of an agent's message box |
@@ -4960,9 +4960,9 @@ panel never relies on another one having been loaded, because any of them can be
 
 Rules: agent text reaches the DOM only as text nodes or as `html` produced by the server renderer, inserted by the one
 module that may set `innerHTML` (`web/static/kernel/html.js`; lint refuses `innerHTML` elsewhere). No inline handlers,
-no `eval`, no string timers. Browser storage keys start with `actl.`. Implementation notes: `shell/theme.js` is a
+no `eval`, no string timers. Browser storage keys start with `orberad.`. Implementation notes: `shell/theme.js` is a
 classic blocking script, after the style sheets, so the theme and the look apply before first paint; modules inside the static tree import each other by
-relative path (`@actl/sdk` is for plugins); an ended card is dimmed on its title and dot only; the connection chip sits
+relative path (`@orberad/sdk` is for plugins); an ended card is dimmed on its title and dot only; the connection chip sits
 bottom-left on desktop and is a banner on phones; a tool with one string argument shows the string rather than JSON;
 the phone chat header shows only the state and place; `x.<plugin>.*` events can only be listened to by exact name
 because `EventSource` has no wildcard.
@@ -4971,67 +4971,67 @@ because `EventSource` has no wildcard.
 
 ## 15. CLI
 
-`actl <command> [--json]`. With `--json` the output is one JSON object (codec shapes); errors go to stderr as `{"error",
+`orberad <command> [--json]`. With `--json` the output is one JSON object (codec shapes); errors go to stderr as `{"error",
 "code"}` with the exit codes below. Without `--json` the output is short human text.
 
 | Command | Does | `--json` output | Status |
 |---|---|---|---|
-| `actl new [-k KIND] [-C DIR] [--host H] [--group G] [--join-project P] [--model M] [--name N] [--session S] [--worktree [NAME]] [--origin SLUG] [--ref NS=ID]... [PROMPT]` | `groups.start` (`--origin` and `--ref` become `StartSpec.origin`/`refs`, for outside programs, refused inside an agent (8.4): a slug of at most 40 characters, `NS` a slug and `ID` per 5.1, at most 8 refs, otherwise exit 2; `--worktree` alone: named after the agent; `--host` on another machine: default cwd `~`, never resolved here; `--group` resolves a name or id locally, unknown exits 4 before anything starts) | `{"card", "join_error"}` | available |
-| `actl ls [-a] [--main] [--host H] [--group G] [--fresh]` | fleet cards with group rules (`-a` includes dead; the text table shows SID, NAME, STATE, TITLE, PLACE and AGE; `--host` keeps one machine; `--group -` keeps the agents of no group; `--fresh` asks every machine again); it waits up to 8 s for a machine that has never answered and never failed, else at most 1.5 s, once; down or stale machines are listed below the table and a stale card shows `(stale)` in AGE; `--host` of a machine not in the inventory exits 4 | `{"cards": [Card], "hosts": [HostRow]}` | available |
-| `actl send REF TEXT... [--no-enter] [--force] [--expect-since TS]` | `hosts.route.send`, any machine (`-` reads stdin); an agent's text gets the stamp of 9.4, made on this machine from the sender's own record, and is counted by the limits of 9.4 | `{"sent": true, "card"}` | available |
-| `actl peek REF [-n LINES] [--ansi]` | `hosts.route.peek`, any machine | `PaneText` | available |
-| `actl kill REF [--yes] [--expect-since TS]` | `hosts.route.resolve` and `hosts.route.kill`, any machine (asks unless `--yes`; without a terminal and without `--yes`: exit 2) | `{"killed": true, "card"}` | available |
-| `actl hook KIND EVENT [--global]` | the hook entry (6.3) | none | available |
-| `actl hook install\|uninstall\|status --global [--kind claude] [--yes]` | global hooks (6.3); `install` and `uninstall` are not for agents | `{"file", "changed", "diff"}` | available |
-| `actl answer REF (--choice N --label L \| --part KEY=VALUE... \| --text KEY=TEXT) [--expect-since TS]` | `answer`; without a choice it prints the prompt, options with their descriptions, and asks; options of a permission prompt not known yet are read off the screen first (one sweep, on this machine); not for agents | `{"answered": true, "card"}` | available |
-| `actl continue [--kind K]` | `continue_` | `{"continued": [ref]}` | available |
-| `actl wait REF... [--timeout S] [--any] [--state S,...]` | `wait`; on timeout exit 1, code `timeout` | `WaitResult` | available |
-| `actl run [-k KIND] [-C DIR] [--model M] [--timeout S] [-o FILE] [--force] [--kill] PROMPT` | `run`; exit 0 only when it ends `done` or `idle`, else state and attention on stderr, exit 1 | `RunResult` | available |
-| `actl attach REF [--here] [--print]` | `attach_command` | `{"argv"}` | available |
-| `actl mark REF STATE`, `unmark`, `seen`, `pin REF [--off]`, `label REF [TEXT]`, `name REF [NAME]` (no NAME clears it), `dismiss`, `undismiss` | `set_user_fields` | `{"card"}` | available |
-| `actl model REF MODEL` / `actl models [-k KIND] [--fresh]` | `set_model` / `model_catalogue` | `{"card"}` / `{"models"}` | available |
-| `actl delete REF... [--dry-run] [--yes]` | `delete`, several refs `delete_dead`; asks unless `--yes` | `{"deleted": true}` / results | available |
-| `actl revive [REF] [--dry-run] [--yes] [--discard]` | `revive`; without REF lists pending ones and asks; `--yes` is `revive_boot` (with REF or `--discard`, which ask nothing, it is accepted and changes nothing); not for agents | `{"card"}` / `BootResult` | available |
-| `actl handoff REF [--to KIND] [--model M] [-C DIR] [--note T] [--no-transcript] [--close] [--mark-old done\|idle] [--dry-run]` | `handoff`, `--dry-run` the preview; not for agents | `{"card"}` / `HandoffPreview` | available |
-| `actl duplicate REF [PROMPT] [--model M] [--name N] [-C DIR]` | `duplicate` | `{"card"}` | available |
-| `actl transcript REF [--since C] [--before C] [-n N] [--around ID] [--tool REF]` / `actl brief REF` | the harness's transcript and tool output / `brief` | `TurnPage` / `ToolText` / `Brief` | available |
-| `actl search QUERY...` / `actl grep PATTERN [--regex] [--days D]` / `actl recent`, each `[-k KIND] [-n N]` | `search` / `grep` / `sessions` | `SearchResult` / `{"hits"}` / `SessionList` | available |
-| `actl put REF FILE... [-m TEXT]` / `actl uploads REF [--gc --older-than 1d]` | `upload` then `send` / `uploads_list`, `uploads_gc` | `{"uploads", "sent", "card"}` / `{"batches"}`, `{"removed"}` | available |
-| `actl outbox ls REF` / `get REF NAME [-o FILE\|-]` / `put PATH [--move] [--ref REF]` | `outbox_*` | `{"files"}` / bytes / `{"name", "bytes", "rel"}` | available |
-| `actl hosts [ls [--fresh]]` | machines table (`HOST STATUS AGE AGENTS VERSION`, error under a machine that is not up); `--fresh` retries down machines first | `{"hosts": [HostRow]}` | available |
-| `actl hosts check HOST` | `info` on the machine; a down one is exit 3 with its status and the transport's first line; the local host is `bad_request` (exit 2); a machine back from a failed call is tried at once | `{"host", "ok": true, "info": {...}}` | available |
-| `actl hosts setup HOST [--yes]` | shows the install commands and asks; without a terminal and without `--yes`: exit 2, nothing sent; "no" exits 1 (`cancelled`); a machine back from a failed call is tried at once | the `setup.run` answer `{"host", "path", "version", "python"}` | available |
-| `actl group ls` | groups, projects and the ungrouped count; says when the registry is a stale copy of the hub | `{"groups", "projects", "ungrouped", "stale"}` | available |
-| `actl group show GROUP` | one group: its rules, main cards, projects with members and master | `{"group", "cards", "projects"}` | available |
-| `actl group new NAME [--colour N] [--description T]`, `set GROUP REF... [--remember]` / `set --auto REF...`, `rename GROUP NEW [--colour N]`, `merge FROM INTO`, `rm GROUP [--yes]`, `rule GROUP {add,rm} TYPE VALUE [--host H]`, `order GROUP N`, `reorder GROUP...`, `describe GROUP [--description T] [--keywords A,B]` | the `groups.apply` operations of 9.1 by name; names match an id first, then a name without case and with whitespace collapsed; `-` is `"__none"` where an op takes it; `rm` asks first (without a terminal and without `--yes`: exit 2) and without `yes` changes nothing; a `set` while the hub is down queues the move and says so (exit 0) | `{"registry": Registry}` | available |
-| `actl group project new NAME GROUP REF... [--master REF]` / `rename PROJECT NAME [--colour N\|inherit]` / `add PROJECT REF...` / `remove PROJECT REF...` / `rm PROJECT` / `collapse PROJECT [--open]` / `master PROJECT REF\|-` / `move PROJECT GROUP` | the project actions of 9.1; `project remove` takes a text that is already a member ref as it is, so a member whose record is gone can still be removed | `{"registry": Registry}` | available |
-| `actl group sync` | sends the kept moves (`groups.hub.replay()`), then refreshes the view; "this machine holds the groups" when this machine is the hub; exits 3 (`host_down`) while moves remain kept; retries the hub at once | `{"sent": n}` | available |
-| `actl sweep [--yes] [--limit N] [--host H]` | `hosts.sweep.sweep`, every machine; a dry run unless `--yes`; inside an agent only its own dead workers and an unknown agent only lists; forgets deleted agents' groups and projects | `SweepResult` | available |
-| `actl node --help` | help of the remote entry, listing the node ops; starts no server | help text | available |
-| `actl symbols` | the state words with glyph and meaning | `{"symbols": [{"state", "glyph", "meaning"}]}` | available |
-| `actl web serve [--setup] [--port 8790] [--fixture [--hostile] [--seed N] [--clock manual\|real] [--speed F]] [--pair] [--qr\|--no-qr] [--json]` | web server; `--clock` defaults to `real`; `--setup`: setup mode (10.8). An agent is refused `--setup` and `--pair` and is shown no pairing code, except with `--fixture` in an `ACTL_HOME` without agent records | one line `{"url", "pid", "pair"}`, plus `"setup": {"code", "link", "until"}` when in setup mode | available |
-| `actl web pair [--name N] [--viewer] [--unlock] [--qr\|--no-qr]` | prints a pairing code and link, and a QR code (by default on a terminal only, as `web serve`) | `{"code", "link", "expires_at", "role"}` | available |
-| `actl web devices` / `actl web revoke ID\|--all` | device sessions | `{"devices"}` / `{"revoked"}` | available |
-| `actl web login [list]` | sign-in methods, identities, blocked devices, exposure | `{"exposure", "passkeys", "password", "identities", "machines", "blocked"}` | available |
-| `actl web login add password [--totp] [--password-stdin] [--yes]`, `add totp`, `add tailscale (--me\|SUBJECT) [--label]`, `add identity PROVIDER SUBJECT [--label]` | enrol | `{"subject", "recovery"?}` | available |
-| `actl web login remove password\|totp`, `remove passkey ID`, `remove tailscale SUBJECT`, `remove identity PROVIDER SUBJECT` | remove (409/exit 3 `last_method`) | `{"removed": true, "signed_out": [Device]}` | available |
-| `actl web login recovery` / `unblock PROVIDER HINT\|--all` / `forget PROVIDER HINT` / `code` / `try PROVIDER` | new recovery codes / allow a blocked device / ask for the confirmation of a machine again / a step-up code / show the button of a method with nobody listed for 10 minutes | `{"recovery"}` / `{"unblocked": n}` / `{"forgotten", "signed_out"}` / `{"code", "expires_at"}` | available |
-| `actl doctor` | checks of this installation, since 1.17 also `people` (people from other machines, 8.4); exit 1 when one fails | the checks | available |
-| `actl doctor --exposure` | exposure checks only, in detail | `{"ok", "checks": [...]}` | available |
-| `actl mcp` / `actl mcp --help` | the MCP server of started agents (not for people); light-booted; `--help` prints help and starts no server | none (JSON-RPC over stdio) / help text | available |
-| `actl node call OP` | the remote entry (not for people); light-booted | one `ACTL-NODE 1` line | available |
-| `actl plugin add SOURCE [--ref R] [--yes] [--force] [--expect NOTICE_ID]` | a directory is linked (19.5); a git URL or an index id is installed (19.8), after its notice; without a terminal and `--yes` exit 3 `confirm_required` with `notice`, `notice_id` and `command` (the same add with `--yes --expect <notice_id>`); `--expect`: a fresh notice with another id is exit 5 `notice_changed`, nothing installed (not for a directory: 2 `bad_request`); exit 3 `trial_failed missing_prereq python_deps plugin_conflict`, 2 `unsafe_source manifest`, 4 an id no index knows | `{"added", "notice", "restart"}` | available |
-| `actl plugin ls` / `info ID [--check]` | every installed plugin, disabled ones too / one, `--check` runs its command checks, unless it is disabled; exit 4 unknown id | `{"plugins": [Row], "running", "safe", "safe_reason"}` / Row + `{"manifest", "root"}` | available |
-| `actl plugin enable ID... [--force] [--cascade]` / `disable ID... [--cascade]` | switch plugins on or off (19.5); exit 3 `dependants missing_prereq python_deps trial_failed`, 4 unknown id | `{"changed", "restart"}` | available |
-| `actl plugin remove ID [--purge] [--cascade] [--yes]` | remove (19.5); exit 3 `confirm_required dependants` | `{"removed", "kept", "purged", "restart"}` | available |
-| `actl plugin update [ID...] [--check] [--ref R] [--yes] [--expect NOTICE_ID]` | git plugins (19.8); no ids: all of them; `--check` only shows the notices; with several, one that fails does not stop the others and the exit is 1; exit 3 `confirm_required` when nothing was updated because of the answer (without a terminal with `notice_id` and `command`, as for add), 5 `notice_changed`; `--expect` needs exactly one id (else 2 `bad_request`) and refuses (5 `notice_changed`) a fresh notice with another id, or no update at all | `{"updates", "updated", "failed"?}` | available |
-| `actl plugin rollback ID [--to COMMIT]` | back to a kept version (19.8); exit 2 `bad_request` when there is none, 3 `trial_failed` | `{"id", "from", "to", "restart"}` | available |
-| `actl plugin sync` | install the Python packages the enabled plugins need (19.9); exit 3 `python_deps` | `{"python", "restart"}` | available |
-| `actl plugin search WORD` | the configured indexes (19.11) | `{"results": [{"id","name","description","url","tags","license","index"}]}` | available |
-| `actl plugin push ID HOST [--yes]` | copy a git or linked plugin to another machine (19.12); exit 3 `confirm_required plugin_conflict host_down`, 2 `bad_request` | `{"pushed", "host", "commit", "version"}` | available |
-| `actl plugin check [ID\|PATH]` / `new ID [DIR]` | the author's linter with a trial boot, exit 1 on errors / a working plugin from the template | `{"ok", "problems": [{"level", "text"}], "boot"}` / `{"dir", "files"}` | available |
-| `actl web restart [--no-trial] [--timeout 30]` | restart the running server (19.10); not for agents; exit 2 `bad_request` (setup not finished), 3 `not_running trial_failed inside_agent`, 1 the server did not come back | `{"url", "pid", "safe", "safe_reason"}` | available |
-| `actl --version` | version, licence and where the source is; boots nothing | `{"version", "interface", "license", "source"}` | available |
+| `orberad new [-k KIND] [-C DIR] [--host H] [--group G] [--join-project P] [--model M] [--name N] [--session S] [--worktree [NAME]] [--origin SLUG] [--ref NS=ID]... [PROMPT]` | `groups.start` (`--origin` and `--ref` become `StartSpec.origin`/`refs`, for outside programs, refused inside an agent (8.4): a slug of at most 40 characters, `NS` a slug and `ID` per 5.1, at most 8 refs, otherwise exit 2; `--worktree` alone: named after the agent; `--host` on another machine: default cwd `~`, never resolved here; `--group` resolves a name or id locally, unknown exits 4 before anything starts) | `{"card", "join_error"}` | available |
+| `orberad ls [-a] [--main] [--host H] [--group G] [--fresh]` | fleet cards with group rules (`-a` includes dead; the text table shows SID, NAME, STATE, TITLE, PLACE and AGE; `--host` keeps one machine; `--group -` keeps the agents of no group; `--fresh` asks every machine again); it waits up to 8 s for a machine that has never answered and never failed, else at most 1.5 s, once; down or stale machines are listed below the table and a stale card shows `(stale)` in AGE; `--host` of a machine not in the inventory exits 4 | `{"cards": [Card], "hosts": [HostRow]}` | available |
+| `orberad send REF TEXT... [--no-enter] [--force] [--expect-since TS]` | `hosts.route.send`, any machine (`-` reads stdin); an agent's text gets the stamp of 9.4, made on this machine from the sender's own record, and is counted by the limits of 9.4 | `{"sent": true, "card"}` | available |
+| `orberad peek REF [-n LINES] [--ansi]` | `hosts.route.peek`, any machine | `PaneText` | available |
+| `orberad kill REF [--yes] [--expect-since TS]` | `hosts.route.resolve` and `hosts.route.kill`, any machine (asks unless `--yes`; without a terminal and without `--yes`: exit 2) | `{"killed": true, "card"}` | available |
+| `orberad hook KIND EVENT [--global]` | the hook entry (6.3) | none | available |
+| `orberad hook install\|uninstall\|status --global [--kind claude] [--yes]` | global hooks (6.3); `install` and `uninstall` are not for agents | `{"file", "changed", "diff"}` | available |
+| `orberad answer REF (--choice N --label L \| --part KEY=VALUE... \| --text KEY=TEXT) [--expect-since TS]` | `answer`; without a choice it prints the prompt, options with their descriptions, and asks; options of a permission prompt not known yet are read off the screen first (one sweep, on this machine); not for agents | `{"answered": true, "card"}` | available |
+| `orberad continue [--kind K]` | `continue_` | `{"continued": [ref]}` | available |
+| `orberad wait REF... [--timeout S] [--any] [--state S,...]` | `wait`; on timeout exit 1, code `timeout` | `WaitResult` | available |
+| `orberad run [-k KIND] [-C DIR] [--model M] [--timeout S] [-o FILE] [--force] [--kill] PROMPT` | `run`; exit 0 only when it ends `done` or `idle`, else state and attention on stderr, exit 1 | `RunResult` | available |
+| `orberad attach REF [--here] [--print]` | `attach_command` | `{"argv"}` | available |
+| `orberad mark REF STATE`, `unmark`, `seen`, `pin REF [--off]`, `label REF [TEXT]`, `name REF [NAME]` (no NAME clears it), `dismiss`, `undismiss` | `set_user_fields` | `{"card"}` | available |
+| `orberad model REF MODEL` / `orberad models [-k KIND] [--fresh]` | `set_model` / `model_catalogue` | `{"card"}` / `{"models"}` | available |
+| `orberad delete REF... [--dry-run] [--yes]` | `delete`, several refs `delete_dead`; asks unless `--yes` | `{"deleted": true}` / results | available |
+| `orberad revive [REF] [--dry-run] [--yes] [--discard]` | `revive`; without REF lists pending ones and asks; `--yes` is `revive_boot` (with REF or `--discard`, which ask nothing, it is accepted and changes nothing); not for agents | `{"card"}` / `BootResult` | available |
+| `orberad handoff REF [--to KIND] [--model M] [-C DIR] [--note T] [--no-transcript] [--close] [--mark-old done\|idle] [--dry-run]` | `handoff`, `--dry-run` the preview; not for agents | `{"card"}` / `HandoffPreview` | available |
+| `orberad duplicate REF [PROMPT] [--model M] [--name N] [-C DIR]` | `duplicate` | `{"card"}` | available |
+| `orberad transcript REF [--since C] [--before C] [-n N] [--around ID] [--tool REF]` / `orberad brief REF` | the harness's transcript and tool output / `brief` | `TurnPage` / `ToolText` / `Brief` | available |
+| `orberad search QUERY...` / `orberad grep PATTERN [--regex] [--days D]` / `orberad recent`, each `[-k KIND] [-n N]` | `search` / `grep` / `sessions` | `SearchResult` / `{"hits"}` / `SessionList` | available |
+| `orberad put REF FILE... [-m TEXT]` / `orberad uploads REF [--gc --older-than 1d]` | `upload` then `send` / `uploads_list`, `uploads_gc` | `{"uploads", "sent", "card"}` / `{"batches"}`, `{"removed"}` | available |
+| `orberad outbox ls REF` / `get REF NAME [-o FILE\|-]` / `put PATH [--move] [--ref REF]` | `outbox_*` | `{"files"}` / bytes / `{"name", "bytes", "rel"}` | available |
+| `orberad hosts [ls [--fresh]]` | machines table (`HOST STATUS AGE AGENTS VERSION`, error under a machine that is not up); `--fresh` retries down machines first | `{"hosts": [HostRow]}` | available |
+| `orberad hosts check HOST` | `info` on the machine; a down one is exit 3 with its status and the transport's first line; the local host is `bad_request` (exit 2); a machine back from a failed call is tried at once | `{"host", "ok": true, "info": {...}}` | available |
+| `orberad hosts setup HOST [--yes]` | shows the install commands and asks; without a terminal and without `--yes`: exit 2, nothing sent; "no" exits 1 (`cancelled`); a machine back from a failed call is tried at once | the `setup.run` answer `{"host", "path", "version", "python"}` | available |
+| `orberad group ls` | groups, projects and the ungrouped count; says when the registry is a stale copy of the hub | `{"groups", "projects", "ungrouped", "stale"}` | available |
+| `orberad group show GROUP` | one group: its rules, main cards, projects with members and master | `{"group", "cards", "projects"}` | available |
+| `orberad group new NAME [--colour N] [--description T]`, `set GROUP REF... [--remember]` / `set --auto REF...`, `rename GROUP NEW [--colour N]`, `merge FROM INTO`, `rm GROUP [--yes]`, `rule GROUP {add,rm} TYPE VALUE [--host H]`, `order GROUP N`, `reorder GROUP...`, `describe GROUP [--description T] [--keywords A,B]` | the `groups.apply` operations of 9.1 by name; names match an id first, then a name without case and with whitespace collapsed; `-` is `"__none"` where an op takes it; `rm` asks first (without a terminal and without `--yes`: exit 2) and without `yes` changes nothing; a `set` while the hub is down queues the move and says so (exit 0) | `{"registry": Registry}` | available |
+| `orberad group project new NAME GROUP REF... [--master REF]` / `rename PROJECT NAME [--colour N\|inherit]` / `add PROJECT REF...` / `remove PROJECT REF...` / `rm PROJECT` / `collapse PROJECT [--open]` / `master PROJECT REF\|-` / `move PROJECT GROUP` | the project actions of 9.1; `project remove` takes a text that is already a member ref as it is, so a member whose record is gone can still be removed | `{"registry": Registry}` | available |
+| `orberad group sync` | sends the kept moves (`groups.hub.replay()`), then refreshes the view; "this machine holds the groups" when this machine is the hub; exits 3 (`host_down`) while moves remain kept; retries the hub at once | `{"sent": n}` | available |
+| `orberad sweep [--yes] [--limit N] [--host H]` | `hosts.sweep.sweep`, every machine; a dry run unless `--yes`; inside an agent only its own dead workers and an unknown agent only lists; forgets deleted agents' groups and projects | `SweepResult` | available |
+| `orberad node --help` | help of the remote entry, listing the node ops; starts no server | help text | available |
+| `orberad symbols` | the state words with glyph and meaning | `{"symbols": [{"state", "glyph", "meaning"}]}` | available |
+| `orberad web serve [--setup] [--port 8790] [--fixture [--hostile] [--seed N] [--clock manual\|real] [--speed F]] [--pair] [--qr\|--no-qr] [--json]` | web server; `--clock` defaults to `real`; `--setup`: setup mode (10.8). An agent is refused `--setup` and `--pair` and is shown no pairing code, except with `--fixture` in an `ORBERAD_HOME` without agent records | one line `{"url", "pid", "pair"}`, plus `"setup": {"code", "link", "until"}` when in setup mode | available |
+| `orberad web pair [--name N] [--viewer] [--unlock] [--qr\|--no-qr]` | prints a pairing code and link, and a QR code (by default on a terminal only, as `web serve`) | `{"code", "link", "expires_at", "role"}` | available |
+| `orberad web devices` / `orberad web revoke ID\|--all` | device sessions | `{"devices"}` / `{"revoked"}` | available |
+| `orberad web login [list]` | sign-in methods, identities, blocked devices, exposure | `{"exposure", "passkeys", "password", "identities", "machines", "blocked"}` | available |
+| `orberad web login add password [--totp] [--password-stdin] [--yes]`, `add totp`, `add tailscale (--me\|SUBJECT) [--label]`, `add identity PROVIDER SUBJECT [--label]` | enrol | `{"subject", "recovery"?}` | available |
+| `orberad web login remove password\|totp`, `remove passkey ID`, `remove tailscale SUBJECT`, `remove identity PROVIDER SUBJECT` | remove (409/exit 3 `last_method`) | `{"removed": true, "signed_out": [Device]}` | available |
+| `orberad web login recovery` / `unblock PROVIDER HINT\|--all` / `forget PROVIDER HINT` / `code` / `try PROVIDER` | new recovery codes / allow a blocked device / ask for the confirmation of a machine again / a step-up code / show the button of a method with nobody listed for 10 minutes | `{"recovery"}` / `{"unblocked": n}` / `{"forgotten", "signed_out"}` / `{"code", "expires_at"}` | available |
+| `orberad doctor` | checks of this installation, since 1.17 also `people` (people from other machines, 8.4); exit 1 when one fails | the checks | available |
+| `orberad doctor --exposure` | exposure checks only, in detail | `{"ok", "checks": [...]}` | available |
+| `orberad mcp` / `orberad mcp --help` | the MCP server of started agents (not for people); light-booted; `--help` prints help and starts no server | none (JSON-RPC over stdio) / help text | available |
+| `orberad node call OP` | the remote entry (not for people); light-booted | one `ORBERAD-NODE 1` line | available |
+| `orberad plugin add SOURCE [--ref R] [--yes] [--force] [--expect NOTICE_ID]` | a directory is linked (19.5); a git URL or an index id is installed (19.8), after its notice; without a terminal and `--yes` exit 3 `confirm_required` with `notice`, `notice_id` and `command` (the same add with `--yes --expect <notice_id>`); `--expect`: a fresh notice with another id is exit 5 `notice_changed`, nothing installed (not for a directory: 2 `bad_request`); exit 3 `trial_failed missing_prereq python_deps plugin_conflict`, 2 `unsafe_source manifest`, 4 an id no index knows | `{"added", "notice", "restart"}` | available |
+| `orberad plugin ls` / `info ID [--check]` | every installed plugin, disabled ones too / one, `--check` runs its command checks, unless it is disabled; exit 4 unknown id | `{"plugins": [Row], "running", "safe", "safe_reason"}` / Row + `{"manifest", "root"}` | available |
+| `orberad plugin enable ID... [--force] [--cascade]` / `disable ID... [--cascade]` | switch plugins on or off (19.5); exit 3 `dependants missing_prereq python_deps trial_failed`, 4 unknown id | `{"changed", "restart"}` | available |
+| `orberad plugin remove ID [--purge] [--cascade] [--yes]` | remove (19.5); exit 3 `confirm_required dependants` | `{"removed", "kept", "purged", "restart"}` | available |
+| `orberad plugin update [ID...] [--check] [--ref R] [--yes] [--expect NOTICE_ID]` | git plugins (19.8); no ids: all of them; `--check` only shows the notices; with several, one that fails does not stop the others and the exit is 1; exit 3 `confirm_required` when nothing was updated because of the answer (without a terminal with `notice_id` and `command`, as for add), 5 `notice_changed`; `--expect` needs exactly one id (else 2 `bad_request`) and refuses (5 `notice_changed`) a fresh notice with another id, or no update at all | `{"updates", "updated", "failed"?}` | available |
+| `orberad plugin rollback ID [--to COMMIT]` | back to a kept version (19.8); exit 2 `bad_request` when there is none, 3 `trial_failed` | `{"id", "from", "to", "restart"}` | available |
+| `orberad plugin sync` | install the Python packages the enabled plugins need (19.9); exit 3 `python_deps` | `{"python", "restart"}` | available |
+| `orberad plugin search WORD` | the configured indexes (19.11) | `{"results": [{"id","name","description","url","tags","license","index"}]}` | available |
+| `orberad plugin push ID HOST [--yes]` | copy a git or linked plugin to another machine (19.12); exit 3 `confirm_required plugin_conflict host_down`, 2 `bad_request` | `{"pushed", "host", "commit", "version"}` | available |
+| `orberad plugin check [ID\|PATH]` / `new ID [DIR]` | the author's linter with a trial boot, exit 1 on errors / a working plugin from the template | `{"ok", "problems": [{"level", "text"}], "boot"}` / `{"dir", "files"}` | available |
+| `orberad web restart [--no-trial] [--timeout 30]` | restart the running server (19.10); not for agents; exit 2 `bad_request` (setup not finished), 3 `not_running trial_failed inside_agent`, 1 the server did not come back | `{"url", "pid", "safe", "safe_reason"}` | available |
+| `orberad --version` | version, licence and where the source is; boots nothing | `{"version", "interface", "license", "source"}` | available |
 
 | Exit code | Meaning |
 |---|---|
@@ -5045,10 +5045,10 @@ because `EventSource` has no wildcard.
 
 `entry.py` calls `cli.version.run(as_json: bool) -> int` for `--version` and `cli.main.run(argv, booted) -> int` for
 every other command except `hook` (4.8), and `node call` and `mcp` without `-h`/`--help` (both light-booted, 4.8;
-their help goes through the command line and starts no server). `ACTL_CONTRIB` and `[plugins]` (3.2, 4.2) add and
-remove contributors and so commands. `actl --safe COMMAND` runs a command without any plugin.
+their help goes through the command line and starts no server). `ORBERAD_CONTRIB` and `[plugins]` (3.2, 4.2) add and
+remove contributors and so commands. `orberad --safe COMMAND` runs a command without any plugin.
 
-`actl group` needs a subcommand; `actl hosts` defaults to `ls`. A person who asks explicitly (`hosts check`, `hosts
+`orberad group` needs a subcommand; `orberad hosts` defaults to `ls`. A person who asks explicitly (`hosts check`, `hosts
 setup`, `--fresh`, `group sync`) calls `hosts.fleet.touch` first, so a machine that failed a moment ago gets a real
 try. `answer`, `mark`/`unmark`/`seen`/`pin`/`label`/`name`/`dismiss`/`undismiss`, `model`, `delete`, `revive REF`,
 `handoff`, `duplicate` and `transcript` reach an agent of any machine through `hosts.route` (`delete`, `handoff` and
@@ -5057,7 +5057,7 @@ try. `answer`, `mark`/`unmark`/`seen`/`pin`/`label`/`name`/`dismiss`/`undismiss`
 `revive` without REF, `symbols`, `hook install` and `doctor`. Run by an agent, `send`, `put`, `kill`, `name`,
 the `group` operations and `sweep --yes` take from the agent's limits of 9.4, shared with its fleet tools.
 
-Commands are contributed through `core.cli` (section 17); `actl` itself boots the contributors and imports a command's
+Commands are contributed through `core.cli` (section 17); `orberad` itself boots the contributors and imports a command's
 module only when that command runs. A plugin may take any free word as a top-level command besides its own id (the
 `command-bridge` plugin takes `ask`); core contributes first, so a base command always wins, and a name taken already
 makes the later plugin fail to start (`core.cli` is keyed by `name`). The plugin's README names its words. Commands marked `inside_agent="refuse"` (`web pair`, `web revoke`, `kill` of an
@@ -5068,12 +5068,12 @@ code `git`.
 
 A command target has `configure(parser)` and `run(args, out) -> int`; `args` holds what `configure` declared plus `json`
 (whether `--json` was given) and `booted`. `--json` is removed from argv before parsing (everything after `--` is
-text), so commands need not declare it; `args.json` is always set. `actl kill` answered "no" at its prompt exits 1 with
+text), so commands need not declare it; `args.json` is always set. `orberad kill` answered "no" at its prompt exits 1 with
 code `cancelled`. In the CLI a `Denied` shows code `denied` (its own code is for the audit log only). An internal
-error's traceback goes to the `actl.cli` logger, and with `--json` only at `ACTL_LOG=debug` so stderr stays one JSON
-object. `actl --version --json` has `source: null` without a Project-URL "Source" in package metadata.
-`actl doctor --json` is `{"ok", "checks": [{"id","status","detail","fix"}], "boot": [...]}`. After core's checks come
-those of `core.doctor_checks` (17.1), run only by `actl doctor`, concurrently, 3 s each; one that raises, is late or
+error's traceback goes to the `orberad.cli` logger, and with `--json` only at `ORBERAD_LOG=debug` so stderr stays one JSON
+object. `orberad --version --json` has `source: null` without a Project-URL "Source" in package metadata.
+`orberad doctor --json` is `{"ok", "checks": [{"id","status","detail","fix"}], "boot": [...]}`. After core's checks come
+those of `core.doctor_checks` (17.1), run only by `orberad doctor`, concurrently, 3 s each; one that raises, is late or
 answers no `status` of `ok`/`warn`/`fail` is a `fail` line with that reason; `detail` and `fix` are cut to one line of
 300 characters, and `fix` is only shown. A failed plugin is `fail`
 (exit 1), a skipped one `warn`, a disabled one `ok`.
@@ -5086,7 +5086,7 @@ A drop-in `Backend` (11.4) with a generated, deterministic fleet, so the whole w
 nothing else running. Started with one command:
 
 ```
-actl web serve --fixture [--hostile] [--seed N] [--clock manual|real] [--speed F] [--port P] [--crowd N]
+orberad web serve --fixture [--hostile] [--seed N] [--clock manual|real] [--speed F] [--port P] [--crowd N]
 ```
 
 Titles and texts are ordinary ones. `--hostile` puts markup, very long lines and control characters into some of them,
@@ -5116,7 +5116,7 @@ It prints the URL and a pairing link like a normal start (pairing and sessions a
   (on, from git, has settings, an earlier version and an update), `lamps` (restart needed), `broken` (failed),
   `extender` (skipped: requires `broken`), `needs` (blocked: requires `homebox`, which the made-up index offers), `cron`
   (needs-sync), `nixed` (from `[plugins] paths`, off), `twice` (conflict) and `notes` (missing program). A job takes
-  0.3 s; fetching `https://.../actl-NAME.git` shows the plugin NAME; a restart changes the backend's `epoch`; of the
+  0.3 s; fetching `https://.../orberad-NAME.git` shows the plugin NAME; a restart changes the backend's `epoch`; of the
   other machines `box2` answers and `box3` does not.
   Beside these it lists the trees that the fixture server's own loader found through `[plugins] paths` (so
   `testing.plugins.fixture_server(tree)` shows the plugin under test): as the real server lists them
@@ -5145,13 +5145,13 @@ It prints the URL and a pairing link like a normal start (pairing and sessions a
   `POST /api/x/fixture/plugins-job {"seconds"?: 0..60, "fail"?: code}` → `{"seconds", "fail"}` says how long the next
   plugin jobs take and whether they fail with that code (no arguments: as at the start);
   `POST /api/x/fixture/message {"from": ref, "to": ref}` → `{"now", "ts"}` is a message between two agents: a stamped
-  user turn in `to` (`[actl-message from=<from> hop=1/3]` and a neutral line), `to` set working as a send does, and
+  user turn in `to` (`[orberad-message from=<from> hop=1/3]` and a neutral line), `to` set working as a send does, and
   `agent.sent` with `from` and `hop: 1` published and kept in the timeline;
   `POST /api/x/fixture/streams/drop {}` → `{"dropped": n}` ends every event stream. Each of `steps` emits one scenario
   event, also past the scenario's end (then `agent.changed` of the working agent), so the frame ring can be overflowed.
-- **Python**: `agentctl_core.web.fixture.FixtureBackend(seed=0, clock=None,
+- **Python**: `orberad.web.fixture.FixtureBackend(seed=0, clock=None,
   crowd=0, hostile=True)` with `step(seconds)`, `calls` (list of
-  `(method, args)` for assertions). `agentctl_core.web.fixture.agent_refs() -> dict[str, str]` gives the agents of any
+  `(method, args)` for assertions). `orberad.web.fixture.agent_refs() -> dict[str, str]` gives the agents of any
   seed but `-1` by what they are for; tests use it and never write a key down: `stream` (working, a story runs on it),
   `permission`, `question`, `multiselect`, `form`, `limit`, `error`, `background`, `dead`, `unseen` (done, with outbox
   files and an over-long turn), `handoff`, `marked` (idle, marked done by hand), `parent`, `subagent`, `subagent2`, `stale` (on the
@@ -5164,7 +5164,7 @@ It prints the URL and a pairing link like a normal start (pairing and sessions a
 ### 17.1 Server-side item types [available as declarations]
 
 ```python
-# file: src/agentctl_core/kernel/contrib.py  (second part, same file as 4.8)
+# file: src/orberad/kernel/contrib.py  (second part, same file as 4.8)
 @dataclass(frozen=True)
 class Policy:
     role: str = "owner"
@@ -5219,7 +5219,7 @@ class CardField:
 class DoctorCheck:
     id: str                           # "<owner>.<name>"
     # run() -> {"status": "ok" | "warn" | "fail", "detail": str, "fix": str}; 3 s, only by
-    # `actl doctor`; fix is shown as text, never run
+    # `orberad doctor`; fix is shown as text, never run
     run: Callable[[], dict[str, Any]]
 
 
@@ -5444,7 +5444,7 @@ from a device, or any `send` by a person) once, on the machine whose web server 
 goes to the agent (`web.refs.Refs`). A reference is `@<prefix>:<id>` (prefix `[a-z][a-z0-9-]{0,39}`, id
 `[A-Za-z0-9_.:/-]{1,128}` without trailing punctuation) of a registered prefix; at most 5 different ones per message
 are resolved, concurrently, each within 2 s. The message is sent unchanged, followed by a note that what follows is
-data added by agentctl from its plugins, not the person's words, and per reference one line `@p:id (label):
+data added by Orberad from its plugins, not the person's words, and per reference one line `@p:id (label):
 instruction` (label 120, instruction 300 characters, one line) and, when the resolver gives `text`, at most 4000
 characters of it between `<data of @p:id>` and `</data of @p:id>`. A resolver that raises, answers no dict or is late
 leaves its token as it is; the answer's `refs.failed` tells the person. Since 1.15 a resolver with a parameter
@@ -5529,8 +5529,8 @@ has an edge tab (`icon`, see **Icons**) in a 40 px strip at the right; opening i
 the page and the strip, under a head with `title` and a close button. The page keeps working and is told its new size
 (its boxes change, and `window` gets a `resize`). The handle at the region's left edge sets the width with pointer or
 arrow keys, 280 to 720 px (less where the page would get under 480; on a window under 1280 px the columns of the Agents page and the
-Inbox are narrower while a dock is open), kept in `localStorage` `actl.dock.width`; which
-dock is open is kept per tab in `sessionStorage` `actl.dock`. On a phone there are no tabs: the docks are listed with
+Inbox are narrower while a dock is open), kept in `localStorage` `orberad.dock.width`; which
+dock is open is kept per tab in `sessionStorage` `orberad.dock`. On a phone there are no tabs: the docks are listed with
 the pages in the More sheet, and one opens as the page `/app/dock/<id>`, which Back closes (on a wide screen that
 address opens the dock beside the page instead). `key` (as of a command: `'c'`, `'g c'`) opens and closes it; the
 command `dock.<id>` does so from the palette, under the dock's `id`, and so does the local event `shell.dock {id}`.
@@ -5680,7 +5680,7 @@ which is always applied. The app's page links them after the base's sheets with 
 `blocking="render"` and `disabled`, so that a look that is not chosen is not fetched; the login page and a plugin's
 own page have none. `shell/theme.js` switches on the sheets of the chosen look, before the first paint and again when
 the brightness changes; the first paint waits for them as for the base's sheets (in a browser that knows `blocking`;
-Firefox paints the base design until they have come). The choice is `<html data-look>` (`"base"` for none) and `localStorage` `actl.look`; a stored look that is not
+Firefox paints the base design until they have come). The choice is `<html data-look>` (`"base"` for none) and `localStorage` `orberad.look`; a stored look that is not
 installed is forgotten, and a page opened with `?look=base` shows the base once without forgetting. Where a look is
 installed, the About dialog and the More sheet of a phone have a row **Design: Base | <labels>**, the palette `look
 <id>`, and the local event `shell.look {look}` chooses one. A change of look loads the page again.
@@ -5766,7 +5766,7 @@ event}`, where `handle` is the keyboard handle that the focused view bound to it
 
 ## 18. Versioning and changing an interface
 
-- The interface version is `MAJOR.MINOR` (`agentctl_core.INTERFACE_VERSION`, `@actl/sdk` `version`, the `hello`
+- The interface version is `MAJOR.MINOR` (`orberad.INTERFACE_VERSION`, `@orberad/sdk` `version`, the `hello`
   frame, `GET /api/session`). Additive changes (a new optional field with a default, a new route, point, event or
   CLI option) raise MINOR. Removing or renaming anything, changing a type or a default's meaning, or tightening a rule
   raises MAJOR.
@@ -5782,7 +5782,7 @@ event}`, where `handle` is the keyboard handle that the focused view bound to it
 
 ## 19. Plugins [available]
 
-`agentctl_core.plugins` imports only `kernel`. No module of it imports a plugin's code except `loader`, and that only
+`orberad.plugins` imports only `kernel`. No module of it imports a plugin's code except `loader`, and that only
 when boot registers the plugin's guard. People's view: [plugins.md](plugins.md); authors':
 [plugin-authors.md](plugin-authors.md).
 
@@ -5793,7 +5793,7 @@ when boot registers the plugin's guard. People's view: [plugins.md](plugins.md);
   lock.json                           JsonStore v1, 0600
   <id>/repo.git/                      bare clone of a git source
   <id>/<commit12>/                    exported tree of a git install or a push, files read-only
-  <id>/<commit12>/.actl-tree          "sha256:<64 hex>", the tree digest, written last
+  <id>/<commit12>/.orberad-tree          "sha256:<64 hex>", the tree digest, written last
   <id>/.tmp-<8 hex>/                  export in progress; the next prune deletes a left-over one
   .incoming/<sha12 of url>/repo.git/  the clone of a source not yet installed
   .python/<key16>/                    the plugins' Python packages (19.9); .complete holds the key
@@ -5809,7 +5809,7 @@ when boot registers the plugin's guard. People's view: [plugins.md](plugins.md);
 first. `overrides` are the enable flags of plugins that come from `[plugins] paths`. Unknown keys are kept.
 
 The tree digest is SHA-256 over the lines `"<mode> <sha256 of content> <path>\n"` of every regular file, sorted by path
-bytes, mode `644` or `755`, without `.actl-tree`, `__pycache__` directories and `*.pyc`.
+bytes, mode `644` or `755`, without `.orberad-tree`, `__pycache__` directories and `*.pyc`.
 
 ```python
 # plugins.lock
@@ -5823,7 +5823,7 @@ set_enabled(paths, ids, enabled) -> dict;  put(paths, id, entry) -> dict;  drop(
 
 `plugin.toml` at the top of a tree, at most 64 KiB; its keys are listed in [plugin-authors.md](plugin-authors.md). The
 id matches `[a-z][a-z0-9-]{0,39}` and is not reserved; the version is `MAJOR.MINOR.PATCH`; the package is
-`src/actl_<id with _>/` and both entries lie inside it; `[requires] core` is a range over the interface version, the
+`src/orberad_<id with _>/` and both entries lie inside it; `[requires] core` is a range over the interface version, the
 other keys ranges over plugin versions (range syntax of services, `""` and `"*"` any). Control and direction characters
 are refused in every string. Unknown top-level and `[uses]` keys are warnings at load and errors in `check`.
 
@@ -5834,7 +5834,7 @@ Manifest(id, name, version, description, license, homepage, core, requires, opti
          entry, node_entry, uses, root, warnings)
 package_name(id) -> str;  check_id(id, *, reserved=True);  fits(version, spec) -> bool
 parse(text, *, root, file="plugin.toml") -> Manifest;  read(root) -> Manifest;  to_dict(m) -> dict
-class ManifestError(ActlError)        # code "manifest"
+class ManifestError(OrberadError)        # code "manifest"
 ```
 
 ### 19.3 Loading
@@ -5879,7 +5879,7 @@ config.toml" for a plugin without a settings schema that has a `[plugins.<id>]` 
 else "". Since 1.15 a service in `missing` whose setting the page does not change (`x-file-only`, or in no server
 schema) has `"in_file": true` where `has_settings`, and the page says to set it in config.toml. States: `ok disabled failed
 skipped blocked needs-sync conflict safe pending`. `pending` and `restart` compare with what a running server says it
-loaded. `actl doctor` has one check `plugin.<id>` for each plugin that is not `ok` or `disabled` or lacks a needed
+loaded. `orberad doctor` has one check `plugin.<id>` for each plugin that is not `ok` or `disabled` or lacks a needed
 command, and `plugins` in safe mode.
 
 ### 19.5 Changes
@@ -5907,7 +5907,7 @@ update rollback remove sync push`) refuse an agent (`inside_agent`).
 ```python
 # plugins.lint, plugins.scaffold
 check(paths, config, target: str | None) -> {"ok", "problems", "boot"}     # an id, a path, or everything installed
-new(id, directory: Path | None) -> {"dir", "files"}                        # default ./actl-<id>
+new(id, directory: Path | None) -> {"dir", "files"}                        # default ./orberad-<id>
 ```
 
 ### 19.6 Trial boot
@@ -5921,8 +5921,8 @@ checked(paths, found, ids, change, trial) -> bool   # try the change; Refused("t
 stop_all() -> None                                  # kill every trial still running and start no new one (the server, as it stops)
 ```
 
-It runs `actl plugin _trial --json [--lock FILE] [--path DIR]` as a child in a process group of its own, without
-`ACTL_SAFE`, for at most `timeout` (`[plugins] trial_timeout_s`, 30) seconds, and kills the group afterwards. The child
+It runs `orberad plugin _trial --json [--lock FILE] [--path DIR]` as a child in a process group of its own, without
+`ORBERAD_SAFE`, for at most `timeout` (`[plugins] trial_timeout_s`, 30) seconds, and kills the group afterwards. The child
 boots `contributors` and `light_contributors` (`path` added to `[plugins] paths`), starts no worker or server, and
 prints `{"report": [BootEntry], "light": [BootEntry]}` as its last line, with `{"loading": id}` lines around each
 plugin's code. `ok` is false when the child hangs, ends with another status or a signal (the reason names the plugin
@@ -5943,7 +5943,7 @@ broken already blocks no other change. A plugin that hangs or ends the process b
 Source(url, ref, local);  parse_source(text, *, ref="", allow_local) -> Source;  redact_url(url) -> str
 # plugins.gitsafe
 fetch(repo, source) -> commit;  commit_info(repo, commit);  subjects(repo, old, new);  changed_files(repo, old, new)
-read_blob(repo, commit, path);  git(args, ...);  class GitError(ActlError)        # code "git"
+read_blob(repo, commit, path);  git(args, ...);  class GitError(OrberadError)        # code "git"
 # plugins.gittree
 export(repo, commit, dest) -> digest
 # plugins.notice
@@ -5990,9 +5990,9 @@ key(requirements) -> str;  check(paths, lock, manifest) -> ("ok"|"blocked"|"need
 tool() -> list[str] | None;  plan(paths, config, enabled: [Manifest]) -> dict;  prune(paths) -> list[str]
 ```
 
-The requirements of all enabled plugins are resolved together, what actl's own environment already satisfies is left
+The requirements of all enabled plugins are resolved together, what Orberad's own environment already satisfies is left
 out, and the rest is installed with uv, else pip, into `<data>/plugins/.python/<key>`: wheels only, hashes checked with
-uv, actl's versions as constraints. The directory is appended to the END of `sys.path`, so actl's own packages win.
+uv, Orberad's versions as constraints. The directory is appended to the END of `sys.path`, so Orberad's own packages win.
 `key` covers the requirements, the Python version, the platform and the implementation. Boot checks that key and that
 each named package is there, not version ranges. A conflict is `python_deps` and names the plugins. Each build is made
 in a temporary directory beside `<key>` and renamed to it; a `<key>` that another builder (an enable in another
@@ -6014,7 +6014,7 @@ itself or refuses to start. `ticks` is the process's start time from `/proc/<pid
 pid used again by another process is not taken for the server; `plugins` is what it is about to load (none in safe
 mode). A marker that says `loading` with a process that is gone puts this start into safe mode; one whose process is
 alive makes `lock.in_use` count its `plugins` (web.json does not name them yet), so prune and remove keep those trees.
-`actl web restart` tries the installed plugins in a trial boot (unless `--no-trial`), sends the server SIGUSR1 and
+`orberad web restart` tries the installed plugins in a trial boot (unless `--no-trial`), sends the server SIGUSR1 and
 waits for a new `epoch` in web.json.
 
 A restart, from the command or the page, is refused (`trial_failed`) only when the trial boot hangs or ends the process,
@@ -6026,7 +6026,7 @@ added one, which was tried when it was enabled. One that was disabled or removed
 The server stops as for SIGTERM and executes the same command line again, without `--pair`. In setup mode it ignores the
 signal. SIGHUP has no handler: a closed terminal ends the server. SIGINT or SIGTERM during a restart ends it instead,
 and outside the event loop (while it stops, and while the new process loads) a further SIGUSR1 is dropped. When the
-server ends while it loads plugins, `actl web restart` says so and that its next start is in safe mode; when it hangs,
+server ends while it loads plugins, `orberad web restart` says so and that its next start is in safe mode; when it hangs,
 it names the pid to stop, also when the server has not served yet (`not_running`, "still loading plugins").
 
 ### 19.11 Indexes
@@ -6034,7 +6034,7 @@ it names the pid to stop, also when the server has not served yet (`not_running`
 ```toml
 index = 1                       # index.toml at the top of an index repository
 [[plugin]]
-id = "sample"; name = "Sample"; description = "One plain sentence."; url = "https://example.com/actl-sample.git"
+id = "sample"; name = "Sample"; description = "One plain sentence."; url = "https://example.com/orberad-sample.git"
 tags = []; license = ""         # optional
 ```
 

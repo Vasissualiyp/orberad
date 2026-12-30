@@ -9,10 +9,10 @@ from types import SimpleNamespace
 
 import pytest
 
-from agentctl_core.harness.fake import HARNESS, agent, log, mcpclient
-from agentctl_core.model.types import LaunchSpec
+from orberad.harness.fake import HARNESS, agent, log, mcpclient
+from orberad.model.types import LaunchSpec
 
-SERVER = {"name": "actl", "command": ["actl", "mcp"], "env": {}}
+SERVER = {"name": "orberad", "command": ["orberad", "mcp"], "env": {}}
 
 SCRIPT = """
 import json, os, sys
@@ -127,9 +127,9 @@ def test_a_stamped_message_runs_the_script_after_its_stamp(
     asked = []
     monkeypatch.setattr(mcpclient, "call", lambda *call: asked.append(call) or {"content": []})
     one = _agent(tmp_path, monkeypatch, SERVER)
-    one.handle('[actl-message from=box1/fake-2 hop=1/3]\n/tool fleet_list {"all": true}')
+    one.handle('[orberad-message from=box1/fake-2 hop=1/3]\n/tool fleet_list {"all": true}')
     assert asked == [(SERVER, "fleet_list", {"all": True})]
     rows = [r.data["text"] for r in log.read(str(tmp_path / "fake.jsonl"))[0]]
-    assert rows[0].startswith("[actl-message from=box1/fake-2 hop=1/3]\n")  # kept as it came
-    one.handle("[actl-message from=box1/fake-2 hop=1/3] /tool fleet_list {}")  # not a stamp line
+    assert rows[0].startswith("[orberad-message from=box1/fake-2 hop=1/3]\n")  # kept as it came
+    one.handle("[orberad-message from=box1/fake-2 hop=1/3] /tool fleet_list {}")  # not a stamp line
     assert len(asked) == 1

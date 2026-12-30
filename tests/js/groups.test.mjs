@@ -10,9 +10,9 @@ import {
   projectOp,
   releaseAgents,
   saveLayout,
-} from '../../src/agentctl_core/web/static/actions/groups.js';
-import { cardOf, groupList } from '../../src/agentctl_core/web/static/kernel/cards.js';
-import { createStore, emptyFleet } from '../../src/agentctl_core/web/static/kernel/store.js';
+} from '../../src/orberad/web/static/actions/groups.js';
+import { cardOf, groupList } from '../../src/orberad/web/static/kernel/cards.js';
+import { createStore, emptyFleet } from '../../src/orberad/web/static/kernel/store.js';
 
 beforeEach(() => mock.timers.enable({ apis: ['setTimeout', 'Date'], now: 1000 }));
 afterEach(() => mock.timers.reset());

@@ -9,21 +9,21 @@ from types import SimpleNamespace
 
 import pytest
 
-from agentctl_core.auth.contrib import Auth
-from agentctl_core.auth.links import LinkStore
-from agentctl_core.cli import notify as notify_cli
-from agentctl_core.kernel.bus import Bus
-from agentctl_core.kernel.contrib import NotifyChannel
-from agentctl_core.kernel.journal import Journal
-from agentctl_core.kernel.paths import Paths
-from agentctl_core.kernel.types import Event
-from agentctl_core.notify.kinds import KINDS
-from agentctl_core.notify.store import PushStore
-from agentctl_core.testing.web import InProcessServer
-from agentctl_core.web import cmd, notes
-from agentctl_core.web.contrib import WebCore
-from agentctl_core.web.pages import Pages
-from agentctl_core.web.routes.contrib import ApiRoutes
+from orberad.auth.contrib import Auth
+from orberad.auth.links import LinkStore
+from orberad.cli import notify as notify_cli
+from orberad.kernel.bus import Bus
+from orberad.kernel.contrib import NotifyChannel
+from orberad.kernel.journal import Journal
+from orberad.kernel.paths import Paths
+from orberad.kernel.types import Event
+from orberad.notify.kinds import KINDS
+from orberad.notify.store import PushStore
+from orberad.testing.web import InProcessServer
+from orberad.web import cmd, notes
+from orberad.web.contrib import WebCore
+from orberad.web.pages import Pages
+from orberad.web.routes.contrib import ApiRoutes
 
 from .conftest import CHANNEL, SUBJECT, Plugin
 

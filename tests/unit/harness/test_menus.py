@@ -1,4 +1,4 @@
-from agentctl_core.testing.menus import HINT, MenuPane
+from orberad.testing.menus import HINT, MenuPane
 
 
 def screen(pane: MenuPane) -> str:

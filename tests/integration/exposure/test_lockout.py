@@ -8,14 +8,14 @@ from collections.abc import Iterator
 
 import pytest
 
-from agentctl_core.auth import password as password_module
-from agentctl_core.auth.contrib import Auth
-from agentctl_core.auth.identities import Identities
-from agentctl_core.auth.password import PasswordProvider
-from agentctl_core.kernel.clock import FakeClock
-from agentctl_core.kernel.paths import Paths
-from agentctl_core.testing.web import HttpSession, InProcessServer, pair
-from agentctl_core.web.routes.contrib import ApiRoutes
+from orberad.auth import password as password_module
+from orberad.auth.contrib import Auth
+from orberad.auth.identities import Identities
+from orberad.auth.password import PasswordProvider
+from orberad.kernel.clock import FakeClock
+from orberad.kernel.paths import Paths
+from orberad.testing.web import HttpSession, InProcessServer, pair
+from orberad.web.routes.contrib import ApiRoutes
 
 GOOD = "violet kettle harbour 7"
 WRONG = "amber lantern meadow 9"

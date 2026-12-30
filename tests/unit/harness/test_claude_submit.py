@@ -5,12 +5,12 @@ import subprocess
 
 import pytest
 
-from agentctl_core.harness.claude import HARNESS, submit
-from agentctl_core.harness.fake import HARNESS as FAKE
-from agentctl_core.kernel.clock import FakeClock
-from agentctl_core.kernel.errors import TmuxError
-from agentctl_core.model.types import Agent, Answer, Question, QuestionPart, TmuxLoc
-from agentctl_core.tmux import server as tmux
+from orberad.harness.claude import HARNESS, submit
+from orberad.harness.fake import HARNESS as FAKE
+from orberad.kernel.clock import FakeClock
+from orberad.kernel.errors import TmuxError
+from orberad.model.types import Agent, Answer, Question, QuestionPart, TmuxLoc
+from orberad.tmux import server as tmux
 
 
 class Recorder:
@@ -69,7 +69,7 @@ def test_long_or_multi_line_text_is_pasted(recorder: Recorder, text: str) -> Non
     HARNESS.submit(REC, text)
     load, paste, *enters = recorder.calls
     assert load[0][:2] == ["load-buffer", "-b"]
-    assert load[0][2].startswith("actl-")
+    assert load[0][2].startswith("orberad-")
     assert load[1] == text.encode()
     assert paste[0][0] == "paste-buffer"
     assert {"-d", "-p", "%3", load[0][2]} <= set(paste[0])
@@ -118,7 +118,7 @@ def test_fake_answer_types_a_line_for_each_part(
 
 
 def test_fake_answer_empty(recorder: Recorder) -> None:
-    from agentctl_core.kernel.errors import Refused
+    from orberad.kernel.errors import Refused
 
     with pytest.raises(Refused):
         FAKE.answer(REC, Answer())

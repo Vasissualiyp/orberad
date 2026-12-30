@@ -4,12 +4,12 @@ from pathlib import Path
 
 import pytest
 
-from agentctl_core import agents
-from agentctl_core.agents import watch
-from agentctl_core.kernel.errors import Refused, TmuxError
-from agentctl_core.model.types import Actor
+from orberad import agents
+from orberad.agents import watch
+from orberad.kernel.errors import Refused, TmuxError
+from orberad.model.types import Actor
 
-revive = importlib.import_module("agentctl_core.agents.revive")
+revive = importlib.import_module("orberad.agents.revive")
 PERSON = Actor("cli", human=True)
 
 
@@ -114,7 +114,7 @@ def test_a_numbered_session_is_not_recreated_and_refusals(env) -> None:
     rec = started(env, tmux_session="3")
     crash(env)
     agents.revive(f"box1/{rec.key}", actor=PERSON)
-    assert env.tmux.windows[-1]["session"] == "actl-demo-project"
+    assert env.tmux.windows[-1]["session"] == "orberad-demo-project"
     other = started(env, session_id=None)
     crash(env)
     with pytest.raises(Refused) as caught:
@@ -170,7 +170,7 @@ def test_the_watcher_keeps_the_list_and_removes_old_temporary_files(env) -> None
 
 
 def person_exit(env, rec, reason="prompt_input_exit") -> None:
-    from agentctl_core.harness import prompts
+    from orberad.harness import prompts
 
     end = prompts.session_end("SessionEnd", {"reason": reason}, rec)
     env.ctx.store.apply(rec.key, end, source="hook")

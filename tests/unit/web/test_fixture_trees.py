@@ -7,9 +7,9 @@ from typing import Any
 
 import pytest
 
-from agentctl_core.testing import plugins
+from orberad.testing import plugins
 
-SAMPLE = """from agentctl_core.kernel.contrib import SettingsSchema
+SAMPLE = """from orberad.kernel.contrib import SettingsSchema
 
 SCHEMA = {
     "type": "object",

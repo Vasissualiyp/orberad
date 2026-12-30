@@ -6,12 +6,12 @@ import json
 
 import pytest
 
-from agentctl_core.kernel.errors import Refused
-from agentctl_core.kernel.paths import Paths
-from agentctl_core.testing import web
-from agentctl_core.web.fixture import FixtureBackend
-from agentctl_core.web.routes.contrib import ApiRoutes
-from agentctl_core.workspaces import hub
+from orberad.kernel.errors import Refused
+from orberad.kernel.paths import Paths
+from orberad.testing import web
+from orberad.web.fixture import FixtureBackend
+from orberad.web.routes.contrib import ApiRoutes
+from orberad.workspaces import hub
 
 ROOT = {"type": "panel", "id": "p-secret01", "panel": "chat", "state": {"ref": "s3cr3t"}}
 

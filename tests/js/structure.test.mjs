@@ -6,7 +6,7 @@ import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
 
-const root = fileURLToPath(new URL('../../src/agentctl_core/web/static/', import.meta.url));
+const root = fileURLToPath(new URL('../../src/orberad/web/static/', import.meta.url));
 
 const files = (dir) =>
   readdirSync(dir, { withFileTypes: true }).flatMap((entry) =>
@@ -80,9 +80,7 @@ test('the files that contribute the built-ins stay small', () => {
 });
 
 test('the shell, its styles and its icons stay under 120 KB compressed', () => {
-  const pages = read(
-    fileURLToPath(new URL('../../src/agentctl_core/web/pages.py', import.meta.url)),
-  );
+  const pages = read(fileURLToPath(new URL('../../src/orberad/web/pages.py', import.meta.url)));
   const listed = /APP_CSS = \(([^=]*?)\n\)/s.exec(pages)?.[1] ?? '';
   const sheets = [...listed.matchAll(/"([a-z-]+)"/g)].map((m) => `css/${m[1]}.css`);
   assert.ok(sheets.length > 10, 'APP_CSS was found');

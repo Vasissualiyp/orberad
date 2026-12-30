@@ -2,7 +2,7 @@
 # The whole chain with real processes and a real browser: serve, start a fake agent, send it a
 # message, read the reply in the terminal and in the web page, end it, and leave nothing behind.
 #
-#   ACTL_HOME=$(mktemp -d) scripts/demo-skeleton
+#   ORBERAD_HOME=$(mktemp -d) scripts/demo-skeleton
 #
 # PYTHON overrides the interpreter (default .venv/bin/python, else python3). It needs the "dev"
 # extra and Playwright's Chromium (`nix develop` provides it).
@@ -14,23 +14,23 @@ fail() {
   exit 1
 }
 
-[[ -n "${ACTL_HOME:-}" ]] || fail "set ACTL_HOME to an empty directory"
-if [[ -e "$ACTL_HOME" && -n "$(ls -A "$ACTL_HOME")" ]]; then
-  fail "ACTL_HOME is not empty: $ACTL_HOME"
+[[ -n "${ORBERAD_HOME:-}" ]] || fail "set ORBERAD_HOME to an empty directory"
+if [[ -e "$ORBERAD_HOME" && -n "$(ls -A "$ORBERAD_HOME")" ]]; then
+  fail "ORBERAD_HOME is not empty: $ORBERAD_HOME"
 fi
-mkdir -p "$ACTL_HOME"
-ACTL_HOME=$(cd "$ACTL_HOME" && pwd)
-export ACTL_HOME
-unset ACTL_CONTRIB
+mkdir -p "$ORBERAD_HOME"
+ORBERAD_HOME=$(cd "$ORBERAD_HOME" && pwd)
+export ORBERAD_HOME
+unset ORBERAD_CONTRIB
 
 PY=${PYTHON:-}
 if [[ -z "$PY" ]]; then
   if [[ -x .venv/bin/python ]]; then PY=$PWD/.venv/bin/python; else PY=python3; fi
 fi
-actl() { "$PY" -P -m agentctl_core "$@"; }
+orberad() { "$PY" -P -m orberad "$@"; }
 # An agent may end only the agents it started. Start and end as one caller, so that the demo
 # works whether a person or an agent runs it.
-as_caller() { ACTL_AGENT=fake-000000000de0 "$PY" -P -m agentctl_core "$@"; }
+as_caller() { ORBERAD_AGENT=fake-000000000de0 "$PY" -P -m orberad "$@"; }
 # json FIELD.PATH: that field of the object on stdin, "" when null
 json() {
   "$PY" -c '
@@ -69,7 +69,7 @@ cleanup() {
   fi
   # Only the program's own tmux server of this home, named by its socket.
   if [[ -n "$tmux_socket" && -S "$tmux_socket" ]]; then
-    "${ACTL_TMUX_BIN:-tmux}" -S "$tmux_socket" kill-server 2>/dev/null || true
+    "${ORBERAD_TMUX_BIN:-tmux}" -S "$tmux_socket" kill-server 2>/dev/null || true
     "$PY" -c 'import os, sys; os.path.exists(sys.argv[1]) and os.unlink(sys.argv[1])' "$tmux_socket"
   fi
   if [[ $status -ne 0 && -s "$log/server.err" ]]; then
@@ -82,7 +82,7 @@ trap cleanup EXIT
 trap 'exit 130' INT TERM
 
 tmux_socket=$("$PY" -P -c '
-from agentctl_core.kernel.paths import Paths
+from orberad.kernel.paths import Paths
 print(Paths.from_env().tmux_socket())')
 port=$("$PY" -c '
 import socket
@@ -91,7 +91,7 @@ with socket.socket() as s:
     print(s.getsockname()[1])')
 
 # The demo may run inside an agent; these steps are the person's.
-person='from agentctl_core.testing.web import PERSON; exec(PERSON)'
+person='from orberad.testing.web import PERSON; exec(PERSON)'
 "$PY" -P -c "$person" web serve --port "$port" --json >"$log/server.out" 2>"$log/server.err" &
 server=$!
 started() {
@@ -103,13 +103,13 @@ url=$(head -n 1 "$log/server.out" | json url)
 link=$(head -n 1 "$log/server.out" | json pair.link)
 [[ -n "$url" && -n "$link" ]] || fail "the server printed no address or pairing link"
 
-mkdir -p "$ACTL_HOME/work"
-ref=$(as_caller new -k fake -C "$ACTL_HOME/work" --json | json card.ref)
+mkdir -p "$ORBERAD_HOME/work"
+ref=$(as_caller new -k fake -C "$ORBERAD_HOME/work" --json | json card.ref)
 [[ -n "$ref" ]] || fail "no agent was started"
 # The prompt line says the agent reads its input; its record must say idle.
 ready() {
-  actl peek "$ref" --json | json text | grep -q 'fake>' &&
-    actl ls --json | "$PY" -c '
+  orberad peek "$ref" --json | json text | grep -q 'fake>' &&
+    orberad ls --json | "$PY" -c '
 import json, sys
 cards = {c["ref"]: c for c in json.load(sys.stdin)["cards"]}
 sys.exit(0 if cards[sys.argv[1]]["state"] == "idle" else 1)' "$ref"
@@ -119,9 +119,9 @@ poll 20 "the agent" ready
 pids=$("$PY" -c '
 import json, pathlib, sys
 record = json.loads(pathlib.Path(sys.argv[1]).read_text())
-print(record["pid"], record["tmux"]["server_pid"])' "$ACTL_HOME/state/records/${ref#*/}.json")
+print(record["pid"], record["tmux"]["server_pid"])' "$ORBERAD_HOME/state/records/${ref#*/}.json")
 "$PY" -P -c "$person" send "$ref" hello >/dev/null
-replied() { actl peek "$ref" --json | json text | grep -q 'reply: hello'; }
+replied() { orberad peek "$ref" --json | json text | grep -q 'reply: hello'; }
 poll 20 "the reply" replied
 
 DEMO_LINK="$link" DEMO_REF="$ref" "$PY" -P - <<'PYTHON'
@@ -154,9 +154,9 @@ stopped() { ! kill -0 "$server" 2>/dev/null; }
 poll 5 "the server to stop" stopped
 wait "$server" || fail "the server exited with $?"
 server=""
-[[ ! -e "$ACTL_HOME/state/web.json" ]] || fail "web.json is left behind"
-"${ACTL_TMUX_BIN:-tmux}" -S "$tmux_socket" kill-server 2>/dev/null || true
-if "${ACTL_TMUX_BIN:-tmux}" -S "$tmux_socket" list-sessions >/dev/null 2>&1; then
+[[ ! -e "$ORBERAD_HOME/state/web.json" ]] || fail "web.json is left behind"
+"${ORBERAD_TMUX_BIN:-tmux}" -S "$tmux_socket" kill-server 2>/dev/null || true
+if "${ORBERAD_TMUX_BIN:-tmux}" -S "$tmux_socket" list-sessions >/dev/null 2>&1; then
   fail "the tmux server still runs"
 fi
 "$PY" -c 'import os, sys; os.path.exists(sys.argv[1]) and os.unlink(sys.argv[1])' "$tmux_socket"

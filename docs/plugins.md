@@ -11,16 +11,16 @@ the network. Nothing sandboxes it. Add only plugins whose authors you trust.
 Before you agree, none of a plugin's code runs: the notice you are shown is read from its manifest alone, and what is
 installed is the commit that was shown. After that nothing is held back. A plugin that is loaded runs inside the program
 as you: it can read your files and the program's state (paired devices included), run any program, reach the network,
-and change `actl` itself if you may write it. What the manifest says it `uses` is the author's word and is not checked.
+and change `orberad` itself if you may write it. What the manifest says it `uses` is the author's word and is not checked.
 An update is new code: read its notice. The checks on git addresses, file names and sizes protect the installation
 step only, not against a plugin you installed.
 
 ## Add from git
 
 ```
-actl plugin add https://example.com/actl-demo.git
-actl plugin add https://example.com/actl-demo.git@v0.1.0
-actl plugin add demo                       # from an index
+orberad plugin add https://example.com/orberad-demo.git
+orberad plugin add https://example.com/orberad-demo.git@v0.1.0
+orberad plugin add demo                       # from an index
 ```
 
 An address is `https://`, `ssh://` or `user@host:path`, and on your own machine also `file:///...`. `@v0.1.0` or
@@ -29,7 +29,7 @@ An address is `https://`, `ssh://` or `user@host:path`, and on your own machine 
 The notice shows where it comes from, the commit, what it requires, its Python packages, commands (with the check each
 runs) and services; then it asks. `--yes` answers yes, and without a terminal you must give it. Without a terminal
 and without `--yes` you get the notice, its id and the command to run once you agree:
-`actl plugin add URL --yes --expect n-...`. Use that one rather than `--yes` alone: the source may change between your
+`orberad plugin add URL --yes --expect n-...`. Use that one rather than `--yes` alone: the source may change between your
 look and the install (a branch moves, a tag is moved), and `--expect` then installs nothing and says so. `update`
 takes `--expect` too, for one plugin at a time.
 
@@ -39,9 +39,9 @@ nothing changes.
 ## Update, go back, tidy up
 
 ```
-actl plugin update demo --check            # only show what would change
-actl plugin update demo                    # or without an id: every plugin from git
-actl plugin rollback demo                  # to the version before; --to COMMIT for another kept one
+orberad plugin update demo --check            # only show what would change
+orberad plugin update demo                    # or without an id: every plugin from git
+orberad plugin rollback demo                  # to the version before; --to COMMIT for another kept one
 ```
 
 An update shows the new commits and what changed in the manifest (marked `!` when it matters) and asks again. The two
@@ -65,12 +65,12 @@ An index is a git repository with a list of plugins. It gives names and addresse
 
 ```toml
 [plugins]
-indexes = ["https://example.com/actl-index.git"]
+indexes = ["https://example.com/orberad-index.git"]
 ```
 
 ```
-actl plugin search lamp
-actl plugin add demo
+orberad plugin search lamp
+orberad plugin add demo
 ```
 
 When two indexes give different addresses for one name, `add demo` refuses and shows both: add it by its address.
@@ -78,30 +78,30 @@ When two indexes give different addresses for one name, `add demo` refuses and s
 ## Python packages
 
 A plugin may ask for Python packages. `add`, `enable` and `update` install them for all enabled plugins together into a
-directory of their own, never into the environment of `actl`, with `uv` or else `pip`, ready-made wheels only. Your
+directory of their own, never into the environment of `orberad`, with `uv` or else `pip`, ready-made wheels only. Your
 tool's own environment variables apply (`PIP_INDEX_URL`, `PIP_FIND_LINKS`, `UV_INDEX_URL`, `UV_FIND_LINKS`, proxies).
-The versions `actl` itself has always win. The notice shows the requirements as the plugin states them; which
+The versions `orberad` itself has always win. The notice shows the requirements as the plugin states them; which
 versions are installed is decided at that moment by your package index, not by the plugin's commit. After an upgrade of Python, or when a plugin shows `needs-sync`, run:
 
 ```
-actl plugin sync
+orberad plugin sync
 ```
 
-If `actl` comes from Nix, give it the packages in its own Python environment instead, and the plugin as a path:
+If `orberad` comes from Nix, give it the packages in its own Python environment instead, and the plugin as a path:
 
 ```nix
 # home-manager
-xdg.configFile."agentctl-core/config.d/20-plugins.toml".text = ''
+xdg.configFile."orberad/config.d/20-plugins.toml".text = ''
   [plugins]
-  paths = [ "${pkgs.fetchgit { url = "https://example.com/actl-sample.git"; rev = "v0.1.0"; hash = "sha256-..."; }}" ]
+  paths = [ "${pkgs.fetchgit { url = "https://example.com/orberad-sample.git"; rev = "v0.1.0"; hash = "sha256-..."; }}" ]
 '';
-# Python packages of plugins: build actl with them, e.g. python3.withPackages (ps: [ actl ps.httpx ])
+# Python packages of plugins: build orberad with them, e.g. python3.withPackages (ps: [ orberad ps.httpx ])
 ```
 
 ## Add a directory
 
 ```
-actl plugin add ./actl-demo
+orberad plugin add ./orberad-demo
 ```
 
 A path starts with `/`, `./`, `../` or `~`, or is a directory that exists. The plugin is **linked**: it is loaded from
@@ -118,7 +118,7 @@ and you switch it off first.
 
 ```toml
 [plugins]
-paths = ["~/src/actl-demo", "/opt/actl-plugins"]
+paths = ["~/src/orberad-demo", "/opt/orberad-plugins"]
 disabled = []
 import_warn_s = 10
 trial_timeout_s = 30
@@ -132,10 +132,10 @@ plugin that is still loading is named.
 ## Look
 
 ```
-actl plugin ls
-actl plugin info demo
-actl plugin info demo --check
-actl doctor
+orberad plugin ls
+orberad plugin info demo
+orberad plugin info demo --check
+orberad doctor
 ```
 
 `ls` shows id, version, state, source and a note; `--json` gives everything. `info --check` also runs the check that
@@ -156,10 +156,10 @@ the plugin declares for each command it needs.
 ## Turn on, off, remove
 
 ```
-actl plugin disable demo
-actl plugin enable demo
-actl plugin remove demo
-actl web restart
+orberad plugin disable demo
+orberad plugin enable demo
+orberad plugin remove demo
+orberad web restart
 ```
 
 `disable` and `remove` refuse while another enabled plugin needs this one; `--cascade` takes those along.
@@ -167,10 +167,10 @@ actl web restart
 state and settings; `--purge` deletes them too. Your directory is never deleted, and a `[plugins.<id>]` section in your
 config files stays.
 
-A command uses the change at once. A running web server has to be restarted. `actl web restart` tries the plugins in a
+A command uses the change at once. A running web server has to be restarted. `orberad web restart` tries the plugins in a
 child process first. It leaves the server running, and says which plugin is at fault, if that process hangs or dies, or
 if a plugin the server works with now would no longer load. A plugin that is broken already stops nothing: the server
-goes on without it. `--no-trial` skips the check. Agents cannot restart the server. Like `actl plugin`, the command
+goes on without it. `--no-trial` skips the check. Agents cannot restart the server. Like `orberad plugin`, the command
 loads no plugin itself, so a plugin that would end or hang it is named, not obeyed.
 
 Only you can change plugins: an agent may list and check them, but `add`, `enable`, `disable`, `update`, `rollback`,
@@ -181,15 +181,15 @@ command so that it no longer looks like the agent's. Do not let an agent run wha
 ## When the server does not start: safe mode
 
 If a plugin ends or hangs the web server while it loads, the next start is in **safe mode**: no plugin is loaded, and
-`actl plugin ls` and `actl doctor` say why. Then:
+`orberad plugin ls` and `orberad doctor` say why. Then:
 
 ```
-actl plugin disable demo
-actl web restart           # or start the server again: the start is normal
+orberad plugin disable demo
+orberad web restart           # or start the server again: the start is normal
 ```
 
-If the server hangs while it starts, stop it and start it again. `actl --safe doctor` (or `--safe` before any command) or `ACTL_SAFE=1` leaves out
-every plugin, and `actl plugin` never loads one. A plugin that ends the process later, from a request, cannot be
+If the server hangs while it starts, stop it and start it again. `orberad --safe doctor` (or `--safe` before any command) or `ORBERAD_SAFE=1` leaves out
+every plugin, and `orberad plugin` never loads one. A plugin that ends the process later, from a request, cannot be
 contained: the server is gone and the next start is normal, so run it under a supervisor and disable the plugin.
 
 ## Other machines
@@ -197,17 +197,17 @@ contained: the server is gone and the next start is normal, so run it under a su
 A plugin works on another machine only when that machine has it. To copy one you have installed from git or linked:
 
 ```
-actl plugin push demo box2
+orberad plugin push demo box2
 ```
 
 It sends the manifest, the licence and the Python files (no web files, no tests), over your own ssh login. An agent
 is refused on both sides, with the limit above: the other machine believes what the sender says of who asked, as an
 ssh login there can do anything you can anyway. On the other machine:
 
-- **the plugin gets no trial there**: it is loaded as it is, and if it does not load `actl plugin ls` there says why;
-- if it needs Python packages, run `actl plugin sync` there (a machine that runs `actl` from an archive cannot load
+- **the plugin gets no trial there**: it is loaded as it is, and if it does not load `orberad plugin ls` there says why;
+- if it needs Python packages, run `orberad plugin sync` there (a machine that runs `orberad` from an archive cannot load
   such a plugin at all);
-- to switch it off, run `actl plugin disable demo` there; a later push keeps it off;
+- to switch it off, run `orberad plugin disable demo` there; a later push keeps it off;
 - restart its web server to apply.
 
 ## When a plugin breaks
@@ -216,13 +216,13 @@ A plugin that raises is marked `failed` and the rest starts. If one stops the pr
 plugins or skip them; `check` tries them in a child process and names the one at fault:
 
 ```
-actl plugin check
-actl plugin disable demo
-actl --safe doctor
+orberad plugin check
+orberad plugin disable demo
+orberad --safe doctor
 ```
 
-`ACTL_SAFE=1` in the environment does what `--safe` does: every plugin is left out, and so are the entries of
-`[plugins] extra` and `ACTL_CONTRIB`, for that command or for the server started with it. `actl plugin` never imports a
+`ORBERAD_SAFE=1` in the environment does what `--safe` does: every plugin is left out, and so are the entries of
+`[plugins] extra` and `ORBERAD_CONTRIB`, for that command or for the server started with it. `orberad plugin` never imports a
 plugin, so it needs neither.
 
 A plugin runs inside the program. If one of its routes hangs, it holds one of the server's threads until a restart. If
@@ -232,5 +232,5 @@ one ends the whole process, the server is gone: run it under a supervisor such a
 ## Where things are
 
 Plugins and the list of them, `lock.json`, are under `plugins/` in the data directory, never inside the program's own
-files. What a plugin stores is under `plugins/<id>/` in the state directory. With `ACTL_HOME` set, those are `data/` and
+files. What a plugin stores is under `plugins/<id>/` in the state directory. With `ORBERAD_HOME` set, those are `data/` and
 `state/` inside it.

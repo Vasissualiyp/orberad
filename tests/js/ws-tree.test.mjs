@@ -3,12 +3,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
-import * as t from '../../src/agentctl_core/web/static/workspaces/tree.js';
-import {
-  phoneAdd,
-  phoneOrder,
-  phonePick,
-} from '../../src/agentctl_core/web/static/workspaces/phone.js';
+import * as t from '../../src/orberad/web/static/workspaces/tree.js';
+import { phoneAdd, phoneOrder, phonePick } from '../../src/orberad/web/static/workspaces/phone.js';
 
 const p = (name, panel = 'list', state = {}) => ({
   type: 'panel',
@@ -201,7 +197,7 @@ test('the phone shows one panel in reading order', () => {
 });
 
 test('the workspace logic is pure', () => {
-  const folder = new URL('../../src/agentctl_core/web/static/workspaces/', import.meta.url);
+  const folder = new URL('../../src/orberad/web/static/workspaces/', import.meta.url);
   for (const name of ['tree', 'plan', 'zones', 'keys', 'phone']) {
     const source = readFileSync(new URL(`${name}.js`, folder), 'utf8');
     const banned = /\b(document|window|fetch|localStorage|Date\.now|Math\.random)\b/;

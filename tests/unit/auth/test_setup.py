@@ -7,10 +7,10 @@ import threading
 
 import pytest
 
-from agentctl_core.auth import pairing
-from agentctl_core.auth.setup import SetupState, setup_cookie_name
-from agentctl_core.auth.types import PAIR_ALPHABET
-from agentctl_core.kernel.clock import FakeClock
+from orberad.auth import pairing
+from orberad.auth.setup import SetupState, setup_cookie_name
+from orberad.auth.types import PAIR_ALPHABET
+from orberad.kernel.clock import FakeClock
 
 
 @pytest.fixture
@@ -126,8 +126,8 @@ def test_many_browsers_at_once_give_one_token(clock: FakeClock) -> None:
 
 
 def test_the_cookie_name() -> None:
-    assert setup_cookie_name("i", True) == "__Host-actl_setup_i"
-    assert setup_cookie_name("i", False) == "actl_setup_i"
+    assert setup_cookie_name("i", True) == "__Host-orberad_setup_i"
+    assert setup_cookie_name("i", False) == "orberad_setup_i"
 
 
 def test_a_clock_set_back_does_not_keep_setup_open(clock: FakeClock) -> None:

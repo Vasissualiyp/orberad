@@ -7,15 +7,15 @@ from types import SimpleNamespace
 
 import pytest
 
-from agentctl_core import groups
-from agentctl_core.agents import rails, records
-from agentctl_core.hosts import route, sweep
-from agentctl_core.kernel.clock import FakeClock
-from agentctl_core.kernel.errors import NotFound
-from agentctl_core.mcp import server, tools, writes
-from agentctl_core.mcp.identity import Caller
-from agentctl_core.model.types import Actor, Agent, Mark, Registry, StartSpec
-from agentctl_core.testing.agents import make_context
+from orberad import groups
+from orberad.agents import rails, records
+from orberad.hosts import route, sweep
+from orberad.kernel.clock import FakeClock
+from orberad.kernel.errors import NotFound
+from orberad.mcp import server, tools, writes
+from orberad.mcp.identity import Caller
+from orberad.model.types import Actor, Agent, Mark, Registry, StartSpec
+from orberad.testing.agents import make_context
 
 ME = "box1/fake-me"
 
@@ -123,7 +123,7 @@ def world(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
 def test_send_stamps_and_refuses_self_subagent_permission(world) -> None:
     body = world.ok("fleet_send", {"ref": "fake-other", "text": "hello"})
     assert body == {"ref": "box1/fake-other", "state": "idle"}
-    assert world.done.sent == [("box1/fake-other", f"[actl-message from={ME} hop=1/3]\nhello")]
+    assert world.done.sent == [("box1/fake-other", f"[orberad-message from={ME} hop=1/3]\nhello")]
     say = {"text": "hi"}
     assert world.refused("fleet_send", {"ref": "fake-me", **say}) == "bad_request"
     assert world.refused("fleet_send", {"ref": "fake-sub", **say}) == "subagent"
@@ -140,7 +140,7 @@ def test_send_rates_and_hop_limit(world) -> None:
         world.ok("fleet_send", args)
     failed, body = world.call("fleet_send", args)
     assert failed and body["code"] == "rate" and body["retry_after"] > 0
-    told = "[actl-message from=box1/fake-x hop=3/3]\ngo"
+    told = "[orberad-message from=box1/fake-x hop=3/3]\ngo"
     record = dataclasses.replace(world.me.record, last_prompt=told)
     deep = Caller(world.me.actor, ME, record)
     assert world.refused("fleet_send", {"ref": "fake-mine", "text": "hi"}, deep) == "hop_limit"
@@ -148,7 +148,7 @@ def test_send_rates_and_hop_limit(world) -> None:
 
 def test_unknown_caller_may_send_stamped_unknown(world) -> None:
     world.ok("fleet_send", {"ref": "fake-other", "text": "hi"}, world.nobody)
-    assert world.done.sent[0][1] == "[actl-message from=unknown hop=1/3]\nhi"
+    assert world.done.sent[0][1] == "[orberad-message from=unknown hop=1/3]\nhi"
 
 
 def test_spawn_defaults_and_join_result(world) -> None:

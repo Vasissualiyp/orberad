@@ -1,4 +1,4 @@
-"""core.doctor_checks: a plugin's lines in `actl doctor`."""
+"""core.doctor_checks: a plugin's lines in `orberad doctor`."""
 
 from __future__ import annotations
 
@@ -9,15 +9,15 @@ from typing import Any
 
 import pytest
 
-from agentctl_core.cli import doctor, doctorplugins
-from agentctl_core.kernel.boot import boot
-from agentctl_core.kernel.config import Config
-from agentctl_core.kernel.contrib import DoctorCheck
-from agentctl_core.kernel.corepoints import CorePoints, define_core_points
-from agentctl_core.kernel.errors import PointError
-from agentctl_core.kernel.paths import Paths
-from agentctl_core.kernel.points import Points
-from agentctl_core.tmux import server as tmux
+from orberad.cli import doctor, doctorplugins
+from orberad.kernel.boot import boot
+from orberad.kernel.config import Config
+from orberad.kernel.contrib import DoctorCheck
+from orberad.kernel.corepoints import CorePoints, define_core_points
+from orberad.kernel.errors import PointError
+from orberad.kernel.paths import Paths
+from orberad.kernel.points import Points
+from orberad.tmux import server as tmux
 
 
 class Checks:

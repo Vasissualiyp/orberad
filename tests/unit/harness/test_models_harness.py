@@ -3,24 +3,24 @@ from dataclasses import replace
 
 import pytest
 
-from agentctl_core.harness import registry
-from agentctl_core.harness.claude import models as claude
-from agentctl_core.harness.claude import submit
-from agentctl_core.harness.codex import models as codex
-from agentctl_core.harness.opencode import inbox
-from agentctl_core.harness.opencode import models as opencode
-from agentctl_core.kernel.clock import FakeClock
-from agentctl_core.kernel.errors import Refused
-from agentctl_core.model.types import Agent, TmuxLoc
-from agentctl_core.testing.agents import FakeTmux
-from agentctl_core.tmux import server as tmux
+from orberad.harness import registry
+from orberad.harness.claude import models as claude
+from orberad.harness.claude import submit
+from orberad.harness.codex import models as codex
+from orberad.harness.opencode import inbox
+from orberad.harness.opencode import models as opencode
+from orberad.kernel.clock import FakeClock
+from orberad.kernel.errors import Refused
+from orberad.model.types import Agent, TmuxLoc
+from orberad.testing.agents import FakeTmux
+from orberad.tmux import server as tmux
 
 REC = Agent(
     key="claude-demo",
     host="box1",
     kind="claude",
     session_id="ses_0000demo",
-    tmux=TmuxLoc(socket="actl-fake.sock", pane_id="%0"),
+    tmux=TmuxLoc(socket="orberad-fake.sock", pane_id="%0"),
 )
 
 

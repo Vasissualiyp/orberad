@@ -16,7 +16,7 @@ address, so all visitors share one set of rate limits and password delays, and o
 public_url = "https://agents.example.com"
 
 [[web.listen]]
-address = "unix:/home/alice/.local/state/agentctl-core/run/proxy.sock"
+address = "unix:/home/alice/.local/state/orberad/run/proxy.sock"
 trust = "proxy"
 proxy_hops = 1
 ```
@@ -28,7 +28,7 @@ tunnel: TUNNEL-ID
 credentials-file: /home/alice/.cloudflared/TUNNEL-ID.json
 ingress:
   - hostname: agents.example.com
-    service: unix:/home/alice/.local/state/agentctl-core/run/proxy.sock
+    service: unix:/home/alice/.local/state/orberad/run/proxy.sock
   - service: http_status:404
 ```
 
@@ -41,7 +41,7 @@ claim. `proxy_hops = 1` takes exactly that last entry. `Cf-Connecting-IP` and th
 ## First run
 
 ```
-actl web serve --setup
+orberad web serve --setup
 ```
 
 Open the link it prints, at your public URL, and add a passkey, or a password with an authenticator code.
@@ -49,7 +49,7 @@ Open the link it prints, at your public URL, and add a passkey, or a password wi
 ## Check
 
 ```
-actl doctor --exposure
+orberad doctor --exposure
 ```
 
 The result is the same as behind [a reverse proxy](reverse-proxy.md#check).

@@ -7,7 +7,7 @@ import {
   exactCommand,
   matchCommands,
   stepHistory,
-} from '../../src/agentctl_core/web/static/shell/palette-logic.js';
+} from '../../src/orberad/web/static/shell/palette-logic.js';
 
 const command = (palette, extra = {}) => ({ id: palette, label: palette, palette, ...extra });
 const ALL = [command('unpin'), command('pin'), command('send', { args: 'text' }), command('inbox')];

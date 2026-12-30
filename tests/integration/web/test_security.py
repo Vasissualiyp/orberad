@@ -11,9 +11,9 @@ import time
 
 import pytest
 
-from agentctl_core.kernel.contrib import Policy, Route
-from agentctl_core.testing.web import InProcessServer, ServerProcess, pair, raw_http
-from agentctl_core.web.http import HttpError, Response
+from orberad.kernel.contrib import Policy, Route
+from orberad.testing.web import InProcessServer, ServerProcess, pair, raw_http
+from orberad.web.http import HttpError, Response
 
 JSON = {"content-type": "application/json"}
 FORGED = {
@@ -31,8 +31,8 @@ def _echo(req):
 
 
 def _login(req):
-    from agentctl_core.auth.sessions import cookie_name, set_cookie
-    from agentctl_core.auth.types import LoginContext
+    from orberad.auth.sessions import cookie_name, set_cookie
+    from orberad.auth.types import LoginContext
 
     context = LoginContext(req.origin, False, "localhost", req.listener, "none", req.client)
     token, _ = req.app.login.pair(req.json["code"], context, name=req.json.get("name"))
@@ -155,7 +155,7 @@ def test_a_forward_from_another_port_works_and_a_page_on_another_port_does_not(o
         {"origin": None},
         {"origin": "http://evil.example.com"},
         {"sec-fetch-site": "cross-site"},
-        {"x-actl-csrf": None},
+        {"x-orberad-csrf": None},
     ],
 )
 def test_cross_site_posts_are_refused(owner, change: dict) -> None:
@@ -314,7 +314,7 @@ def test_unknown_paths_methods_and_planned_routes(owner) -> None:
 
 
 def test_an_internal_error_says_nothing_and_is_logged(owner, caplog) -> None:
-    with caplog.at_level(logging.ERROR, logger="actl"):
+    with caplog.at_level(logging.ERROR, logger="orberad"):
         found = owner.get("/api/boom")
     body = found.json()
     assert found.status == 500 and set(body) == {"error", "code", "id"}
@@ -376,7 +376,7 @@ def test_every_answer_has_the_security_headers_and_names_no_software(server, own
 
 
 def test_the_log_of_a_pairing_and_a_post_holds_no_secret(tmp_path) -> None:
-    env = {"ACTL_LOG": "debug"}
+    env = {"ORBERAD_LOG": "debug"}
     with ServerProcess(env=env) as server:
         session = pair(server.url, server.pair_link)
         session.post("/api/watch", {"agents": []})
@@ -389,7 +389,7 @@ def test_the_log_of_a_pairing_and_a_post_holds_no_secret(tmp_path) -> None:
 
 
 def _csrf(session) -> str:
-    return session.headers()["x-actl-csrf"]
+    return session.headers()["x-orberad-csrf"]
 
 
 @pytest.fixture

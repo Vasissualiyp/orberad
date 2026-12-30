@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from agentctl_core.testing import fakessh
+from orberad.testing import fakessh
 
 DEMO = Path(__file__).resolve().parents[2] / "scripts" / "demo-two-hosts"
 
@@ -17,7 +17,7 @@ DEMO = Path(__file__).resolve().parents[2] / "scripts" / "demo-two-hosts"
 @pytest.mark.slow
 @pytest.mark.timeout(150)
 def test_demo_runs(tmp_path: Path, real_tmux_bin: str) -> None:
-    env = {**os.environ, "ACTL_HOME": str(tmp_path / "demo"), "PYTHON": sys.executable}
+    env = {**os.environ, "ORBERAD_HOME": str(tmp_path / "demo"), "PYTHON": sys.executable}
     done = subprocess.run(
         [str(DEMO)], env=env, capture_output=True, text=True, timeout=120, check=False
     )
@@ -27,7 +27,7 @@ def test_demo_runs(tmp_path: Path, real_tmux_bin: str) -> None:
 
 def test_demo_refuses_a_directory_in_use(tmp_path: Path) -> None:
     (tmp_path / "something").write_text("")
-    env = {**os.environ, "ACTL_HOME": str(tmp_path)}
+    env = {**os.environ, "ORBERAD_HOME": str(tmp_path)}
     done = subprocess.run([str(DEMO)], env=env, capture_output=True, text=True, check=False)
     assert done.returncode == 1 and "not empty" in done.stderr
 

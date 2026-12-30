@@ -6,13 +6,13 @@ from types import SimpleNamespace
 
 import pytest
 
-from agentctl_core import agents
-from agentctl_core.agents import records, uploads
-from agentctl_core.hosts import node, webops
-from agentctl_core.kernel.clock import FakeClock
-from agentctl_core.kernel.errors import Refused
-from agentctl_core.model.codec import to_dict
-from agentctl_core.model.types import (
+from orberad import agents
+from orberad.agents import records, uploads
+from orberad.hosts import node, webops
+from orberad.kernel.clock import FakeClock
+from orberad.kernel.errors import Refused
+from orberad.model.codec import to_dict
+from orberad.model.types import (
     Agent,
     DeleteResult,
     DirListing,
@@ -26,7 +26,7 @@ from agentctl_core.model.types import (
     TurnPage,
     Upload,
 )
-from agentctl_core.testing.agents import FakeTmux, InMemoryHarness, install_harness, make_context
+from orberad.testing.agents import FakeTmux, InMemoryHarness, install_harness, make_context
 
 PERSON = {"surface": "web", "human": True, "agent": None, "role": "owner"}
 VIEWER = {**PERSON, "human": False, "role": "viewer"}
@@ -151,7 +151,7 @@ def test_upload_really_writes(world) -> None:
 
 
 def test_outbox_lists_and_fetches(world) -> None:
-    folder = world.cwd / ".actl" / "outbox"
+    folder = world.cwd / ".orberad" / "outbox"
     folder.mkdir(parents=True)
     (folder / "a.txt").write_bytes(b"abc")
     assert [f["name"] for f in ask("outbox", VIEWER, ref=REF)["files"]] == ["a.txt"]
@@ -161,7 +161,7 @@ def test_outbox_lists_and_fetches(world) -> None:
 
 def test_outbox_over_limit(world, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(webops, "REMOTE_OUTBOX_MAX", 2)
-    folder = world.cwd / ".actl" / "outbox"
+    folder = world.cwd / ".orberad" / "outbox"
     folder.mkdir(parents=True)
     (folder / "a.txt").write_bytes(b"abc")
     code, text = refusal("outbox", ref=REF, name="a.txt")
@@ -270,7 +270,7 @@ def test_delete_passes_expect_since(world) -> None:
 
 
 def test_continue_action(world, monkeypatch: pytest.MonkeyPatch) -> None:
-    from agentctl_core.hosts import ops
+    from orberad.hosts import ops
 
     asked = []
 

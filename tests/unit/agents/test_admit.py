@@ -4,11 +4,11 @@ import importlib
 
 import pytest
 
-from agentctl_core import agents
-from agentctl_core.kernel.errors import RateLimited, Refused
-from agentctl_core.model.types import Actor, DuplicateSpec, HandoffSpec, StartSpec
+from orberad import agents
+from orberad.kernel.errors import RateLimited, Refused
+from orberad.model.types import Actor, DuplicateSpec, HandoffSpec, StartSpec
 
-revive_mod = importlib.import_module("agentctl_core.agents.revive")
+revive_mod = importlib.import_module("orberad.agents.revive")
 PERSON = Actor("cli", human=True)
 
 

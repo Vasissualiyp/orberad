@@ -6,9 +6,9 @@ import sys
 
 import pytest
 
-from agentctl_core.kernel.clock import FakeClock, parse
-from agentctl_core.kernel.journal import Journal
-from agentctl_core.model.types import Event
+from orberad.kernel.clock import FakeClock, parse
+from orberad.kernel.journal import Journal
+from orberad.model.types import Event
 
 TS = "2030-01-01T12:00:00+00:00"
 
@@ -70,8 +70,8 @@ def test_a_long_line_is_cut_then_refused(tmp_path):
 
 def test_processes_write_whole_lines(tmp_path):
     code = (
-        "import sys; from agentctl_core.kernel.journal import Journal\n"
-        "from agentctl_core.model.types import Event\n"
+        "import sys; from orberad.kernel.journal import Journal\n"
+        "from orberad.model.types import Event\n"
         "j = Journal(sys.argv[1])\n"
         f"for i in range(100): j.append(Event(name='a.b', data={{'s': 'x' * 450}}, ts='{TS}'))\n"
     )

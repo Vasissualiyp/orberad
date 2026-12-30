@@ -6,8 +6,8 @@ import argparse
 from pathlib import Path
 from typing import Any, TextIO
 
-from agentctl_core.cli import output
-from agentctl_core.kernel.contrib import AssetBundle, CardField, CliCommand, McpTool
+from orberad.cli import output
+from orberad.kernel.contrib import AssetBundle, CardField, CliCommand, McpTool
 from sample_ext.a import Greeting
 
 STATIC = Path(__file__).resolve().parent / "static" / "b"
@@ -26,7 +26,7 @@ def chars(record: Any) -> dict[str, int]:
 
 
 class Command:
-    """`actl sample-b hello NAME`"""
+    """`orberad sample-b hello NAME`"""
 
     @staticmethod
     def configure(parser: argparse.ArgumentParser) -> None:

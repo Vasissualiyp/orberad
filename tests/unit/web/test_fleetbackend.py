@@ -8,20 +8,20 @@ from types import SimpleNamespace
 
 import pytest
 
-from agentctl_core import groups
-from agentctl_core.agents import records
-from agentctl_core.groups import lineage
-from agentctl_core.hosts import node, route
-from agentctl_core.kernel.bus import Bus
-from agentctl_core.kernel.clock import FakeClock
-from agentctl_core.kernel.errors import NotFound, Refused
-from agentctl_core.kernel.store import JsonStore
-from agentctl_core.model import types as t
-from agentctl_core.model.codec import to_dict
-from agentctl_core.testing.agents import FakeTmux, InMemoryHarness, install_harness, make_context
-from agentctl_core.web import fleetbackend
-from agentctl_core.web import remote as remote_web
-from agentctl_core.web.fleetbackend import FleetBackend, RealFleetBackend
+from orberad import groups
+from orberad.agents import records
+from orberad.groups import lineage
+from orberad.hosts import node, route
+from orberad.kernel.bus import Bus
+from orberad.kernel.clock import FakeClock
+from orberad.kernel.errors import NotFound, Refused
+from orberad.kernel.store import JsonStore
+from orberad.model import types as t
+from orberad.model.codec import to_dict
+from orberad.testing.agents import FakeTmux, InMemoryHarness, install_harness, make_context
+from orberad.web import fleetbackend
+from orberad.web import remote as remote_web
+from orberad.web.fleetbackend import FleetBackend, RealFleetBackend
 
 WEB = t.Actor("web", human=True, device="d1", via="click")
 FAR = 1e12  # a next poll that never comes
@@ -84,7 +84,7 @@ class World:
 
 @pytest.fixture
 def world(tmp_path, monkeypatch):
-    config = tmp_path / "actl" / "config"
+    config = tmp_path / "orberad" / "config"
     config.mkdir(parents=True)
     (config / "config.toml").write_text(CONFIG)
     clock = FakeClock()
@@ -421,10 +421,10 @@ def test_the_marks_of_old_conversations_are_dropped(world, monkeypatch):
 @pytest.fixture
 def limits(monkeypatch):
     """The limit of what crosses, from the node's side; stood in while that is not there."""
-    if importlib.util.find_spec("agentctl_core.hosts.webops") is None:
+    if importlib.util.find_spec("orberad.hosts.webops") is None:
         text = "files for an agent on another machine can be at most 2.5 MB for now"
         stub = SimpleNamespace(REMOTE_UPLOAD_MAX=2_500_000, UPLOAD_TOO_BIG=text)
-        monkeypatch.setitem(sys.modules, "agentctl_core.hosts.webops", stub)
+        monkeypatch.setitem(sys.modules, "orberad.hosts.webops", stub)
 
 
 def upload(world, chunks, length):
@@ -613,10 +613,10 @@ def test_a_remote_change_is_told_once(world, monkeypatch):
 
 
 def test_the_booted_fleet_backend_serves_the_settings(tmp_path):
-    from agentctl_core.auth.contrib import Auth
-    from agentctl_core.kernel.boot import boot
-    from agentctl_core.kernel.corepoints import CorePoints
-    from agentctl_core.web.contrib import WebCore
+    from orberad.auth.contrib import Auth
+    from orberad.kernel.boot import boot
+    from orberad.kernel.corepoints import CorePoints
+    from orberad.web.contrib import WebCore
 
     ctx = make_context(tmp_path)
     parts = [CorePoints(), Auth(), WebCore(), RealFleetBackend()]
@@ -631,9 +631,9 @@ def test_the_booted_fleet_backend_serves_the_settings(tmp_path):
 
 def test_the_booted_fleet_backend_has_the_seams_of_plugins(world, monkeypatch):
     """Card fields that refresh, host fields and references: what the served backend must take."""
-    from agentctl_core.kernel.boot import boot
-    from agentctl_core.kernel.contrib import CardField, HostField, RefResolver
-    from agentctl_core.kernel.corepoints import CorePoints
+    from orberad.kernel.boot import boot
+    from orberad.kernel.contrib import CardField, HostField, RefResolver
+    from orberad.kernel.corepoints import CorePoints
 
     topic = {"name": "old"}
 

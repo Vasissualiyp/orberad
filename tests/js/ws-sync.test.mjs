@@ -3,8 +3,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { createSync } from '../../src/agentctl_core/web/static/workspaces/sync.js';
-import { fromWire, toWire } from '../../src/agentctl_core/web/static/workspaces/tree.js';
+import { createSync } from '../../src/orberad/web/static/workspaces/sync.js';
+import { fromWire, toWire } from '../../src/orberad/web/static/workspaces/tree.js';
 
 const leaf = (id, panel = 'list', state = {}) => ({ type: 'panel', id, panel, state });
 const two = () => ({

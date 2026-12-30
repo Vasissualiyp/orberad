@@ -5,12 +5,12 @@ import types
 
 import pytest
 
-from agentctl_core.agents import records
-from agentctl_core.kernel.clock import FakeClock
-from agentctl_core.kernel.errors import Refused
-from agentctl_core.model.types import Page, TimelineEvent
-from agentctl_core.testing.agents import make_context
-from agentctl_core.timeline import node
+from orberad.agents import records
+from orberad.kernel.clock import FakeClock
+from orberad.kernel.errors import Refused
+from orberad.model.types import Page, TimelineEvent
+from orberad.testing.agents import make_context
+from orberad.timeline import node
 
 BASE = {"what": "page", "start": 1000.0, "end": 2000.0}
 
@@ -30,7 +30,7 @@ def asked(tmp_path, monkeypatch):
         found = {"start": window[0], "end": window[1], "res": 60, "truncated": False}
         return found | {"lanes": [], "stale": list(seen["stale"])}
 
-    query = types.ModuleType("agentctl_core.timeline.query")
+    query = types.ModuleType("orberad.timeline.query")
     query.Scope = types.SimpleNamespace
     query.local_page, query.local_lanes = local_page, local_lanes
     monkeypatch.setitem(sys.modules, query.__name__, query)

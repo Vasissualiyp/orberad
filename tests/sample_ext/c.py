@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from agentctl_core.kernel.contrib import NotifyChannel, NotifyKind, TimelineKind
+from orberad.kernel.contrib import NotifyChannel, NotifyKind, TimelineKind
 
 FIELDS = {"type": "object", "properties": {"n": {"type": "integer"}}}
 

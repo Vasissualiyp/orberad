@@ -8,13 +8,13 @@ from pathlib import Path
 
 import pytest
 
-from agentctl_core.agents import records
-from agentctl_core.hosts import node
-from agentctl_core.kernel.clock import FakeClock
-from agentctl_core.kernel.errors import Conflict, NotFound, Refused
-from agentctl_core.model.types import Actor
-from agentctl_core.testing.agents import make_context
-from agentctl_core.workspaces import hub
+from orberad.agents import records
+from orberad.hosts import node
+from orberad.kernel.clock import FakeClock
+from orberad.kernel.errors import Conflict, NotFound, Refused
+from orberad.model.types import Actor
+from orberad.testing.agents import make_context
+from orberad.workspaces import hub
 
 PERSON = Actor("web", human=True, via="click", device="d1")
 VIEWER = replace(PERSON, role="viewer")
@@ -31,14 +31,14 @@ class Machines:
         self.contexts = {}
         for name in ("box1", "box2"):
             directory = tmp_path / name
-            config = directory / "actl" / "config"
+            config = directory / "orberad" / "config"
             config.mkdir(parents=True)
             (config / "config.toml").write_text('[fleet]\nhub = "box2"\n')
-            self.homes[name] = directory / "actl"
+            self.homes[name] = directory / "orberad"
             self.contexts[name] = replace(make_context(directory, clock=clock), host=name)
 
     def use(self, name: str) -> None:
-        self.monkeypatch.setenv("ACTL_HOME", str(self.homes[name]))
+        self.monkeypatch.setenv("ORBERAD_HOME", str(self.homes[name]))
         records.use(self.contexts[name])
 
     def call(self, host: str, op: str, payload: dict, timeout: float = 20.0) -> dict:

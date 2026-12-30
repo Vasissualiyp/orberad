@@ -2,11 +2,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { register } from '../../src/agentctl_core/web/static/builtins/pages.js';
-import { createJobs } from '../../src/agentctl_core/web/static/plugins/jobs.js';
-import * as logic from '../../src/agentctl_core/web/static/plugins/logic.js';
-import { address, openAdd, openNotice } from '../../src/agentctl_core/web/static/plugins/sheets.js';
-import { section } from '../../src/agentctl_core/web/static/plugins/view.js';
+import { register } from '../../src/orberad/web/static/builtins/pages.js';
+import { createJobs } from '../../src/orberad/web/static/plugins/jobs.js';
+import * as logic from '../../src/orberad/web/static/plugins/logic.js';
+import { address, openAdd, openNotice } from '../../src/orberad/web/static/plugins/sheets.js';
+import { section } from '../../src/orberad/web/static/plugins/view.js';
 import { installDom } from './fakedom.mjs';
 
 installDom();
@@ -85,7 +85,7 @@ test('a requirement that is off is turned on, an old one is checked for updates'
 
 test('the base itself can be what does not fit', () => {
   const found = step(blocked(needs('core', { range: '>=9', have: '1.0' })));
-  assert.match(found.text, /another version of actl \(>=9\)/);
+  assert.match(found.text, /another version of orberad \(>=9\)/);
   assert.equal(found.act, undefined);
 });
 
@@ -316,7 +316,7 @@ test('other machines: what each has of the plugins installed here', () => {
   const [two, three] = logic.machines(hosts, rows);
   assert.deepEqual(two.rows, [
     { id: 'a', text: '0.0.9 (here 0.1.0), On' },
-    { id: 'b', text: 'not there', command: 'actl plugin push b box2' },
+    { id: 'b', text: 'not there', command: 'orberad plugin push b box2' },
   ]);
   assert.deepEqual([three.rows, three.error], [[], 'box3 cannot be reached']);
 });
@@ -402,7 +402,7 @@ test('a command to copy a plugin is offered only for what can be pushed', () => 
   const [found] = logic.machines([{ host: 'box2', plugins: [] }], rows);
   assert.deepEqual(
     found.rows.map((r) => r.command),
-    ['actl plugin push a box2', undefined, undefined],
+    ['orberad plugin push a box2', undefined, undefined],
   );
 });
 

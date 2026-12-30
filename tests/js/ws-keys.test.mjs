@@ -2,11 +2,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import {
-  createPrefix,
-  MAP,
-  PREFIX_MS,
-} from '../../src/agentctl_core/web/static/workspaces/keys.js';
+import { createPrefix, MAP, PREFIX_MS } from '../../src/orberad/web/static/workspaces/keys.js';
 
 const key = (name, more = {}) => ({ key: name, ...more });
 const ctrlB = key('b', { ctrl: true });

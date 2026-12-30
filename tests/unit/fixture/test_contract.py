@@ -2,8 +2,8 @@ from __future__ import annotations
 
 from typing import Any
 
-from agentctl_core.testing.backend_contract import BackendContract
-from agentctl_core.web.fixture import FixtureBackend
+from orberad.testing.backend_contract import BackendContract
+from orberad.web.fixture import FixtureBackend
 
 
 class TestFixtureContract(BackendContract):

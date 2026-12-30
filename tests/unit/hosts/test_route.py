@@ -8,16 +8,16 @@ from types import SimpleNamespace
 
 import pytest
 
-from agentctl_core import agents
-from agentctl_core.agents import records
-from agentctl_core.hosts import agentless, fleet, inventory, node, route
-from agentctl_core.hosts.inventory import HostConf
-from agentctl_core.kernel.clock import FakeClock
-from agentctl_core.kernel.errors import ActlError, Ambiguous, NotFound, Refused
-from agentctl_core.model import ids, types
-from agentctl_core.model.codec import to_dict
-from agentctl_core.model.types import Actor, Agent, Answer, PaneText, StartSpec, TurnPage
-from agentctl_core.testing.agents import FakeTmux, InMemoryHarness, install_harness, make_context
+from orberad import agents
+from orberad.agents import records
+from orberad.hosts import agentless, fleet, inventory, node, route
+from orberad.hosts.inventory import HostConf
+from orberad.kernel.clock import FakeClock
+from orberad.kernel.errors import Ambiguous, NotFound, OrberadError, Refused
+from orberad.model import ids, types
+from orberad.model.codec import to_dict
+from orberad.model.types import Actor, Agent, Answer, PaneText, StartSpec, TurnPage
+from orberad.testing.agents import FakeTmux, InMemoryHarness, install_harness, make_context
 
 PERSON = Actor("cli", human=True, device="phone")
 SENT = {"surface": "cli", "human": True, "agent": None, "role": "owner"}
@@ -209,10 +209,10 @@ def test_remote_ops_send_payload_with_actor_and_touch(env, monkeypatch) -> None:
 
 def test_a_failed_remote_write_still_polls_again(env, monkeypatch) -> None:
     env.far["box2"] = [agent("box2", "far")]
-    env.replies["act"] = ActlError("box2: garbled")  # the kill may have happened all the same
+    env.replies["act"] = OrberadError("box2: garbled")  # the kill may have happened all the same
     touched: list[str] = []
     monkeypatch.setattr(fleet, "touch", touched.append)
-    with pytest.raises(ActlError, match="garbled"):
+    with pytest.raises(OrberadError, match="garbled"):
         route.kill("box2/memory-far", actor=PERSON)
     assert touched == ["box2"]
 
@@ -423,7 +423,7 @@ def test_the_labels_of_an_agent_are_checked_before_a_start_is_relayed(env) -> No
 
 
 def test_a_message_to_another_machine_takes_the_senders_hop_along(env) -> None:
-    env.local(last_prompt="[actl-message from=box2/x hop=1/3]\nhi")
+    env.local(last_prompt="[orberad-message from=box2/x hop=1/3]\nhi")
     env.far["box2"] = [agent("box2", "far")]
     env.replies["act"] = {"agent": to_dict(agent("box2", "far", state="working"))}
     route.send("box2/memory-far", "go", actor=Actor("mcp", agent="box1/memory-here"))

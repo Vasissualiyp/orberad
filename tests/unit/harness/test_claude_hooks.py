@@ -6,8 +6,8 @@ from pathlib import Path
 
 import pytest
 
-from agentctl_core.harness.claude import HARNESS, hooks
-from agentctl_core.model.types import (
+from orberad.harness.claude import HARNESS, hooks
+from orberad.model.types import (
     STORE_FIELDS,
     USER_FIELDS,
     Agent,

@@ -2,8 +2,8 @@
 
 import time
 
-from agentctl_core.harness.claude import transcript as claude
-from agentctl_core.harness.codex import transcript as codex
+from orberad.harness.claude import transcript as claude
+from orberad.harness.codex import transcript as codex
 
 SIZE = 400_000
 

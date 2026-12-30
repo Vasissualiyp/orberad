@@ -12,4 +12,4 @@ core = ">=1,<2"
 dependencies = []
 
 [entry]
-python = "actl_hang:contributor"
+python = "orberad_hang:contributor"

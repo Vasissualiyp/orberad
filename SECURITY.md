@@ -11,7 +11,7 @@ The program controls agents that run commands with your rights, so treat access 
 The server has four classes of exposure: only this computer, your tailnet, your local network, and the internet. The
 class follows from the addresses it listens on and from `web.public_url`. It refuses to start when the sign-in methods
 set up do not fit the class, or when plain HTTP would reach further than allowed, and it says what to do.
-[docs/deploy](docs/deploy/README.md) has the recipes, and `actl doctor` says whether the configuration may start.
+[docs/deploy](docs/deploy/README.md) has the recipes, and `orberad doctor` says whether the configuration may start.
 
 | Class | What lets the server start | Plain HTTP |
 |---|---|---|
@@ -24,7 +24,7 @@ A passkey counts only when it was made for the host name in `web.public_url`.
 
 ## Sign-in
 
-Every method ends in a device session that you can list and end (`actl web devices`, `actl web revoke ID`, or the
+Every method ends in a device session that you can list and end (`orberad web devices`, `orberad web revoke ID`, or the
 devices page). Only hashes of session tokens are stored, in files only you can read. A method only proves who someone
 is; the program alone decides whether that is you, and only listed identities count.
 
@@ -49,7 +49,7 @@ method it ends that one session: whoever holds the passkey or knows the password
 that too when a device is lost.
 
 Adding a device or changing sign-in methods asks you to confirm that it is you, with a passkey, a password or a code from
-`actl web login code`. So does signing out other devices
+`orberad web login code`. So does signing out other devices
 when a passkey or a password is set, except from the notice about a device that signed in within the last day. The proof
 lasts 10 minutes. A Tailscale sign-in is never such a proof.
 
@@ -88,18 +88,18 @@ request that says a person of another machine sent it is believed only over ssh
 it does not hold a program of the same user that changes core's files or settings, runs core's code changed or with an
 environment of its own making, or uses the command line where no agent is seen.
 
-Some actions are reserved for people: an agent may end only the agents it started, and cannot run `actl web pair`,
-`actl web revoke ID`, `actl web serve` with `--setup` or `--pair`, any of the `login` commands of `actl web` except
-`actl web login list`, or `actl answer`, `handoff`, `revive` and `hook install`. A server that an agent starts shows no
-pairing code, except a fixture server in an `ACTL_HOME` without agents. A message that an agent sends with `actl send`,
-`actl put` or the MCP tools names the agent as its sender. These rails are a guard against mistakes, not against a
+Some actions are reserved for people: an agent may end only the agents it started, and cannot run `orberad web pair`,
+`orberad web revoke ID`, `orberad web serve` with `--setup` or `--pair`, any of the `login` commands of `orberad web` except
+`orberad web login list`, or `orberad answer`, `handoff`, `revive` and `hook install`. A server that an agent starts shows no
+pairing code, except a fixture server in an `ORBERAD_HOME` without agents. A message that an agent sends with `orberad send`,
+`orberad put` or the MCP tools names the agent as its sender. These rails are a guard against mistakes, not against a
 hostile process.
 
 When the program itself asks git about a directory, the repository's own configuration cannot run commands: its hooks,
-content filters and file-system monitor are off, also when `actl new --worktree` makes a worktree. Your own global
+content filters and file-system monitor are off, also when `orberad new --worktree` makes a worktree. Your own global
 filters still work. Git that you or an agent run is not affected.
 
-Plugins and the entries of `ACTL_CONTRIB` or `[plugins] extra` run as you, with full rights. Name only code you would run
+Plugins and the entries of `ORBERAD_CONTRIB` or `[plugins] extra` run as you, with full rights. Name only code you would run
 yourself.
 
 ## Supported versions

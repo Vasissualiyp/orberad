@@ -11,14 +11,14 @@ from types import SimpleNamespace
 
 import pytest
 
-from agentctl_core import agents
-from agentctl_core.agents import records
-from agentctl_core.hosts import fleet, inventory, node, sweep
-from agentctl_core.hosts.inventory import HostConf
-from agentctl_core.kernel.clock import FakeClock, iso
-from agentctl_core.kernel.errors import NotFound, Refused
-from agentctl_core.model.types import Actor, Agent, Mark, TmuxLoc
-from agentctl_core.testing.agents import FakeTmux, make_context
+from orberad import agents
+from orberad.agents import records
+from orberad.hosts import fleet, inventory, node, sweep
+from orberad.hosts.inventory import HostConf
+from orberad.kernel.clock import FakeClock, iso
+from orberad.kernel.errors import NotFound, Refused
+from orberad.model.types import Actor, Agent, Mark, TmuxLoc
+from orberad.testing.agents import FakeTmux, make_context
 
 PERSON = Actor("cli", human=True)
 DAY = 86400.0

@@ -7,17 +7,17 @@ from pathlib import Path
 
 import pytest
 
-from agentctl_core import builtin
-from agentctl_core.agents import rails
-from agentctl_core.auth.audit import Audit
-from agentctl_core.kernel import config
-from agentctl_core.kernel.boot import boot
-from agentctl_core.kernel.paths import Paths
-from agentctl_core.testing import plugins
+from orberad import builtin
+from orberad.agents import rails
+from orberad.auth.audit import Audit
+from orberad.kernel import config
+from orberad.kernel.boot import boot
+from orberad.kernel.paths import Paths
+from orberad.testing import plugins
 
 BODY = """
-from agentctl_core.kernel.contrib import Policy, Route
-from agentctl_core.web.http import Response
+from orberad.kernel.contrib import Policy, Route
+from orberad.web.http import Response
 
 
 class Plugin:
@@ -36,7 +36,7 @@ def forgotten(monkeypatch: pytest.MonkeyPatch):
     """What a boot of this process imported is dropped again."""
     monkeypatch.setattr(sys, "path", list(sys.path))
     yield
-    for name in [n for n in sys.modules if n.startswith("actl_")]:
+    for name in [n for n in sys.modules if n.startswith("orberad_")]:
         del sys.modules[name]
 
 
@@ -68,7 +68,7 @@ def test_a_server_writes_the_plugin_and_nothing_a_plugin_says_about_itself(
 ) -> None:
     home = plugins.home_with(tree)
     plugins._forget([tree])
-    monkeypatch.setenv("ACTL_HOME", str(home))
+    monkeypatch.setenv("ORBERAD_HOME", str(home))
     settings = config.load(Paths.from_env())
     found = builtin.contributors(config=settings, env={}, backend="fixture", surface="web")
     booted = boot(found, paths=Paths.from_env(), config=settings, surface="web")
@@ -88,6 +88,6 @@ def test_a_route_names_the_path_parameter_of_its_target(tree, tmp_path: Path) ->
     home = tmp_path / "served"
     with plugins.fixture_server(tree, home=home) as server:
         assert server.session.post("/api/x/demo/nightly", {}).status == 200
-        written = lines(Paths.from_env({"ACTL_HOME": str(home)}))
+        written = lines(Paths.from_env({"ORBERAD_HOME": str(home)}))
     found = next(line for line in written if line["action"] == "demo.switch")
     assert found["target"] == "nightly"

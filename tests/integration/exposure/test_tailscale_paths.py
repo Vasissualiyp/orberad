@@ -12,19 +12,19 @@ from pathlib import Path
 
 import pytest
 
-from agentctl_core.auth.audit import Audit
-from agentctl_core.auth.exposure import TAILNET_V4
-from agentctl_core.auth.identities import Identities
-from agentctl_core.auth.login import LoginService
-from agentctl_core.auth.pairing import Pairing
-from agentctl_core.auth.sessions import SessionStore
-from agentctl_core.auth.tailscale import Tailscale, TailscaleProvider
-from agentctl_core.auth.types import Identity
-from agentctl_core.kernel.config import Config
-from agentctl_core.kernel.errors import Denied
-from agentctl_core.kernel.paths import Paths
-from agentctl_core.testing.web import exchange, fake_context
-from agentctl_core.web.pipeline import client, host, listener, run, trust
+from orberad.auth.audit import Audit
+from orberad.auth.exposure import TAILNET_V4
+from orberad.auth.identities import Identities
+from orberad.auth.login import LoginService
+from orberad.auth.pairing import Pairing
+from orberad.auth.sessions import SessionStore
+from orberad.auth.tailscale import Tailscale, TailscaleProvider
+from orberad.auth.types import Identity
+from orberad.kernel.config import Config
+from orberad.kernel.errors import Denied
+from orberad.kernel.paths import Paths
+from orberad.testing.web import exchange, fake_context
+from orberad.web.pipeline import client, host, listener, run, trust
 
 FAKE = Path(__file__).with_name("fake_tailscale.py")
 PUBLIC = "https://box1.example.com"

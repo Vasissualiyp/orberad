@@ -5,22 +5,22 @@ from typing import Any
 
 import pytest
 
-from agentctl_core.auth.audit import Audit
-from agentctl_core.auth.contrib import Auth
-from agentctl_core.auth.exposure import Enrolled
-from agentctl_core.auth.identities import Identities
-from agentctl_core.auth.login import LoginService, counted_as
-from agentctl_core.auth.pairing import MAX_FAILS, Pairing
-from agentctl_core.auth.sessions import SessionStore
-from agentctl_core.auth.tailscale import TailscaleProvider
-from agentctl_core.auth.types import Availability, Device, Identity, LoginContext, Subject
-from agentctl_core.kernel.boot import boot
-from agentctl_core.kernel.clock import FakeClock, parse
-from agentctl_core.kernel.config import Config
-from agentctl_core.kernel.corepoints import CorePoints
-from agentctl_core.kernel.errors import Denied, NotFound, RateLimited
-from agentctl_core.kernel.paths import Paths
-from agentctl_core.kernel.store import JsonStore
+from orberad.auth.audit import Audit
+from orberad.auth.contrib import Auth
+from orberad.auth.exposure import Enrolled
+from orberad.auth.identities import Identities
+from orberad.auth.login import LoginService, counted_as
+from orberad.auth.pairing import MAX_FAILS, Pairing
+from orberad.auth.sessions import SessionStore
+from orberad.auth.tailscale import TailscaleProvider
+from orberad.auth.types import Availability, Device, Identity, LoginContext, Subject
+from orberad.kernel.boot import boot
+from orberad.kernel.clock import FakeClock, parse
+from orberad.kernel.config import Config
+from orberad.kernel.corepoints import CorePoints
+from orberad.kernel.errors import Denied, NotFound, RateLimited
+from orberad.kernel.paths import Paths
+from orberad.kernel.store import JsonStore
 
 CTX = LoginContext(
     public_origin="http://localhost:8790",

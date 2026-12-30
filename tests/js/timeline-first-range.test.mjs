@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { current, fitted, normalised } from '../../src/agentctl_core/web/static/timeline/model.js';
+import { current, fitted, normalised } from '../../src/orberad/web/static/timeline/model.js';
 
 const T = 2_000_000_000;
 

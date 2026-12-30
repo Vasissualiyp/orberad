@@ -7,8 +7,8 @@ import time
 
 import pytest
 
-from agentctl_core.web import render
-from agentctl_core.web.render.markdown import inline
+from orberad.web import render
+from orberad.web.render.markdown import inline
 
 TAGS = "p br strong em del code pre a ul ol li blockquote h1 h2 h3 h4 h5 h6 hr table thead tbody tr"
 ALLOWED = set((TAGS + " th td span div").split())
@@ -225,7 +225,7 @@ def test_diff_of_difflib_and_of_nothing():
 
 
 def test_the_public_name_renders_like_core():
-    from agentctl_core.web.render.markdown import markdown, render_markdown
+    from orberad.web.render.markdown import markdown, render_markdown
 
     text = "**hi** <script>x</script> [a](javascript:alert(1))"
     assert render_markdown(text) == markdown(text)

@@ -7,9 +7,9 @@ from pathlib import Path
 
 import pytest
 
-from agentctl_core.harness.claude import HARNESS
-from agentctl_core.kernel.errors import NotFound
-from agentctl_core.model.types import Agent, Permission
+from orberad.harness.claude import HARNESS
+from orberad.kernel.errors import NotFound
+from orberad.model.types import Agent, Permission
 
 SESSION = "11111111-2222-4333-8444-555555555555"
 TS = "2030-01-01T10:00:00.000Z"

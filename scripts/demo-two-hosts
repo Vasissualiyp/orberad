@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Two machines on this computer: start an agent on one, let it start, message and end a worker on
 # the other, group it, and carry on while either machine is away. Real tmux, fake agents, and a
-# stand-in for ssh. The files stay in ACTL_HOME.
+# stand-in for ssh. The files stay in ORBERAD_HOME.
 #
-#   ACTL_HOME=$(mktemp -d) scripts/demo-two-hosts
+#   ORBERAD_HOME=$(mktemp -d) scripts/demo-two-hosts
 #
 # PYTHON overrides the interpreter (default .venv/bin/python, else python3).
 set -euo pipefail
@@ -14,16 +14,16 @@ fail() {
   exit 1
 }
 
-[[ -n "${ACTL_HOME:-}" ]] || fail "set ACTL_HOME to an empty directory"
-if [[ -e "$ACTL_HOME" && -n "$(ls -A "$ACTL_HOME")" ]]; then
-  fail "ACTL_HOME is not empty: $ACTL_HOME"
+[[ -n "${ORBERAD_HOME:-}" ]] || fail "set ORBERAD_HOME to an empty directory"
+if [[ -e "$ORBERAD_HOME" && -n "$(ls -A "$ORBERAD_HOME")" ]]; then
+  fail "ORBERAD_HOME is not empty: $ORBERAD_HOME"
 fi
-mkdir -p "$ACTL_HOME"
-ACTL_HOME=$(cd "$ACTL_HOME" && pwd)
-export ACTL_HOME
+mkdir -p "$ORBERAD_HOME"
+ORBERAD_HOME=$(cd "$ORBERAD_HOME" && pwd)
+export ORBERAD_HOME
 
 PY=${PYTHON:-}
 if [[ -z "$PY" ]]; then
   if [[ -x .venv/bin/python ]]; then PY=$PWD/.venv/bin/python; else PY=python3; fi
 fi
-exec "$PY" -P scripts/demo_two_hosts.py "$ACTL_HOME"
+exec "$PY" -P scripts/demo_two_hosts.py "$ORBERAD_HOME"

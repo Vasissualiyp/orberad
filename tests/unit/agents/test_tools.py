@@ -8,13 +8,13 @@ from types import SimpleNamespace
 
 import pytest
 
-from agentctl_core import agents
-from agentctl_core.harness.claude import HARNESS as CLAUDE
-from agentctl_core.kernel.errors import Refused
-from agentctl_core.model.types import Actor, DuplicateSpec, LaunchSpec, StartSpec
+from orberad import agents
+from orberad.harness.claude import HARNESS as CLAUDE
+from orberad.kernel.errors import Refused
+from orberad.model.types import Actor, DuplicateSpec, LaunchSpec, StartSpec
 
-revive = importlib.import_module("agentctl_core.agents.revive")
-start = importlib.import_module("agentctl_core.agents.start")
+revive = importlib.import_module("orberad.agents.revive")
+start = importlib.import_module("orberad.agents.start")
 PERSON = Actor("cli", human=True)
 
 
@@ -79,8 +79,8 @@ def test_claude_reads_with_an_allow_list_and_core_s_own_mcp_server_only() -> Non
         "claude",
         "/srv",
         "/r",
-        ("actl", "hook"),
-        mcp={"name": "agentctl", "command": ["actl", "mcp"]},
+        ("orberad", "hook"),
+        mcp={"name": "orberad", "command": ["orberad", "mcp"]},
     )
     assert "--tools" not in CLAUDE.launch(spec).argv
     read = CLAUDE.launch(replace(spec, tools="read", model="opus", prompt="look"))
@@ -144,10 +144,10 @@ def reader(env):
 
 
 def test_an_mcp_start_by_a_reading_agent_reads_too(env, reader, monkeypatch) -> None:
-    from agentctl_core import groups
-    from agentctl_core.hosts import route
-    from agentctl_core.mcp import writes
-    from agentctl_core.mcp.identity import Caller
+    from orberad import groups
+    from orberad.hosts import route
+    from orberad.mcp import writes
+    from orberad.mcp.identity import Caller
 
     started = lambda spec: groups.StartResult(route.start(spec), None, None, None)  # noqa: E731
     monkeypatch.setattr(writes.groups, "start", started)
@@ -158,8 +158,8 @@ def test_an_mcp_start_by_a_reading_agent_reads_too(env, reader, monkeypatch) -> 
 
 
 def test_duplicate_and_handoff_by_a_reading_agent_read_too(env, reader, monkeypatch) -> None:
-    from agentctl_core.agents import gitx
-    from agentctl_core.model.types import HandoffSpec, TurnPage
+    from orberad.agents import gitx
+    from orberad.model.types import HandoffSpec, TurnPage
 
     copy = agents.duplicate(f"box1/{reader.full.key}", DuplicateSpec(), actor=reader.actor)
     assert copy.tools == "read" and env.harness.launches[-1].tools == "read"
@@ -172,7 +172,7 @@ def test_duplicate_and_handoff_by_a_reading_agent_read_too(env, reader, monkeypa
 
 
 def test_a_start_sent_to_another_machine_says_read(env, reader, monkeypatch) -> None:
-    from agentctl_core.hosts import inventory, route
+    from orberad.hosts import inventory, route
 
     sent = []
     monkeypatch.setattr(inventory, "own", lambda: "box1")
@@ -205,14 +205,14 @@ def test_a_full_agent_and_an_unknown_caller_start_as_asked(env) -> None:
 
 @pytest.mark.parametrize("said", [None, "1.4", "one", "0.9.9"])
 def test_reading_only_is_not_sent_to_a_machine_that_may_drop_it(env, monkeypatch, said) -> None:
-    from agentctl_core.hosts import inventory, route
+    from orberad.hosts import inventory, route
 
     sent = []
     monkeypatch.setattr(inventory, "own", lambda: "box1")
     monkeypatch.setattr(inventory, "get", lambda host, config=None: SimpleNamespace(mode="node"))
     monkeypatch.setattr(route, "remote", lambda host, op, payload, *a, **k: sent.append(payload))
     monkeypatch.setattr(route.fleet, "interface_of", lambda host: said)
-    with pytest.raises(Refused, match="update actl there") as caught:
+    with pytest.raises(Refused, match="update orberad there") as caught:
         route.start(StartSpec(kind="memory", cwd="~", actor=PERSON, host="box2", tools="read"))
     assert caught.value.code == "unsupported" and sent == []
     route.start(StartSpec(kind="memory", cwd="~", actor=PERSON, host="box2"))  # all: as before
@@ -220,8 +220,8 @@ def test_reading_only_is_not_sent_to_a_machine_that_may_drop_it(env, monkeypatch
 
 
 def test_a_copy_on_another_machine_by_a_reading_agent(env, reader, monkeypatch) -> None:
-    from agentctl_core.hosts import inventory, route
-    from agentctl_core.model.types import Agent, HandoffSpec
+    from orberad.hosts import inventory, route
+    from orberad.model.types import Agent, HandoffSpec
 
     sent = []
     far = {"tools": "all"}
@@ -244,8 +244,8 @@ def test_a_copy_on_another_machine_by_a_reading_agent(env, reader, monkeypatch) 
 
 
 def test_nodes_report_their_interface_and_the_poll_keeps_it(env, monkeypatch) -> None:
-    from agentctl_core import INTERFACE_VERSION
-    from agentctl_core.hosts import fleet, inventory, node, ops
+    from orberad import INTERFACE_VERSION
+    from orberad.hosts import fleet, inventory, node, ops
 
     assert ops._info({})["interface"] == ops._dump({})["interface"] == INTERFACE_VERSION
     conf = inventory.HostConf("box2")

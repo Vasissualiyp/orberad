@@ -10,13 +10,13 @@ from pathlib import Path
 
 import pytest
 
-from agentctl_core import INTERFACE_VERSION
-from agentctl_core.kernel.config import Config
-from agentctl_core.kernel.contrib import BootEntry
-from agentctl_core.kernel.errors import NotFound
-from agentctl_core.kernel.paths import Paths
-from agentctl_core.kernel.store import JsonStore
-from agentctl_core.plugins import loader, status
+from orberad import INTERFACE_VERSION
+from orberad.kernel.config import Config
+from orberad.kernel.contrib import BootEntry
+from orberad.kernel.errors import NotFound
+from orberad.kernel.paths import Paths
+from orberad.kernel.store import JsonStore
+from orberad.plugins import loader, status
 
 # The tree builder of the loader's tests (test modules cannot import each other).
 _spec = importlib.util.spec_from_file_location(
@@ -209,28 +209,28 @@ def test_doctor_names_what_is_wrong_and_the_fix(tmp_path: Path) -> None:
     checks = status.doctor_rows(Paths.from_env(), conf, report=report)
     got = {c["id"]: (c["status"], c["fix"]) for c in checks}
     assert got == {
-        "plugin.fine": ("fail", "actl plugin check fine, or actl plugin disable fine"),
-        "plugin.needs-absent": ("fail", "actl plugin add homebox"),
-        "plugin.needs-off": ("fail", "actl plugin enable off"),
+        "plugin.fine": ("fail", "orberad plugin check fine, or orberad plugin disable fine"),
+        "plugin.needs-absent": ("fail", "orberad plugin add homebox"),
+        "plugin.needs-off": ("fail", "orberad plugin enable off"),
         "plugin.tool": ("warn", "install no-such-command"),
     }
 
 
 def test_doctor_reports_safe_mode_once(tmp_path: Path) -> None:
     helpers.make_tree(tmp_path, "one")
-    web_json(plugins={}, safe=True, safe_reason="ACTL_SAFE=1")
+    web_json(plugins={}, safe=True, safe_reason="ORBERAD_SAFE=1")
     checks = status.doctor_rows(Paths.from_env(), helpers.config(tmp_path))
     assert [(c["id"], c["status"], c["detail"]) for c in checks] == [
-        ("plugins", "warn", "safe mode: ACTL_SAFE=1")
+        ("plugins", "warn", "safe mode: ORBERAD_SAFE=1")
     ]
 
 
 def test_doctor_reports_safe_mode_of_this_command(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setenv("ACTL_SAFE", "1")
+    monkeypatch.setenv("ORBERAD_SAFE", "1")
     checks = status.doctor_rows(Paths.from_env(), helpers.config(tmp_path))
-    assert [(c["id"], c["detail"]) for c in checks] == [("plugins", "safe mode: ACTL_SAFE=1")]
+    assert [(c["id"], c["detail"]) for c in checks] == [("plugins", "safe mode: ORBERAD_SAFE=1")]
 
 
 def test_a_web_json_of_a_newer_program_means_no_known_server() -> None:

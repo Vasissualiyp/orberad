@@ -1,8 +1,8 @@
 import pytest
 
-from agentctl_core.testing.web import exchange
-from agentctl_core.web.http import Response
-from agentctl_core.web.pipeline import headers
+from orberad.testing.web import exchange
+from orberad.web.http import Response
+from orberad.web.pipeline import headers
 
 
 def _apply(response: Response, path: str = "/api/x") -> dict[str, str]:
@@ -29,9 +29,9 @@ def test_every_answer_has_the_security_headers(status: int) -> None:
 
 
 def test_the_page_nonce_is_used_and_not_sent() -> None:
-    found = _apply(Response(headers={"x-actl-nonce": "n0nce"}), "/app/agents")
+    found = _apply(Response(headers={"x-orberad-nonce": "n0nce"}), "/app/agents")
     assert "'nonce-n0nce'" in found["content-security-policy"]
-    assert "x-actl-nonce" not in found
+    assert "x-orberad-nonce" not in found
     assert found["content-security-policy"].count("'nonce-n0nce'") == 2
 
 

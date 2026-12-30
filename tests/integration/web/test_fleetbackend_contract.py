@@ -9,25 +9,25 @@ from pathlib import Path
 
 import pytest
 
-from agentctl_core import agents
-from agentctl_core.agents import records
-from agentctl_core.auth.contrib import Auth
-from agentctl_core.hosts import fleet, setup
-from agentctl_core.kernel.boot import boot
-from agentctl_core.kernel.bus import Bus
-from agentctl_core.kernel.clock import SystemClock
-from agentctl_core.kernel.corepoints import CorePoints
-from agentctl_core.kernel.journal import Journal, Tailer
-from agentctl_core.kernel.paths import Paths
-from agentctl_core.model.records import RecordStore
-from agentctl_core.model.types import Agent, StartSpec
-from agentctl_core.testing import backend_contract as contract
-from agentctl_core.testing import fakessh
-from agentctl_core.testing.tmux import wait_for
-from agentctl_core.web import tail
-from agentctl_core.web.contrib import WebCore
-from agentctl_core.web.fleetbackend import FleetBackend
-from agentctl_core.web.settingsfile import SettingsFile
+from orberad import agents
+from orberad.agents import records
+from orberad.auth.contrib import Auth
+from orberad.hosts import fleet, setup
+from orberad.kernel.boot import boot
+from orberad.kernel.bus import Bus
+from orberad.kernel.clock import SystemClock
+from orberad.kernel.corepoints import CorePoints
+from orberad.kernel.journal import Journal, Tailer
+from orberad.kernel.paths import Paths
+from orberad.model.records import RecordStore
+from orberad.model.types import Agent, StartSpec
+from orberad.testing import backend_contract as contract
+from orberad.testing import fakessh
+from orberad.testing.tmux import wait_for
+from orberad.web import tail
+from orberad.web.contrib import WebCore
+from orberad.web.fleetbackend import FleetBackend
+from orberad.web.settingsfile import SettingsFile
 
 # What the contract needs of Claude Code to resume it: the hooks of one finished turn, then a
 # terminal that stays open.
@@ -66,7 +66,7 @@ class TestFleetBackendLocal(contract.BackendContract):
         self.claude = tmp_path / "claude-stand-in"
         self.claude.write_text(f"#!{sys.executable}\n{STAND_IN}")
         self.claude.chmod(0o700)
-        config = tmp_path / "actl" / "config" / "config.toml"
+        config = tmp_path / "orberad" / "config" / "config.toml"
         config.parent.mkdir(parents=True, exist_ok=True)
         config.write_text(f'[harness.claude]\ncommand = ["{self.claude}"]\n{self.config}')
         ctx = records.context()
@@ -125,7 +125,7 @@ class TestFleetBackendRemote(TestFleetBackendLocal):
     @pytest.fixture(autouse=True)
     def box2(self, world, tmux_server, tmp_path, monkeypatch):
         self.home = tmp_path / "home2"
-        remote_config = self.home / "actl" / "config"
+        remote_config = self.home / "orberad" / "config"
         remote_config.mkdir(parents=True)
         (remote_config / "config.toml").write_text(
             f"[tmux]\nsocket = {json.dumps(str(tmux_server.socket))}\n"
@@ -169,7 +169,7 @@ class TestFleetBackendRemote(TestFleetBackendLocal):
 
     def subagent(self, backend):
         owner = self.started(backend)
-        paths = Paths.from_env({"ACTL_HOME": str(Path(self.home) / "actl")})
+        paths = Paths.from_env({"ORBERAD_HOME": str(Path(self.home) / "orberad")})
         clock = SystemClock()
         journal = Journal(paths.journal_dir, clock=clock)
         store = RecordStore(paths, host="box2", journal=journal, clock=clock)

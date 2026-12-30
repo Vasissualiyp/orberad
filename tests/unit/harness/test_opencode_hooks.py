@@ -6,8 +6,8 @@ from dataclasses import replace
 
 import pytest
 
-from agentctl_core.harness.opencode import HARNESS
-from agentctl_core.model.types import Agent, Option, Patch
+from orberad.harness.opencode import HARNESS
+from orberad.model.types import Agent, Option, Patch
 
 SID, OTHER = "ses_0000demo", "ses_0000child"
 REC = Agent(key="opencode-0123456789ab", host="box1", kind="opencode", session_id=SID)
@@ -102,8 +102,8 @@ def test_other_sessions_and_background() -> None:
     assert HARNESS.on_hook("session.execution.succeeded", other, REC) is None
     foreign = {"form": {"id": "frm_1", "sessionID": OTHER, "fields": []}}
     assert HARNESS.on_hook("form.created", foreign, REC) is None
-    assert hook("actl.background", background="1 shell") is None
-    patch = hook("actl.background", replace(REC, state="done"), background="1 shell")
+    assert hook("orberad.background", background="1 shell") is None
+    patch = hook("orberad.background", replace(REC, state="done"), background="1 shell")
     assert patch.state is None and patch.fields == {"background": "1 shell"}
     assert hook("session.text.delta") is None
 

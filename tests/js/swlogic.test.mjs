@@ -16,7 +16,7 @@ import {
   replyUrl,
   sameKey,
   statusLine,
-} from '../../src/agentctl_core/web/static/notify/swlogic.js';
+} from '../../src/orberad/web/static/notify/swlogic.js';
 
 const payload = (more) =>
   JSON.stringify({
@@ -200,7 +200,7 @@ test('quiet hours wrap past midnight in the zone', () => {
 });
 
 const server = (name) =>
-  readFileSync(new URL(`../../src/agentctl_core/notify/${name}`, import.meta.url), 'utf8');
+  readFileSync(new URL(`../../src/orberad/notify/${name}`, import.meta.url), 'utf8');
 
 test('the defaults and kinds are those of the server', () => {
   const literal = /^DEFAULTS[^=]*=\s*(\{.*?^\})/ms.exec(server('policy.py'))[1];
@@ -215,7 +215,7 @@ test('the defaults and kinds are those of the server', () => {
 });
 
 test('how to allow notifications again depends on the browser and on an installed app', async () => {
-  const { unblockHint } = await import('../../src/agentctl_core/web/static/notify/hints.js');
+  const { unblockHint } = await import('../../src/orberad/web/static/notify/hints.js');
   const chrome = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/130.0 Safari/537.36';
   const firefox = 'Mozilla/5.0 (X11; Linux x86_64; rv:130.0) Firefox/130.0';
   const safari = 'Mozilla/5.0 (Macintosh) AppleWebKit/605.1.15 Version/18.0 Safari/605.1.15';

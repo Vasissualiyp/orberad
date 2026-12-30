@@ -4,11 +4,11 @@ from pathlib import Path
 
 import pytest
 
-from agentctl_core.auth.exposure import TAILNET_V4, TAILNET_V6
-from agentctl_core.auth.tailscale import Tailscale, TailscaleError, TailscaleProvider
-from agentctl_core.auth.types import LoginContext
-from agentctl_core.kernel.config import Config
-from agentctl_core.kernel.errors import Denied, Refused
+from orberad.auth.exposure import TAILNET_V4, TAILNET_V6
+from orberad.auth.tailscale import Tailscale, TailscaleError, TailscaleProvider
+from orberad.auth.types import LoginContext
+from orberad.kernel.config import Config
+from orberad.kernel.errors import Denied, Refused
 
 FAKE = Path(__file__).parents[2] / "integration" / "exposure" / "fake_tailscale.py"
 PEER = str(TAILNET_V4[7])

@@ -5,8 +5,8 @@ import sys
 
 import pytest
 
-from agentctl_core.harness import registry
-from agentctl_core.kernel.errors import HarnessError, NotFound
+from orberad.harness import registry
+from orberad.kernel.errors import HarnessError, NotFound
 
 
 @pytest.fixture(autouse=True)
@@ -29,11 +29,11 @@ def test_builtin_kinds() -> None:
 def test_only_the_wanted_harness_is_imported() -> None:
     code = (
         "import sys\n"
-        "from agentctl_core.harness import registry\n"
-        "assert 'agentctl_core.harness.fake' not in sys.modules\n"
-        "assert 'agentctl_core.harness.claude' not in sys.modules\n"
+        "from orberad.harness import registry\n"
+        "assert 'orberad.harness.fake' not in sys.modules\n"
+        "assert 'orberad.harness.claude' not in sys.modules\n"
         "registry.get('claude')\n"
-        "assert 'agentctl_core.harness.fake' not in sys.modules\n"
+        "assert 'orberad.harness.fake' not in sys.modules\n"
     )
     subprocess.run([sys.executable, "-c", code], check=True, timeout=30)
 

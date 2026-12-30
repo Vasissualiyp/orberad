@@ -7,19 +7,19 @@ from types import SimpleNamespace
 
 import pytest
 
-from agentctl_core import agents, builtin
-from agentctl_core.agents import rails, records
-from agentctl_core.agents.shown import digest
-from agentctl_core.auth.channels import pairing_for
-from agentctl_core.auth.sessions import SessionStore
-from agentctl_core.auth.types import Identity
-from agentctl_core.kernel import config as configuration
-from agentctl_core.kernel.boot import boot
-from agentctl_core.kernel.clock import FakeClock
-from agentctl_core.kernel.contrib import PersonChannel
-from agentctl_core.kernel.journal import Journal
-from agentctl_core.model.types import Actor, Option, Permission, StartSpec
-from agentctl_core.testing.agents import FakeTmux, InMemoryHarness, install_harness, make_context
+from orberad import agents, builtin
+from orberad.agents import rails, records
+from orberad.agents.shown import digest
+from orberad.auth.channels import pairing_for
+from orberad.auth.sessions import SessionStore
+from orberad.auth.types import Identity
+from orberad.kernel import config as configuration
+from orberad.kernel.boot import boot
+from orberad.kernel.clock import FakeClock
+from orberad.kernel.contrib import PersonChannel
+from orberad.kernel.journal import Journal
+from orberad.model.types import Actor, Option, Permission, StartSpec
+from orberad.testing.agents import FakeTmux, InMemoryHarness, install_harness, make_context
 
 CHANNEL = "sample-chat.owner"
 SUBJECT = "chat-alice"
@@ -47,14 +47,14 @@ class Plugin:
 @pytest.fixture
 def world(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     """`world.boot(answer_from=[...])` gives the running thing; most tests use `chat`."""
-    monkeypatch.setenv("ACTL_HOME", str(tmp_path / "actl"))
+    monkeypatch.setenv("ORBERAD_HOME", str(tmp_path / "orberad"))
     monkeypatch.setattr(rails, "_under_harness", lambda pid, proc: False)
     undo = []
 
     def start(answer_from=(CHANNEL,), surface="cli", extra=()):
         clock, tmux, harness = FakeClock(), FakeTmux(), InMemoryHarness()
         listed = ", ".join(f'"{name}"' for name in answer_from)
-        home = tmp_path / "actl"
+        home = tmp_path / "orberad"
         make_context(tmp_path, tmux=tmux, clock=clock)  # makes the directories
         (home / "config").mkdir(parents=True, exist_ok=True)
         paths = make_context(tmp_path, tmux=tmux, clock=clock).paths
@@ -65,7 +65,7 @@ def world(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
         config = configuration.load(ctx.paths)
         plugin, other = Plugin(), Plugin("other-chat")
         found = builtin.contributors(
-            config=config, env={"ACTL_HOME": str(home)}, extra=[plugin, other, *extra]
+            config=config, env={"ORBERAD_HOME": str(home)}, extra=[plugin, other, *extra]
         )
         booted = boot(found, paths=ctx.paths, config=config, clock=clock, surface=surface)
         journal = Journal(ctx.paths.journal_dir, clock=clock)

@@ -6,14 +6,14 @@ from types import SimpleNamespace
 
 import pytest
 
-from agentctl_core import agents
-from agentctl_core.agents import records
-from agentctl_core.groups import lineage
-from agentctl_core.hosts import route, sweep
-from agentctl_core.mcp import results, server, tools
-from agentctl_core.mcp.identity import Caller
-from agentctl_core.model.types import Actor, Agent, SearchHit, SearchResult
-from agentctl_core.testing.agents import make_context
+from orberad import agents
+from orberad.agents import records
+from orberad.groups import lineage
+from orberad.hosts import route, sweep
+from orberad.mcp import results, server, tools
+from orberad.mcp.identity import Caller
+from orberad.model.types import Actor, Agent, SearchHit, SearchResult
+from orberad.testing.agents import make_context
 
 ME = "box1/fake-me"
 
@@ -43,7 +43,7 @@ def test_publishes_into_the_callers_outbox(world) -> None:
     (world.work / "report.txt").write_text("done")
     failed, body = world.call("fleet_publish_file", {"path": "report.txt"})
     assert not failed
-    assert body == {"name": "report.txt", "bytes": 4, "rel": ".actl/outbox/report.txt"}
+    assert body == {"name": "report.txt", "bytes": 4, "rel": ".orberad/outbox/report.txt"}
     assert (world.work / body["rel"]).read_text() == "done"
 
 
