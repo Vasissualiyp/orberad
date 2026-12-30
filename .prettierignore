@@ -1,0 +1,11 @@
+node_modules/
+.venv*/
+package-lock.json
+*.md
+*.py
+*.toml
+*.lock
+test-results/
+playwright-report/
+# written by web.render.ansi.stylesheet(), one colour a line
+src/agentctl_core/web/static/css/ansi.css

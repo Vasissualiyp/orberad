@@ -1,0 +1,219 @@
+/* The Notifications page and the sheet of a reply typed into a notification. */
+.notify {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s4);
+  width: 100%;
+  max-width: var(--sheet-wide);
+  margin: 0 auto;
+}
+
+.notify-part {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+  padding: var(--s4);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--surface);
+}
+
+.notify-part[hidden] {
+  display: none;
+}
+
+.notify-part h2 {
+  font-size: var(--t-lg);
+  line-height: var(--lh-lg);
+}
+
+.notify-state {
+  font-weight: 600;
+}
+
+.notify-vendor,
+.notify-fine {
+  font-size: var(--t-xs);
+  line-height: var(--lh-xs);
+}
+
+.notify-answer:empty,
+.notify-now:empty,
+.notify-muted:empty {
+  display: none;
+}
+
+.notify-hint,
+.notify-blocked {
+  padding: var(--s3);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+}
+
+.notify-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2);
+}
+
+.notify-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s4);
+  min-height: var(--hit);
+  cursor: pointer;
+}
+
+.notify-row span {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.notify-row b {
+  font-weight: 500;
+}
+
+.notify-row small {
+  font-size: var(--t-xs);
+  line-height: var(--lh-xs);
+}
+
+.notify .notify-switch {
+  appearance: none;
+  position: relative;
+  flex: none;
+  width: 40px;
+  height: 24px;
+  margin: 0;
+  border: 1px solid var(--border-control);
+  border-radius: var(--r-full);
+  background: var(--surface-2);
+}
+
+/* the tick of a plain checkbox is not part of a switch */
+.notify input.notify-switch:checked::before {
+  content: none;
+}
+
+.notify .notify-switch::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: var(--r-full);
+  background: var(--muted);
+  transition: transform var(--dur) var(--ease);
+}
+
+.notify .notify-switch:checked {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+.notify .notify-switch:checked::after {
+  background: var(--on-accent);
+  transform: translateX(16px);
+}
+
+.notify-times {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+}
+
+.notify-time,
+.notify-reply-text {
+  min-height: var(--hit);
+  padding: var(--s1) var(--s2);
+  border: 1px solid var(--border-control);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+
+.notify-time:disabled {
+  opacity: 0.5;
+}
+
+.notify-recent {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.notify-recent li + li {
+  border-top: 1px solid var(--border);
+}
+
+.notify-recent button {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--s1) var(--s3);
+  width: 100%;
+  min-height: var(--hit);
+  padding: var(--s2) 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.notify-recent button:hover span {
+  text-decoration: underline;
+}
+
+.notify-recent time {
+  font-size: var(--t-xs);
+}
+
+.notify-reply {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+}
+
+.notify-reply-text {
+  width: 100%;
+  box-sizing: border-box;
+  resize: vertical;
+}
+
+.notify-reply-row {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--s2);
+}
+
+@media (max-width: 719px) {
+  .notify-buttons .btn,
+  .notify-reply-row .btn {
+    flex: 1;
+    min-height: var(--hit-lg);
+  }
+
+  .notify-buttons .notify-onoff {
+    flex-basis: 100%;
+  }
+
+  .notify-row {
+    min-height: var(--hit-lg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .notify .notify-switch::after {
+    transition: none;
+  }
+}

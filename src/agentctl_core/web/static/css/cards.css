@@ -1,0 +1,363 @@
+/* Cards: one agent in a list. */
+.cards {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card-row {
+  position: relative;
+  border-bottom: 1px solid var(--border);
+  scroll-margin-top: 32px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  min-height: var(--row-quiet);
+  padding: var(--s2) var(--s3);
+  background: var(--surface);
+  color: inherit;
+  text-decoration: none;
+  touch-action: pan-y;
+}
+
+.card:focus-visible {
+  outline-offset: -2px;
+}
+
+@media (hover: hover) {
+  .card:hover {
+    background: color-mix(in srgb, var(--surface-2) 55%, var(--surface));
+  }
+}
+
+@media (pointer: coarse) {
+  .card {
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+}
+
+.card[aria-current='page'] {
+  box-shadow: inset 3px 0 0 var(--accent);
+  background: var(--surface-2);
+}
+
+.card-row[data-picked] .card {
+  background: var(--surface-2);
+}
+
+.card-row[data-cursor] .card {
+  outline: 1px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.card-row[data-cursor] .card:focus-visible {
+  outline-width: 2px;
+}
+
+.card-top {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  min-width: 0;
+}
+
+.card-top > .dot {
+  margin: 0 1px;
+}
+
+.card-title,
+.card-attention,
+.card-facts {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.card-title {
+  flex: 1 1 0;
+  min-width: 8ch;
+  font-weight: 600;
+}
+
+.card-title.derived {
+  color: var(--muted);
+}
+
+.card[data-unseen] .card-title {
+  font-weight: 700;
+}
+
+.card-age {
+  color: var(--muted);
+  font-size: var(--t-xs);
+  line-height: var(--lh-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.card-meta,
+.card-attention {
+  padding-left: calc(12px + var(--s2));
+  font-size: var(--t-sm);
+  line-height: var(--lh-sm);
+}
+
+.card-meta {
+  display: flex;
+  align-items: center;
+  gap: var(--s1);
+  min-width: 0;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.word {
+  flex: none;
+  color: var(--word, var(--muted));
+  font-weight: 500;
+}
+
+.card-facts {
+  min-width: 0;
+}
+
+.card-project {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  padding: 0 5px;
+  border-radius: var(--r-full);
+  background: var(--surface-2);
+  font-size: var(--t-xs);
+  line-height: var(--lh-xs);
+  text-overflow: ellipsis;
+}
+
+.card-host {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--s1);
+}
+
+.host-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--r-full);
+  background: var(--g, var(--muted));
+}
+
+.card-attention {
+  color: var(--muted);
+}
+
+.card-attention.snippet {
+  color: var(--text);
+}
+
+/* a long title gives way before the badges do; their own text is cut at 14 characters. A badge
+   for which there is no room goes to a second line, which is not shown: whole or not at all */
+.badges {
+  display: flex;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  min-width: 0;
+  height: calc(var(--lh-xs) + 2px);
+  overflow: hidden;
+  gap: var(--s1);
+}
+
+.badge {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+  padding: 0 5px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-full);
+  color: var(--tone);
+  font-size: var(--t-xs);
+  line-height: var(--lh-xs);
+  white-space: nowrap;
+  --tone: var(--muted);
+}
+
+.badge-text {
+  overflow: hidden;
+  max-width: 14ch;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.badge .icon {
+  width: 12px;
+  height: 12px;
+}
+
+.badge.bare {
+  padding: 0;
+  border: 0;
+}
+
+.badge.bare .icon {
+  width: 14px;
+  height: 14px;
+}
+
+.badge.tone-info,
+.badge.tone-accent {
+  border-color: currentcolor;
+  --tone: var(--accent);
+}
+
+.badge.tone-ok {
+  --tone: var(--w-done);
+}
+
+.badge.tone-warn {
+  border-color: currentcolor;
+  --tone: var(--w-needs_permission);
+}
+
+.badge.tone-danger,
+.badge.tone-error {
+  border-color: currentcolor;
+  --tone: var(--w-error);
+}
+
+/* an ended agent is quiet; its second line is already muted and stays readable */
+.card[data-word='dead'] .dot,
+.card[data-word='dead'] .card-title {
+  opacity: 0.6;
+}
+
+/* a subagent under its parent, and one whose parent is not listed */
+.card.nested {
+  min-height: var(--row-sub);
+  padding-block: var(--s1);
+  padding-left: calc(var(--s3) + var(--s4));
+  color: var(--muted);
+}
+
+.card.nested .card-age {
+  display: none;
+}
+
+.card.nested .card-title {
+  font-weight: 500;
+}
+
+.card[data-orphan] .card-title {
+  color: var(--muted);
+}
+
+/* The button of the menu lies over the age, and only where there is a pointer to reveal it. */
+.qa {
+  position: absolute;
+  top: var(--s1);
+  right: var(--s2);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.card-row:hover > .qa,
+.card-row:focus-within > .qa {
+  background: var(--surface-2);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.card-row:hover .card-age,
+.card-row:focus-within .card-age {
+  visibility: hidden;
+}
+
+/* and the badges end before it: the age, and a subagent's title line, leave it its room */
+@media (min-width: 720px) {
+  .card-row:has(> .qa:not([hidden])):is(:hover, :focus-within) .card-age {
+    min-width: calc(var(--hit) + var(--s2) - var(--s3));
+  }
+
+  .card-row:has(> .qa:not([hidden])):is(:hover, :focus-within) .nested .card-top {
+    padding-right: calc(var(--hit) + var(--s2) - var(--s3));
+  }
+}
+
+.card-row[data-picking] > .card {
+  padding-left: 44px;
+}
+
+.card-row[data-picking] > .card.nested {
+  padding-left: calc(44px + var(--s4));
+}
+
+.card-pick {
+  position: absolute;
+  top: 0;
+  left: 0;
+  justify-content: center;
+  width: 44px;
+  height: 100%;
+  max-height: var(--row);
+}
+
+.card-kids {
+  display: flex;
+  align-items: center;
+  gap: var(--s1);
+  min-height: var(--hit);
+  margin-left: var(--s5);
+  padding: 0 var(--s2);
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--muted);
+  font: var(--t-xs) / var(--lh-xs) var(--font-ui);
+  cursor: pointer;
+}
+
+.card-kids .icon {
+  width: 14px;
+  height: 14px;
+}
+
+/* what a swipe to the right is about to do */
+.card-row.swiping {
+  background: color-mix(in srgb, var(--w-done) 22%, var(--surface));
+}
+
+.card-row.swiping::before {
+  content: 'Done';
+  position: absolute;
+  left: var(--s4);
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text);
+  font-size: var(--t-sm);
+  font-weight: 600;
+}
+
+.card-row > .card {
+  position: relative;
+  transition: transform 120ms var(--ease);
+}
+
+.card-row.swiping > .card {
+  transition: none;
+}
+
+@media (max-width: 719px) {
+  .qa {
+    display: none;
+  }
+
+  .card-row:hover .card-age,
+  .card-row:focus-within .card-age {
+    visibility: visible;
+  }
+}

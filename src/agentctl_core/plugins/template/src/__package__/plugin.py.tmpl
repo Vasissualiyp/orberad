@@ -1,0 +1,82 @@
+"""A page, a route, a command, a fleet tool and a setting that say hello."""
+
+from __future__ import annotations
+
+import argparse
+import json
+from collections.abc import Callable
+from pathlib import Path
+from typing import Any, TextIO
+
+from agentctl_core.kernel.contrib import (
+    AssetBundle,
+    CliCommand,
+    McpTool,
+    Policy,
+    Route,
+    SettingsSchema,
+)
+
+ID = "{{id}}"
+STATIC = Path(__file__).resolve().parent / "static"
+SETTINGS = {
+    "type": "object",
+    "properties": {"greeting": {"type": "string", "default": "Hello", "title": "Greeting"}},
+}
+TOOL_ARGS = {"type": "object", "properties": {"name": {"type": "string"}}, "required": ["name"]}
+PAGE = b"<!doctype html><meta charset=utf-8><title>{{name}}</title><p>Hello from {{id}}.</p>"
+
+
+class Command:
+    """`actl {{id}} hello NAME`"""
+
+    greet: Callable[[str], str]  # set by Plugin.register
+
+    def configure(self, parser: argparse.ArgumentParser) -> None:
+        actions = parser.add_subparsers(dest="action", required=True)
+        actions.add_parser("hello", help="greet someone").add_argument("name")
+
+    def run(self, args: argparse.Namespace, out: TextIO) -> int:
+        text = self.greet(args.name)
+        print(json.dumps({"text": text}) if args.json else text, file=out)
+        return 0
+
+
+COMMAND = Command()
+
+
+def hello(request: Any) -> Any:
+    from agentctl_core.web.http import Response  # only the server has the web packages
+
+    return Response.json({"hello": ID})
+
+
+def page(request: Any) -> Any:
+    from agentctl_core.web.http import Response
+
+    return Response(200, PAGE, "text/html; charset=utf-8")
+
+
+class Plugin:
+    id = ID
+    owner = ID
+
+    def register(self, api: Any) -> None:
+        def greet(name: str) -> str:
+            return f"{api.settings.get('greeting', 'Hello')}, {name}"
+
+        COMMAND.greet = greet
+        viewer = Policy(role="viewer", body="none")
+        add = api.points.contribute
+        add("core.routes", Route("GET", f"/api/x/{ID}/hello", hello, viewer))
+        add("core.routes", Route("GET", f"/x/{ID}/", page, viewer))
+        add("core.cli", CliCommand(ID, "say hello", "{{package}}.plugin:COMMAND"))
+        tool = McpTool(
+            f"{ID}_hello",
+            TOOL_ARGS,
+            lambda args, caller: {"text": greet(args["name"])},
+            description="Greet someone by name.",
+        )
+        add("core.mcp_tools", tool)
+        add("core.settings", SettingsSchema(ID, "server", SETTINGS))
+        add("core.assets", AssetBundle(ID, str(STATIC), entries=("page.js",)))

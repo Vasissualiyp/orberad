@@ -1,0 +1,164 @@
+/* What lies over the pages: toasts, dialogs, the help, menus. */
+.toasts {
+  position: fixed;
+  z-index: var(--z-toast);
+  top: calc(var(--head) + var(--s3)); /* never over the message box, however tall it grows */
+  right: var(--s4);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--s2);
+  max-width: min(380px, calc(100vw - 2 * var(--s4)));
+  pointer-events: none;
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  padding: var(--s2) var(--s3);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  pointer-events: auto;
+  animation: fade-in var(--dur) var(--ease);
+}
+
+.toast span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.toast.tone-warn {
+  border-color: var(--w-limited);
+}
+
+.toast.tone-error {
+  border-color: var(--w-error);
+}
+
+.dialog {
+  width: min(400px, calc(100vw - 2 * var(--s4)));
+  max-height: calc(100dvh - 2 * var(--s5));
+  padding: var(--s5);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow);
+}
+
+.dialog::backdrop {
+  background: rgb(0 0 0 / 0.45);
+}
+
+.dialog-title {
+  margin-bottom: var(--s3);
+  font-size: var(--t-lg);
+  line-height: var(--lh-lg);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.dialog-body {
+  color: var(--muted);
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--s2);
+  margin-top: var(--s5);
+}
+
+.about {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+  overflow-wrap: anywhere;
+}
+
+.about-name {
+  font-weight: 600;
+}
+
+.about-links {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--s4);
+}
+
+.about-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--hit);
+}
+
+.about-failed {
+  color: var(--w-error);
+}
+
+.about .dialog-actions {
+  justify-content: space-between;
+}
+
+.keys {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--s2) var(--s4);
+  margin: 0;
+}
+
+.keys dt {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s1);
+}
+
+.keys dd {
+  margin: 0;
+}
+
+.help {
+  column-width: 240px;
+  column-gap: var(--s5);
+}
+
+.help-group {
+  break-inside: avoid;
+  padding-bottom: var(--s4);
+}
+
+.help-group h3,
+.more h3 {
+  margin: 0 0 var(--s2);
+  color: var(--muted);
+  font-size: var(--t-sm);
+  font-weight: 600;
+}
+
+kbd {
+  padding: 1px 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+  font-size: var(--t-xs);
+  white-space: nowrap;
+}
+
+@media (max-width: 719px) {
+  .toasts {
+    top: auto;
+    bottom: calc(var(--below, var(--ribbon)) + var(--s2));
+    right: var(--s3);
+    left: var(--s3);
+    align-items: stretch;
+    max-width: none;
+  }
+  .toasts[data-top] {
+    top: calc(var(--above, var(--head)) + var(--s2));
+    bottom: auto;
+  }
+}

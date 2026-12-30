@@ -1,0 +1,142 @@
+/* Answering a prompt or a question. */
+
+.answer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+}
+
+.answer-text,
+.confirm-prompt {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.answer-text {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 8;
+  line-clamp: 8;
+}
+
+.answer-text.open {
+  display: block;
+}
+
+.answer-note {
+  color: var(--muted);
+}
+
+.answer-read {
+  margin: 0;
+  padding-left: var(--s4);
+}
+
+.answer-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+}
+
+.answer-options .btn {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+  max-width: 100%;
+  padding-block: var(--s1);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.answer-options small,
+.answer-check small {
+  display: block;
+  color: var(--muted);
+  font-size: var(--t-xs);
+}
+
+.answer-typed {
+  min-height: var(--hit);
+}
+
+.answer-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+}
+
+.answer-part {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--s1);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.answer-part legend {
+  padding: 0;
+  font-weight: 600;
+}
+
+.answer-req {
+  color: var(--danger);
+}
+
+.answer-check {
+  display: flex;
+  align-items: center;
+  overflow-wrap: anywhere;
+}
+
+.answer-range {
+  color: var(--muted);
+  font-size: var(--t-xs);
+}
+
+.answer-send {
+  position: sticky;
+  bottom: calc(-1 * var(--s2));
+  display: flex;
+  margin-bottom: calc(-1 * var(--s2));
+  padding-block: var(--s2);
+  background: var(--surface);
+}
+
+.confirm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+}
+
+.confirm h3 {
+  margin: var(--s2) 0 0;
+  color: var(--muted);
+  font-size: var(--t-xs);
+  text-transform: uppercase;
+}
+
+.confirm-agent {
+  color: var(--muted);
+  font-size: var(--t-sm);
+  overflow-wrap: anywhere;
+}
+
+.confirm-prompt {
+  max-height: 40vh;
+  overflow: auto;
+  padding: var(--s2) var(--s3);
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+}
+
+.confirm-choice {
+  font-weight: 600;
+}
+
+.confirm .sheet-actions {
+  margin-top: var(--s3);
+}

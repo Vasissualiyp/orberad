@@ -1,0 +1,351 @@
+/* One conversation. */
+.chat {
+  container: pane / inline-size;
+}
+
+.chat,
+.chat-body,
+.chat-conv {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+}
+
+.chat-head .back {
+  display: none;
+}
+
+.chat-names {
+  flex: 1;
+  min-width: 0;
+}
+
+.chat-title,
+.chat-facts {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chat-title {
+  font-size: var(--t-lg);
+  line-height: var(--lh-lg);
+  font-weight: 600;
+}
+
+.chat-meta {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  min-width: 0;
+  color: var(--muted);
+  font-size: var(--t-xs);
+  line-height: var(--lh-xs);
+}
+
+.chat-head .pill {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  padding: 1px var(--s2);
+  border-radius: var(--r-full);
+  background: color-mix(in srgb, var(--word) 12%, transparent);
+  color: var(--word);
+  font-weight: 600;
+}
+
+.chat-head .pill .dot {
+  width: 8px;
+  height: 8px;
+}
+
+.log-wrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+.log {
+  padding: var(--s4) var(--s4) var(--s3);
+  overflow-anchor: none;
+}
+
+.log:focus-visible {
+  outline-offset: -2px;
+}
+
+.fact-sid {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+/* big enough to press, without making the line taller */
+.fact-sid {
+  min-width: 2rem;
+  min-height: 2rem;
+  margin-block: -0.5rem;
+}
+
+.head-slots,
+.head-slots .slot {
+  display: flex;
+  flex: none;
+  gap: var(--s2);
+}
+
+.slot:empty {
+  display: none;
+}
+
+.tabs {
+  display: flex;
+  flex: none;
+}
+
+.chat-tab {
+  height: var(--hit);
+  padding: 0 var(--s3);
+  border: 1px solid var(--border-control);
+  border-left-width: 0;
+  background: var(--surface);
+  color: var(--text);
+  font: var(--t-sm) / var(--lh-sm) var(--font-ui);
+  cursor: pointer;
+}
+
+.chat-tab:first-child {
+  border-left-width: 1px;
+  border-radius: var(--r-sm) 0 0 var(--r-sm);
+}
+
+.chat-tab:last-child {
+  border-radius: 0 var(--r-sm) var(--r-sm) 0;
+}
+
+.chat-tab[aria-selected='true'] {
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  color: color-mix(in srgb, var(--accent) 85%, var(--text));
+  font-weight: 600;
+}
+
+.chat-tab:focus-visible {
+  outline-offset: -2px;
+}
+
+.chat-conv {
+  flex: 1;
+  min-height: 0;
+}
+
+.tab-panels,
+.tab-panels .slot {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+}
+
+/* Banners sit in the column of the conversation, quiet: the state's colour is in the bar only. */
+.chat-banner {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: var(--s2);
+  max-height: 50%;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: var(--s2) var(--s4);
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  font-size: var(--t-sm);
+  line-height: var(--lh-sm);
+  overflow-wrap: anywhere;
+}
+
+.chat-banner:not(:has(> .slot:not(:empty))) {
+  display: none;
+}
+
+.banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2) var(--s3);
+  width: 100%;
+  max-width: 760px;
+  margin-inline: auto;
+  padding-left: var(--s3);
+  box-shadow: inset 3px 0 0 var(--word, var(--border-control));
+  color: var(--text);
+}
+
+.banner .answer {
+  flex: 1;
+  min-width: 0;
+}
+
+.banner-pulse {
+  animation: pulse 1.6s ease-in-out infinite;
+}
+
+.chat-embedded {
+  display: flex;
+  flex-direction: column;
+  height: 65vh;
+  min-height: 0;
+}
+
+.send-state {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: var(--s2);
+  margin-top: var(--s1);
+  color: var(--muted);
+  font-size: var(--t-xs);
+}
+
+.pending.failed .bubble {
+  border: 1px solid var(--w-error);
+}
+
+.pending.failed .send-state > span:first-child {
+  color: var(--w-error);
+  font-weight: 600;
+}
+
+.pending.sending .bubble {
+  opacity: 0.75;
+}
+
+.marker {
+  margin-top: var(--s2);
+  color: var(--muted);
+  font-size: var(--t-xs);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+/* a note between two hairlines */
+.marker-line {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s3);
+}
+
+.marker-line span {
+  min-width: 0;
+}
+
+.marker-line::before,
+.marker-line::after {
+  content: '';
+  flex: 1 0 var(--s4);
+  border-top: 1px solid var(--border);
+}
+
+.marker-options {
+  margin-top: var(--s1);
+}
+
+.marker[data-marker='permission_pending'] {
+  color: var(--w-needs_permission);
+}
+
+.marker[data-marker='waiting_input'] {
+  color: var(--w-waiting_input);
+}
+
+.marker[data-marker='limit'] {
+  color: var(--w-limited);
+}
+
+.marker[data-marker='api_error'] {
+  color: var(--danger);
+}
+
+.marker:is([data-marker='background_started'], [data-marker='background_done']) {
+  color: var(--w-background);
+}
+
+/* a narrow chat (a drawer, a split pane) gives the tabs a row of their own, as a phone does, so
+   that the title and the facts have the width */
+@container pane (max-width: 640px) {
+  .chat-head {
+    flex-wrap: wrap;
+  }
+
+  .chat-head .tabs {
+    order: 1;
+    flex-basis: 100%;
+    padding-bottom: var(--s1);
+  }
+}
+
+@media (max-width: 719px) {
+  .chat-head {
+    min-height: var(--topbar);
+    padding: 0 var(--s1);
+  }
+
+  .chat-head .back {
+    display: inline-flex;
+  }
+
+  /* the name on one line, cut; how the agent is and where under it */
+  .chat-title {
+    font-size: var(--t-md);
+    line-height: var(--lh-md);
+  }
+
+  .fact-more {
+    display: none;
+  }
+
+  /* on a phone the tabs are a row of their own under the top bar */
+  .chat-head {
+    flex-wrap: wrap;
+  }
+
+  .chat-head .tabs {
+    order: 1;
+    flex-basis: 100%;
+    justify-content: center;
+    padding-bottom: var(--s1);
+  }
+
+  .chat-tab {
+    flex: 1;
+    max-width: 10em;
+    height: var(--hit);
+  }
+
+  /* the menu offers the model here: the header has no room for it */
+  .head-slots [data-slot='model'] {
+    display: none;
+  }
+
+  .chat-meta {
+    font-size: var(--t-sm);
+  }
+
+  .chat-banner .btn {
+    min-height: var(--hit-lg);
+  }
+
+  .chat-banner {
+    padding-inline: var(--s3);
+  }
+}

@@ -1,0 +1,383 @@
+/* The workspaces page around the tiling area: the bar, the palette of edit mode, the drag rules,
+   the switcher and the sheets that fill a pane. Loaded with the page. */
+
+.ws-page {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.ws-page > .placeholder,
+.ws-area > .placeholder {
+  padding: var(--s5) var(--s4);
+}
+
+/* -- the bar -- */
+.ws-bar {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2);
+  min-height: 44px;
+  padding: var(--s1) var(--s3);
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.ws-pick {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 40vw;
+  min-height: var(--hit);
+  padding: 0 var(--s2);
+  overflow: hidden;
+  border: 1px solid transparent;
+  border-radius: var(--r-md);
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.ws-pick:hover:not(:disabled) {
+  border-color: var(--border);
+  background: var(--surface-2);
+}
+
+.ws-pick::after {
+  content: '▾';
+  color: var(--muted);
+  font-size: var(--t-xs);
+  font-weight: 400;
+}
+
+.ws-mode {
+  display: inline-flex;
+  overflow: hidden;
+  border: 1px solid var(--border-control);
+  border-radius: var(--r-md);
+}
+
+.ws-mode[hidden] {
+  display: none;
+}
+
+.ws-mode > button {
+  min-height: var(--hit);
+  padding: 0 var(--s3);
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: var(--t-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ws-mode > button[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--accent) 16%, var(--surface));
+  color: var(--text);
+}
+
+.ws-prefix {
+  padding: 2px var(--s2);
+  border-radius: var(--r-sm);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-family: var(--font-mono);
+  font-size: var(--t-xs);
+  font-weight: 700;
+}
+
+.ws-prefix[hidden],
+.ws-note[hidden] {
+  display: none;
+}
+
+.ws-note {
+  color: var(--muted);
+  font-size: var(--t-xs);
+}
+
+.ws-bar .ws-offline {
+  color: var(--danger);
+}
+
+/* -- the palette of edit mode -- */
+.ws-pal {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--s2);
+  height: 44px;
+  padding: 0 var(--s3);
+  overflow-x: auto;
+  overflow-y: hidden;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-2);
+  scrollbar-width: none;
+}
+
+.ws-pal[hidden] {
+  display: none;
+}
+
+.ws-tile {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 var(--s3);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--t-sm);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: grab;
+  user-select: none;
+}
+
+.ws-tile:hover {
+  border-color: var(--accent);
+}
+
+.ws-tile[aria-disabled='true'] {
+  opacity: 0.5;
+  cursor: pointer;
+}
+
+.ws-tile .icon {
+  width: 15px;
+  height: 15px;
+  color: var(--muted);
+}
+
+.ws-count,
+.ws-hint {
+  flex: none;
+  color: var(--muted);
+  font-size: var(--t-xs);
+  white-space: nowrap;
+}
+
+.ws-count {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+
+/* -- dragging -- */
+.wsp-h {
+  cursor: grab;
+}
+
+/* in edit mode the workspace takes every drag (its veil lies over all): a graph pane's own strip
+   of quick actions is not offered */
+body[data-dragging] .ws-area[data-edit] .qzones {
+  visibility: hidden;
+}
+
+/* -- the sheets -- */
+.ws-choices,
+.ws-switcher,
+.ws-picker,
+.ws-rows,
+.ws-agents {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+}
+
+.ws-choice {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  min-height: 44px;
+  padding: var(--s2) var(--s3);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ws-choice:hover:not(:disabled) {
+  background: var(--surface-2);
+}
+
+.ws-choice:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.ws-choice .icon {
+  flex: none;
+  color: var(--muted);
+}
+
+.ws-choice-l {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ws-choice small {
+  flex: none;
+  color: var(--muted);
+  font-size: var(--t-xs);
+}
+
+.ws-full {
+  margin: 0;
+  color: var(--danger);
+  font-size: var(--t-sm);
+}
+
+.ws-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s1) var(--s2);
+  padding: var(--s1);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+}
+
+.ws-row.on {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 7%, var(--surface));
+}
+
+.ws-row-open,
+.ws-rename {
+  flex: 1 1 12ch;
+  min-width: 0;
+}
+
+.ws-row-open {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  align-items: baseline;
+  gap: 2px var(--s2);
+  min-height: 40px;
+  padding: var(--s1) var(--s2);
+  border: 0;
+  border-radius: var(--r-sm);
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ws-row-open:hover {
+  background: var(--surface-2);
+}
+
+.ws-row-open b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ws-row-open small {
+  color: var(--muted);
+  font-size: var(--t-xs);
+}
+
+.ws-rename {
+  display: flex;
+  gap: var(--s2);
+}
+
+.ws-row-acts {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  margin-left: auto;
+}
+
+.ws-row-acts .btn {
+  padding: 0 var(--s2);
+  font-size: var(--t-sm);
+}
+
+.ws-row-acts .ws-delete {
+  color: var(--danger);
+}
+
+.ws-new {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2);
+  padding-top: var(--s2);
+  border-top: 1px solid var(--border);
+}
+
+p.ws-note {
+  margin: 0;
+}
+
+.ws-keys {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--s2) var(--s4);
+  margin: 0;
+}
+
+.ws-keys dt {
+  font-family: var(--font-mono);
+  font-size: var(--t-sm);
+  white-space: nowrap;
+}
+
+.ws-keys dd {
+  margin: 0;
+}
+
+@media (pointer: coarse) {
+  .ws-tile {
+    height: 40px;
+    touch-action: pan-x;
+  }
+}
+
+@media (pointer: coarse) and (min-width: 720px) {
+  .wsp-h {
+    touch-action: none;
+  }
+}
+
+/* a hint cut off in the middle says nothing */
+@media (max-width: 1023px) {
+  .ws-hint {
+    display: none;
+  }
+}
+
+@media (max-width: 719px) {
+  .ws-pal {
+    display: none;
+  }
+
+  .wsp-h {
+    cursor: auto;
+  }
+}

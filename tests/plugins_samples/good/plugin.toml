@@ -1,0 +1,15 @@
+manifest = 1
+id = "good"
+name = "Good"
+version = "0.1.0"
+description = "Greets; other plugins add greetings."
+license = "AGPL-3.0-or-later"
+
+[requires]
+core = ">=1,<2"
+
+[python]
+dependencies = []
+
+[entry]
+python = "actl_good:contributor"

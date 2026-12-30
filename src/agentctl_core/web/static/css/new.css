@@ -1,0 +1,194 @@
+/* The New agent form. */
+.new-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s4);
+  max-width: var(--sheet);
+  margin: 0 auto;
+}
+
+.new-form .field-name {
+  color: var(--muted);
+  font-size: var(--t-sm);
+}
+
+.new-form select {
+  width: 100%;
+  min-height: var(--hit);
+  border: 1px solid var(--border-control);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+
+.new-form .seg {
+  align-self: flex-start;
+  flex-wrap: wrap;
+}
+
+.new-form .seg span {
+  align-items: center;
+  justify-content: center;
+  min-height: var(--hit);
+  padding: 0 var(--s3);
+}
+
+.new-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+}
+
+.new-chip {
+  position: relative;
+}
+
+.new-chip input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.new-chip > span {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  min-height: var(--hit);
+  padding: 0 var(--s3);
+  border: 1px solid var(--border-control);
+  border-radius: var(--r-full);
+}
+
+.new-chip input:checked + span {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  color: color-mix(in srgb, var(--accent) 85%, var(--text));
+  font-weight: 600;
+}
+
+.new-chip input:focus-visible + span {
+  outline: 2px solid var(--accent);
+}
+
+.new-chip input:disabled + span {
+  opacity: 0.55;
+}
+
+.new-chip small {
+  color: var(--muted);
+}
+
+.new-model {
+  display: flex;
+  gap: var(--s2);
+}
+
+.new-dirs {
+  width: min(var(--sheet), calc(100vw - 2 * var(--s4)));
+}
+
+.new-dir {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.new-sessions {
+  display: flex;
+  flex-direction: column;
+  max-height: 40vh;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+}
+
+.new-sessions > p {
+  padding: var(--s3);
+}
+
+.new-session {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--s3);
+  padding: var(--s2) var(--s3);
+  cursor: pointer;
+}
+
+.new-session + .new-session {
+  border-top: 1px solid var(--border);
+}
+
+.new-session-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.new-session-title,
+.new-session-cwd {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.new-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+@media (max-width: 719px) {
+  /* four harnesses do not fit in one row of a phone */
+  .new-form [aria-label='Agent'].seg {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-self: stretch;
+    gap: var(--s2);
+  }
+
+  .new-form [aria-label='Agent'] label span {
+    border: 1px solid var(--border-control);
+    border-radius: var(--r-sm);
+  }
+
+  .new-actions .btn {
+    width: 100%;
+    min-height: var(--hit-lg);
+  }
+}
+
+.new-prompt-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2);
+}
+
+.new-prompt-actions:has(> .slot:not(:empty)) {
+  margin-top: var(--s2);
+}
+
+.new-sources {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+}
+
+.new-source {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  border-radius: var(--r-full);
+}
+
+.new-source[aria-disabled='true'] {
+  opacity: 0.55;
+  cursor: default;
+}

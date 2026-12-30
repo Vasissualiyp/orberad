@@ -1,0 +1,4 @@
+FROM docker.io/library/debian:12-slim
+RUN apt-get update && apt-get install -y --no-install-recommends openssh-server python3 tmux \
+ && rm -rf /var/lib/apt/lists/* && useradd -m -s /bin/sh alice && mkdir -p /run/sshd && ssh-keygen -A
+CMD ["/usr/sbin/sshd", "-D", "-e"]

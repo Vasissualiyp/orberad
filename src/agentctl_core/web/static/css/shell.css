@@ -1,0 +1,352 @@
+/* The frame: rail, ribbon, pages, pane focus and the connection chip. */
+.app {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  height: 100dvh;
+  overflow: hidden;
+}
+
+.insecure-banner {
+  padding: var(--s2) var(--s4);
+  background: var(--w-limited);
+  color: var(--on-accent);
+  font-size: var(--t-sm);
+  text-align: center;
+}
+
+/* the banner takes its own row, so the frame below it must not stay a full screen high */
+body:has(> .insecure-banner) {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+}
+
+body:has(> .insecure-banner) #app {
+  flex: 1;
+  min-height: 0;
+}
+
+body:has(> .insecure-banner) .app {
+  height: 100%;
+}
+
+.rail {
+  grid-column: 1;
+  grid-row: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s2);
+  padding: var(--s3) 0;
+  border-right: 1px solid var(--border);
+  background: var(--bg);
+}
+
+.rail-space {
+  flex: 1;
+}
+
+.nav-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.nav-item .icon {
+  width: 20px;
+  height: 20px;
+}
+
+@media (hover: hover) {
+  .nav-item:hover {
+    background: var(--surface-2);
+    color: var(--text);
+  }
+}
+
+.nav-item[aria-current='page'] {
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--accent);
+}
+
+.ribbon,
+.topbar-back,
+.topbar-filter {
+  display: none;
+}
+
+/* two pages with one icon: the later one carries its first letter */
+.nav-glyph {
+  position: relative;
+  display: inline-flex;
+}
+
+.nav-letter {
+  position: absolute;
+  right: -7px;
+  bottom: -5px;
+  min-width: 13px;
+  border: 1px solid var(--border-control);
+  border-radius: var(--r-full);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 11px;
+  text-align: center;
+}
+
+.rail-count {
+  position: absolute;
+  top: 0;
+  right: -2px;
+  min-width: 16px;
+  padding: 0 4px;
+  border-radius: var(--r-full);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: var(--t-xs);
+  font-weight: 600;
+  line-height: var(--lh-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.outlet {
+  grid-column: 2;
+  grid-row: 1;
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+}
+
+.page {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.page-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: var(--s4);
+}
+
+.pane-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--s2);
+  min-height: var(--head);
+  padding: var(--s2) var(--s3) var(--s2) var(--s4);
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.pane-head h1 {
+  font-size: var(--t-lg);
+  line-height: var(--lh-lg);
+  font-weight: 600;
+}
+
+.scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+}
+
+.placeholder {
+  margin: auto;
+  padding: var(--s5);
+  color: var(--muted);
+  text-align: center;
+}
+
+.conn {
+  position: fixed;
+  z-index: 20;
+  bottom: var(--s3);
+  left: calc(56px + var(--s3));
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  min-height: 32px;
+  padding: 0 var(--s3);
+  border: 1px solid var(--border);
+  border-radius: var(--r-full);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  color: var(--muted);
+  font-size: var(--t-sm);
+  white-space: nowrap;
+}
+
+.conn[data-state='down'] {
+  color: var(--w-limited);
+  border-color: color-mix(in srgb, var(--w-limited) 40%, var(--border));
+}
+
+.conn-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--r-full);
+  background: currentcolor;
+}
+
+.conn[data-state='connecting'] .conn-dot {
+  animation: pulse 1.6s ease-in-out infinite;
+}
+
+.conn .btn {
+  min-height: 28px;
+  margin-right: calc(-1 * var(--s2));
+}
+
+.signed-out {
+  grid-column: 1 / -1;
+  place-self: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s3);
+  padding: var(--s5);
+  text-align: center;
+}
+
+.signed-out h1 {
+  font-size: var(--t-xl);
+  line-height: var(--lh-xl);
+  font-weight: 600;
+}
+
+/* A folded column leaves a narrow edge that brings it back. */
+.column-handle {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 56px;
+  width: 12px;
+  padding: 0;
+  border: 0;
+  border-right: 1px solid var(--border);
+  background: var(--surface-2);
+  cursor: pointer;
+}
+
+.column-handle:focus-visible {
+  outline-offset: -2px;
+}
+
+@media (min-width: 720px) {
+  .app[data-column='closed'] .agents-page > .pane.pane-list,
+  .app[data-column='closed'] .agents-page > .pane.pane-inbox {
+    display: none;
+  }
+
+  .app[data-column='closed'] .outlet {
+    padding-left: 12px;
+  }
+
+  /* the panes that do not have the keys step back */
+  [data-kpane] {
+    transition: opacity var(--dur) var(--ease);
+  }
+
+  body[data-kfocus='key'] [data-kpane]:not([data-focus]) {
+    opacity: var(--dim-key);
+  }
+
+  body[data-kfocus='mouse'] [data-kpane]:not([data-focus]) {
+    opacity: var(--dim-mouse);
+  }
+}
+
+.keyhint {
+  position: fixed;
+  z-index: var(--z-toast);
+  right: var(--s4);
+  bottom: var(--s4);
+  padding: var(--s1) var(--s3);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  font: var(--t-sm) / var(--lh-sm) var(--font-mono);
+}
+
+@media (max-width: 719px) {
+  .app {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+  }
+
+  .rail {
+    display: none;
+  }
+
+  /* the connection is a banner across the top */
+  .conn {
+    position: static;
+    grid-column: 1;
+    grid-row: 1;
+    justify-content: center;
+    min-height: var(--hit);
+    border-width: 0 0 1px;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .conn .btn {
+    min-height: var(--hit);
+    margin: 0;
+  }
+
+  .outlet {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .column-handle {
+    display: none;
+  }
+
+  /* a pane's head is the top bar of a phone */
+  .pane-head {
+    min-height: var(--topbar);
+    padding-top: 2px;
+    padding-bottom: 2px;
+  }
+
+  .topbar-back {
+    display: inline-flex;
+  }
+
+  .topbar-filter {
+    display: inline-flex;
+    align-self: flex-start;
+    flex: none;
+    margin: var(--s2) var(--s3);
+    overflow: hidden;
+    font-family: var(--font-ui);
+  }
+
+  .topbar-filter span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}

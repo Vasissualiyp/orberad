@@ -1,0 +1,169 @@
+#!/usr/bin/env bash
+# The whole chain with real processes and a real browser: serve, start a fake agent, send it a
+# message, read the reply in the terminal and in the web page, end it, and leave nothing behind.
+#
+#   ACTL_HOME=$(mktemp -d) scripts/demo-skeleton
+#
+# PYTHON overrides the interpreter (default .venv/bin/python, else python3). It needs the "dev"
+# extra and Playwright's Chromium (`nix develop` provides it).
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+fail() {
+  echo "demo-skeleton: $*" >&2
+  exit 1
+}
+
+[[ -n "${ACTL_HOME:-}" ]] || fail "set ACTL_HOME to an empty directory"
+if [[ -e "$ACTL_HOME" && -n "$(ls -A "$ACTL_HOME")" ]]; then
+  fail "ACTL_HOME is not empty: $ACTL_HOME"
+fi
+mkdir -p "$ACTL_HOME"
+ACTL_HOME=$(cd "$ACTL_HOME" && pwd)
+export ACTL_HOME
+unset ACTL_CONTRIB
+
+PY=${PYTHON:-}
+if [[ -z "$PY" ]]; then
+  if [[ -x .venv/bin/python ]]; then PY=$PWD/.venv/bin/python; else PY=python3; fi
+fi
+actl() { "$PY" -P -m agentctl_core "$@"; }
+# An agent may end only the agents it started. Start and end as one caller, so that the demo
+# works whether a person or an agent runs it.
+as_caller() { ACTL_AGENT=fake-000000000de0 "$PY" -P -m agentctl_core "$@"; }
+# json FIELD.PATH: that field of the object on stdin, "" when null
+json() {
+  "$PY" -c '
+import json, sys
+value = json.loads(sys.stdin.readline())
+for name in sys.argv[1].split("."):
+    value = value[name] if value is not None else None
+print("" if value is None else value)' "$1"
+}
+# poll SECONDS WHAT COMMAND...: run the command until it succeeds
+poll() {
+  local deadline=$((SECONDS + $1)) what=$2
+  shift 2
+  until "$@"; do
+    ((SECONDS < deadline)) || fail "timed out waiting for $what"
+    sleep 0.1
+  done
+}
+
+log=$(mktemp -d)
+server=""
+ref=""
+tmux_socket=""
+
+cleanup() {
+  local status=$?
+  set +e
+  if [[ -n "$ref" ]]; then as_caller kill "$ref" --yes >/dev/null 2>&1; fi
+  if [[ -n "$server" ]] && kill -0 "$server" 2>/dev/null; then
+    kill -TERM "$server"
+    for _ in $(seq 50); do
+      kill -0 "$server" 2>/dev/null || break
+      sleep 0.1
+    done
+    kill -KILL "$server" 2>/dev/null
+  fi
+  # Only the program's own tmux server of this home, named by its socket.
+  if [[ -n "$tmux_socket" && -S "$tmux_socket" ]]; then
+    "${ACTL_TMUX_BIN:-tmux}" -S "$tmux_socket" kill-server 2>/dev/null || true
+    "$PY" -c 'import os, sys; os.path.exists(sys.argv[1]) and os.unlink(sys.argv[1])' "$tmux_socket"
+  fi
+  if [[ $status -ne 0 && -s "$log/server.err" ]]; then
+    echo "--- server log ($log/server.err)" >&2
+    tail -n 40 "$log/server.err" >&2
+  fi
+  exit "$status"
+}
+trap cleanup EXIT
+trap 'exit 130' INT TERM
+
+tmux_socket=$("$PY" -P -c '
+from agentctl_core.kernel.paths import Paths
+print(Paths.from_env().tmux_socket())')
+port=$("$PY" -c '
+import socket
+with socket.socket() as s:
+    s.bind(("127.0.0.1", 0))
+    print(s.getsockname()[1])')
+
+# The demo may run inside an agent; these steps are the person's.
+person='from agentctl_core.testing.web import PERSON; exec(PERSON)'
+"$PY" -P -c "$person" web serve --port "$port" --json >"$log/server.out" 2>"$log/server.err" &
+server=$!
+started() {
+  kill -0 "$server" 2>/dev/null || fail "the server did not start"
+  [[ $(wc -l <"$log/server.out") -ge 1 ]]
+}
+poll 20 "the server" started
+url=$(head -n 1 "$log/server.out" | json url)
+link=$(head -n 1 "$log/server.out" | json pair.link)
+[[ -n "$url" && -n "$link" ]] || fail "the server printed no address or pairing link"
+
+mkdir -p "$ACTL_HOME/work"
+ref=$(as_caller new -k fake -C "$ACTL_HOME/work" --json | json card.ref)
+[[ -n "$ref" ]] || fail "no agent was started"
+# The prompt line says the agent reads its input; its record must say idle.
+ready() {
+  actl peek "$ref" --json | json text | grep -q 'fake>' &&
+    actl ls --json | "$PY" -c '
+import json, sys
+cards = {c["ref"]: c for c in json.load(sys.stdin)["cards"]}
+sys.exit(0 if cards[sys.argv[1]]["state"] == "idle" else 1)' "$ref"
+}
+poll 20 "the agent" ready
+# The pids of the agent and of its tmux server, to check at the end that both are gone.
+pids=$("$PY" -c '
+import json, pathlib, sys
+record = json.loads(pathlib.Path(sys.argv[1]).read_text())
+print(record["pid"], record["tmux"]["server_pid"])' "$ACTL_HOME/state/records/${ref#*/}.json")
+"$PY" -P -c "$person" send "$ref" hello >/dev/null
+replied() { actl peek "$ref" --json | json text | grep -q 'reply: hello'; }
+poll 20 "the reply" replied
+
+DEMO_LINK="$link" DEMO_REF="$ref" "$PY" -P - <<'PYTHON'
+import os
+import re
+
+from playwright.sync_api import expect, sync_playwright
+
+link, ref = os.environ["DEMO_LINK"], os.environ["DEMO_REF"]
+with sync_playwright() as playwright:
+    browser = playwright.chromium.launch()
+    page = browser.new_page()
+    errors = []
+    page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.goto(link)
+    page.wait_for_url(re.compile(r"/app/agents"))
+    page.locator(f'.card[data-ref="{ref}"]').click()
+    page.wait_for_url(re.compile(re.escape(ref) + "$"))
+    reply = page.locator(".turns > [data-turn]").filter(has_text="reply: hello")
+    expect(reply.first).to_be_visible(timeout=20_000)
+    browser.close()
+    assert not errors, f"console errors: {errors}"
+PYTHON
+
+as_caller kill "$ref" --yes >/dev/null
+ref=""
+kill -TERM "$server"
+stopped() { ! kill -0 "$server" 2>/dev/null; }
+poll 5 "the server to stop" stopped
+wait "$server" || fail "the server exited with $?"
+server=""
+[[ ! -e "$ACTL_HOME/state/web.json" ]] || fail "web.json is left behind"
+"${ACTL_TMUX_BIN:-tmux}" -S "$tmux_socket" kill-server 2>/dev/null || true
+if "${ACTL_TMUX_BIN:-tmux}" -S "$tmux_socket" list-sessions >/dev/null 2>&1; then
+  fail "the tmux server still runs"
+fi
+"$PY" -c 'import os, sys; os.path.exists(sys.argv[1]) and os.unlink(sys.argv[1])' "$tmux_socket"
+[[ ! -e "$tmux_socket" ]] || fail "the tmux socket is left behind"
+# Nothing of this run is left: the agent and its tmux server, by the pids its record named.
+gone() { ! kill -0 "$1" 2>/dev/null; }
+for pid in $pids; do
+  poll 5 "process $pid to end" gone "$pid"
+done
+echo "demo-skeleton: ok"

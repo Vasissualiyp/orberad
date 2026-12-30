@@ -1,0 +1,44 @@
+/* The filter and its completion. */
+.filter {
+  padding: var(--s2) var(--s3);
+  border-bottom: 1px solid var(--border);
+}
+
+.filter-line {
+  display: flex;
+  align-items: center;
+  gap: var(--s1);
+}
+
+.filter-line input {
+  flex: 1;
+  min-width: 0;
+}
+
+.filter-hint {
+  margin-top: var(--s1);
+  color: var(--muted);
+  font-size: var(--t-xs);
+  line-height: var(--lh-xs);
+}
+
+.ac [role='option'] {
+  white-space: nowrap;
+}
+
+.filter-help-body dl {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--s2) var(--s3);
+  margin: var(--s3) 0;
+}
+
+.filter-help-body dd {
+  margin: 0;
+}
+
+@media (max-width: 719px) {
+  .filter-line input {
+    font-size: 1rem;
+  }
+}

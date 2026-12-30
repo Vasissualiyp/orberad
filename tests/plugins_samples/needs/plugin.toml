@@ -1,0 +1,16 @@
+manifest = 1
+id = "needs"
+name = "Needs"
+version = "0.1.0"
+description = "Requires a plugin that is not there."
+license = "AGPL-3.0-or-later"
+
+[requires]
+core = ">=1,<2"
+homebox = ">=0.1,<1"
+
+[python]
+dependencies = []
+
+[entry]
+python = "actl_needs:contributor"

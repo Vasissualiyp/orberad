@@ -1,0 +1,399 @@
+/* The turns of a conversation. */
+.turns,
+.older {
+  width: 100%;
+  max-width: 760px;
+  margin-inline: auto;
+}
+
+.older {
+  display: flex;
+  margin-bottom: var(--s4);
+  width: max-content;
+}
+
+.turns {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s4);
+}
+
+.turn {
+  min-width: 0;
+  border-radius: var(--r-md);
+  transition: background-color 600ms var(--ease);
+}
+
+.turn.user {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.bubble {
+  max-width: 85%;
+  padding: var(--s2) var(--s3);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.new-pill {
+  position: absolute;
+  bottom: var(--s3);
+  left: 50%;
+  transform: translateX(-50%);
+  border-radius: var(--r-full);
+  box-shadow: var(--shadow);
+}
+
+/* server-rendered text: long words and wide blocks never widen the page */
+.prose {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.prose > * {
+  margin: 0 0 var(--s2);
+}
+
+.prose > :last-child {
+  margin-bottom: 0;
+}
+
+.prose :is(h1, h2, h3, h4, h5, h6) {
+  font-size: var(--t-md);
+  line-height: var(--lh-md);
+  font-weight: 700;
+  margin: var(--s4) 0 var(--s2);
+}
+
+.prose :is(ul, ol) {
+  padding-left: var(--s5);
+}
+
+.prose blockquote {
+  padding-left: var(--s3);
+  border-left: 3px solid var(--border);
+  color: var(--muted);
+}
+
+.prose :is(pre, table),
+.tool pre {
+  max-width: 100%;
+  overflow: auto;
+  overflow-wrap: normal;
+}
+
+.prose pre,
+.tool pre {
+  padding: var(--s3);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  font-size: var(--t-code);
+  line-height: var(--lh-code);
+}
+
+.prose code {
+  font-size: 0.92em;
+}
+
+.prose :not(pre) > code {
+  padding: 1px 4px;
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+}
+
+.prose table {
+  display: block;
+  width: max-content;
+  border-collapse: collapse;
+}
+
+.prose :is(th, td) {
+  padding: var(--s1) var(--s3);
+  border: 1px solid var(--border);
+  text-align: left;
+}
+
+/* what an agent's terminal showed */
+.captured {
+  margin-top: var(--s2);
+  padding: var(--s3);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  font-family: var(--font-mono);
+  font-size: var(--t-code);
+  line-height: var(--lh-code);
+}
+
+.captured p {
+  margin: 0 0 var(--s1);
+}
+
+.captured pre {
+  margin: 0 0 var(--s2);
+  padding: 0;
+  background: none;
+}
+
+.captured hr {
+  border: 0;
+  border-top: 1px solid var(--border);
+}
+
+.plain {
+  white-space: pre-wrap;
+}
+
+.turn.streaming .prose > :last-child::after {
+  content: '▍';
+  margin-left: 2px;
+  color: var(--accent);
+  animation: pulse 1.6s ease-in-out infinite;
+}
+
+.thinking,
+.stamp {
+  margin-bottom: var(--s1);
+  color: var(--muted);
+  font-size: var(--t-sm);
+}
+
+.thinking summary,
+.tool summary {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  min-height: var(--hit);
+  cursor: pointer;
+  list-style: none;
+}
+
+.thinking summary::before,
+.tool summary::before {
+  content: '';
+  flex: none;
+  width: 5px;
+  height: 5px;
+  margin: 0 3px;
+  border: solid var(--muted);
+  border-width: 1.5px 1.5px 0 0;
+  transform: rotate(45deg);
+}
+
+details[open] > summary::before {
+  transform: rotate(135deg);
+}
+
+summary::-webkit-details-marker {
+  display: none;
+}
+
+.turn > .prose + .tool {
+  margin-top: var(--s2);
+}
+
+.tool {
+  color: var(--muted);
+  font-size: var(--t-sm);
+  line-height: var(--lh-sm);
+}
+
+.tool summary code {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text);
+}
+
+.tool-verb,
+.tool-state {
+  flex: none;
+}
+
+.tool-state {
+  font-size: var(--t-xs);
+}
+
+.tool-state.failed {
+  color: var(--w-error);
+  font-weight: 600;
+}
+
+.tool-body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s2);
+  padding: var(--s1) 0 var(--s2) var(--s4);
+  color: var(--text);
+}
+
+.tool-body pre {
+  width: 100%;
+  margin: 0;
+}
+
+.diff span {
+  display: block;
+  min-width: max-content;
+}
+
+.diff .add {
+  background: var(--diff-add);
+}
+
+.diff .del {
+  background: var(--diff-del);
+}
+
+.diff .hunk {
+  color: var(--muted);
+}
+
+/* classes of the server renderer for diffs */
+.prose pre.diff span {
+  display: inline-block;
+  min-width: 100%;
+}
+
+.prose .diff-add {
+  background: var(--diff-add);
+}
+
+.prose .diff-del {
+  background: var(--diff-del);
+}
+
+.prose :is(.diff-hunk, .diff-meta) {
+  color: var(--muted);
+}
+
+.turns > .turn {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 160px;
+}
+
+.turn.find-hit {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* the answer panel shows the prompt: not repeated here */
+.turn.asked .marker,
+.turn.asked:not(:has(> :not(.marker))) {
+  display: none;
+}
+
+/* the turn a search hit opened the conversation at, for a moment */
+.turn.turn-hit {
+  background: var(--hl);
+  transition: none;
+}
+
+.thinking-peek {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.thinking[open] .thinking-peek {
+  display: none;
+}
+
+.thinking p {
+  color: var(--text);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* a finished tool steps back until it is looked at: all of it muted, which still reads */
+.tool.done summary code {
+  color: var(--muted);
+}
+
+.tool.done:is(:hover, :focus-within, [open]) summary code {
+  color: var(--text);
+}
+
+.tool.error .tool-verb {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.tool.running summary {
+  position: relative;
+  overflow: hidden;
+}
+
+.tool.running .tool-state::before {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: var(--s1);
+  border-radius: var(--r-full);
+  background: var(--w-working);
+  animation: pulse 1.6s ease-in-out infinite;
+}
+
+.tool.running summary::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 30%;
+  height: 2px;
+  background: var(--w-working);
+  animation: sweep 1.6s linear infinite;
+}
+
+@keyframes sweep {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(340%);
+  }
+}
+
+.tool-sub {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2);
+}
+
+.tool-sub .tool {
+  flex: 1 1 14em;
+  min-width: 0;
+}
+
+@container pane (max-width: 480px) {
+  .bubble {
+    max-width: 100%;
+  }
+
+  .turn.user .bubble {
+    align-self: stretch;
+  }
+
+  /* a long note has no room for lines beside it */
+  .marker-line {
+    padding-top: var(--s3);
+    border-top: 1px solid var(--border);
+  }
+
+  .marker-line::before,
+  .marker-line::after {
+    display: none;
+  }
+
+  .log {
+    padding: var(--s3);
+  }
+}

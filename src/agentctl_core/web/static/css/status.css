@@ -1,0 +1,90 @@
+/* The status place of plugins. It has no size of its own: an empty item takes no room, and the
+   space and the line around it come only with something that is shown. */
+.shell-status {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  overflow: auto;
+}
+
+.shell-status .slot {
+  min-width: 0;
+  max-width: 100%;
+  font-size: var(--t-xs);
+  overflow-wrap: break-word;
+  text-align: center;
+}
+
+.shell-status .slot.slot:empty {
+  display: none;
+}
+
+@media (min-width: 720px) {
+  .app.has-status {
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+
+  .app.has-status > .outlet {
+    grid-row: 1 / -1;
+  }
+
+  .app.has-status > .shell-status {
+    grid-column: 1;
+    grid-row: 2;
+    max-height: 40dvh;
+    border-right: 1px solid var(--border);
+    background: var(--bg);
+  }
+
+  .app.has-status > .shell-status:has(.slot > :not([hidden])) {
+    gap: var(--s2);
+    padding: var(--s1) var(--s1) var(--s3);
+  }
+
+  /* the parts of one item stand under each other; a button keeps its word in the column */
+  .shell-status .slot {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--s1);
+  }
+
+  .shell-status .slot .btn {
+    min-width: 0;
+    padding-inline: var(--s1);
+  }
+}
+
+@media (max-width: 719px) {
+  .app.has-status {
+    grid-template-rows: auto minmax(0, 1fr) auto auto;
+  }
+
+  .app.has-status > .shell-status {
+    grid-column: 1;
+    grid-row: 3;
+    flex-flow: row wrap;
+    justify-content: center;
+    column-gap: var(--s3);
+    max-height: 30dvh;
+    background: var(--surface);
+  }
+
+  .app.has-status > .shell-status:has(.slot > :not([hidden])) {
+    padding: var(--s1) var(--s2);
+    border-top: 1px solid var(--border);
+  }
+
+  .shell-status .slot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--s2);
+  }
+
+  .app.has-status > .ribbon {
+    grid-row: 4;
+  }
+}

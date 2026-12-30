@@ -1,0 +1,364 @@
+/* The tiling area: panes, dividers, gutters and the drop preview. Loaded with the workspaces page. */
+
+/* -- the area. Panes and dividers are all direct children of it, placed by --x --y --w --h in percent
+   of what is inside its padding, so that nothing is ever re-parented -- */
+.ws-area {
+  --ws-gut: 56px;
+  --ws-pad: 3px;
+  --half: 3px; /* half of the gap between two panes */
+  flex: 1;
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  padding: var(--ws-pad);
+  overflow: hidden;
+  background: var(--surface-2);
+}
+
+.ws-area.ws-edit {
+  --ws-pad: var(--ws-gut);
+  background:
+    repeating-linear-gradient(
+      135deg,
+      transparent 0 10px,
+      color-mix(in srgb, var(--border) 45%, transparent) 10px 11px
+    ),
+    var(--surface-2);
+}
+
+/* -- a pane -- */
+.wsp {
+  position: absolute;
+  top: calc(var(--ws-pad) + (100% - 2 * var(--ws-pad)) * var(--y) / 100 + var(--half));
+  left: calc(var(--ws-pad) + (100% - 2 * var(--ws-pad)) * var(--x) / 100 + var(--half));
+  display: flex;
+  flex-direction: column;
+  width: calc((100% - 2 * var(--ws-pad)) * var(--w) / 100 - 2 * var(--half));
+  height: calc((100% - 2 * var(--ws-pad)) * var(--h) / 100 - 2 * var(--half));
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--bg);
+}
+
+.wsp.focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.wsp-h {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  height: 33px;
+  padding: 0 2px 0 var(--s2);
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  user-select: none;
+}
+
+.wsp-i {
+  display: inline-flex;
+  flex: none;
+  color: var(--muted);
+}
+
+.wsp-i .icon,
+.wsp-h button .icon {
+  width: 16px;
+  height: 16px;
+}
+
+.wsp-t {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--t-sm);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wsp-ic {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.wsp-ic.grip {
+  stroke-width: 3.2;
+}
+
+.wsp-follow {
+  display: inline-flex;
+  margin-left: 5px;
+  color: var(--accent);
+  vertical-align: middle;
+}
+
+.wsp-follow .wsp-ic {
+  width: 14px;
+  height: 14px;
+}
+
+.wsp-slot {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.wsp-h > .wsp-btn {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.wsp-h > .wsp-btn:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.wsp-h > .wsp-grip {
+  cursor: grab;
+}
+
+.wsp-b {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* a list, inbox or graph panel is as tall as its pane, not as its page */
+.wsp-b.list,
+.wsp-b.inbox,
+.wsp-b.graph {
+  height: auto;
+}
+
+/* the pane's header already names what is in it: the panel's own heading gives the room back */
+.wsp-b > .pane-head {
+  min-height: 40px;
+  padding-block: 2px;
+}
+
+.wsp-b > .pane-head h1 {
+  color: var(--muted);
+  font-size: var(--t-sm);
+  font-weight: 600;
+}
+
+.wsp .chat-head .chat-title {
+  display: none;
+}
+
+/* a pane has no way back of its own: on a phone the tabs are it */
+.wsp .chat-head .back {
+  display: none;
+}
+
+/* in a narrow pane the title matters more than the split buttons, which the menu has too */
+.wsp {
+  container-type: inline-size;
+}
+
+@container (max-width: 240px) {
+  .wsp-h > .wsp-btn[data-act^='split'] {
+    display: none;
+  }
+}
+
+/* A long chat in a pane: off-screen turns skip rendering at an estimated height, and a narrow pane
+   wraps far taller than that, so scrolling corrects the estimate under the reader and the view jumps.
+   Panes render every turn for real. */
+.wsp .turns > .turn {
+  content-visibility: visible;
+}
+
+/* -- dividers -- */
+.wsd {
+  position: absolute;
+  z-index: 3;
+  top: calc(var(--ws-pad) + (100% - 2 * var(--ws-pad)) * var(--y) / 100);
+  left: calc(var(--ws-pad) + (100% - 2 * var(--ws-pad)) * var(--x) / 100);
+  border-radius: 4px;
+  outline: none;
+  touch-action: none;
+}
+
+.wsd[data-dir='h'] {
+  width: 6px;
+  height: calc((100% - 2 * var(--ws-pad)) * var(--h) / 100);
+  margin-left: -3px;
+  cursor: col-resize;
+}
+
+.wsd[data-dir='v'] {
+  width: calc((100% - 2 * var(--ws-pad)) * var(--w) / 100);
+  height: 6px;
+  margin-top: -3px;
+  cursor: row-resize;
+}
+
+.wsd.inert {
+  cursor: default;
+  pointer-events: none;
+}
+
+.wsd::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  border-radius: 3px;
+  background: var(--border-control);
+  transition: background var(--dur);
+}
+
+.wsd[data-dir='h']::after {
+  width: 2px;
+  height: min(36px, 100%);
+}
+
+.wsd[data-dir='v']::after {
+  width: min(36px, 100%);
+  height: 2px;
+}
+
+.wsd:hover::after,
+.wsd:focus-visible::after,
+.wsd[data-drag]::after {
+  background: var(--accent);
+}
+
+.wsd:focus-visible::after,
+.wsd[data-drag]::after {
+  width: 100%;
+  height: 100%;
+}
+
+.wsd[data-dir='h']:focus-visible::after,
+.wsd[data-dir='h'][data-drag]::after {
+  width: 2px;
+}
+
+.wsd[data-dir='v']:focus-visible::after,
+.wsd[data-dir='v'][data-drag]::after {
+  height: 2px;
+}
+
+/* -- drag visuals -- */
+.ws-veil {
+  position: absolute;
+  z-index: 20;
+  inset: 0;
+}
+
+/* the preview is the sign of where a drop lands; the area itself takes no outline */
+.ws-area.drop-over,
+.ws-veil.drop-over {
+  outline: none;
+}
+
+/* a frame or canvas would swallow the pointer while something is dragged over it */
+body[data-dragging] .ws-area .wsp-b :is(iframe, canvas, embed, object, video),
+.ws-area[data-divider] .wsp-b :is(iframe, canvas, embed, object, video) {
+  pointer-events: none !important;
+}
+
+.ws-gut,
+.wsz-prev {
+  position: absolute;
+  pointer-events: none;
+}
+
+.wsz-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.ws-gut {
+  z-index: 25;
+}
+
+.ws-gut polygon {
+  fill: none;
+  stroke: var(--border-control);
+  stroke-width: 1px;
+  stroke-dasharray: 4 3;
+  vector-effect: non-scaling-stroke;
+}
+
+.ws-gut.on polygon {
+  fill: color-mix(in srgb, var(--accent) 16%, transparent);
+  stroke: var(--accent);
+  stroke-width: 2px;
+  stroke-dasharray: none;
+}
+
+.wsz-prev {
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* display beats the hidden attribute */
+.wsz-prev[hidden],
+.ws-gut[hidden] {
+  display: none;
+}
+
+.wsz-prev polygon {
+  fill: color-mix(in srgb, var(--accent) 18%, transparent);
+  stroke: var(--accent);
+  stroke-width: 2px;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.wsz-prev.full polygon {
+  fill: color-mix(in srgb, var(--danger) 14%, transparent);
+  stroke: var(--danger);
+}
+
+.wsz-lab {
+  position: relative;
+  padding: 3px 9px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  color: var(--text);
+  font-size: var(--t-xs);
+  font-weight: 650;
+}
+
+/* a narrow pane cuts the hint short instead of wrapping it out of sight */
+.wsp textarea::placeholder {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

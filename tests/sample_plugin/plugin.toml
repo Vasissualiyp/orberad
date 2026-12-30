@@ -1,0 +1,12 @@
+manifest = 1
+id = "tally"
+name = "Tally"
+version = "0.1.0"
+description = "A counter panel that records each count on the timeline and can notify."
+license = "AGPL-3.0-or-later"
+
+[requires]
+core = ">=1.5,<2"
+
+[entry]
+python = "actl_tally:contributor"

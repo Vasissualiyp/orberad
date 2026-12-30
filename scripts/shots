@@ -1,0 +1,92 @@
+#!/usr/bin/env python3
+"""Screenshots of the web app over the fixture backend, for people who review the look.
+
+    scripts/shots OUTDIR [--engine chromium|firefox|webkit]
+
+OUTDIR must be outside the repository. Run inside the development environment.
+"""
+
+from __future__ import annotations
+
+import argparse
+import os
+import sys
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+if (venv := ROOT / ".venv" / "bin" / "python").exists() and sys.prefix != str(ROOT / ".venv"):
+    os.execv(venv, [str(venv), __file__, *sys.argv[1:]])
+
+from agentctl_core.testing import browser, web  # noqa: E402
+
+READY = ".card[data-ref]"
+
+
+def chat_card(page, word: str = "working"):
+    return page.locator(f'.card[data-word="{word}"]').first
+
+
+def shoot(server: web.ServerProcess, out: Path, engine: str) -> list[Path]:
+    saved = []
+
+    def save(page, name: str) -> None:
+        page.evaluate("() => document.fonts.ready")
+        path = out / f"{name}.png"
+        page.screenshot(path=str(path), animations="disabled")
+        saved.append(path)
+
+    def link() -> str:
+        return session.post("/api/pair", {"via": "click", "name": "shots"}).json()["link"]
+
+    session = web.pair(server.url, server.pair_link)
+    for name, size, theme in (
+        ("phone-light", browser.PHONE, "light"),
+        ("desktop-light", browser.DESKTOP, "light"),
+    ):
+        with browser.browser_page(engine, size, theme) as page:
+            page.goto(server.url + "login")
+            page.locator("#code").wait_for()
+            save(page, f"{name}-login")
+    for name, size, theme, shot in (
+        ("desktop-light", browser.DESKTOP, "light", "list"),
+        ("desktop-dark", browser.DESKTOP, "dark", "chat"),
+        ("phone-light", browser.PHONE, "light", "list"),
+        ("phone-dark", browser.PHONE, "dark", "chat"),
+    ):
+        with browser.browser_page(engine, size, theme) as page:
+            browser.paired_page(server, page, link())
+            page.locator(READY).first.wait_for()
+            if shot == "chat":
+                chat_card(page).click()
+                page.locator(".turn.assistant").last.wait_for()
+            save(page, f"{name}-{shot}")
+    session.post("/api/x/fixture/reset", {"seed": -1})
+    with browser.browser_page(engine, browser.DESKTOP, "light") as page:
+        browser.paired_page(server, page, link())
+        page.locator(".empty code").wait_for()
+        save(page, "desktop-light-empty")
+    return saved
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("outdir", type=Path)
+    parser.add_argument("--engine", default="chromium", choices=("chromium", "firefox", "webkit"))
+    args = parser.parse_args()
+    out = args.outdir.resolve()
+    if out == ROOT or out.is_relative_to(ROOT):
+        print("shots: the output directory must be outside the repository", file=sys.stderr)
+        return 2
+    out.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix="actl-shots-") as home:
+        env = {"ACTL_HOME": home, "ACTL_HOST_NAME": "box1"}
+        flags = ("--fixture", "--seed", "0", "--clock", "manual")
+        with web.ServerProcess(*flags, env=env, port=0) as server:
+            for path in shoot(server, out, args.engine):
+                print(path)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

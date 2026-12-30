@@ -1,0 +1,302 @@
+/* The side panel and the Feed of the timeline, and the History tab of a chat. */
+/* -- the side panel ------------------------------------------------------------------------ */
+.tl-panel {
+  flex: none;
+  width: 320px;
+  overflow: auto;
+  border-left: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.tl-phead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s2);
+  padding: var(--s2) var(--s3);
+  border-bottom: 1px solid var(--border);
+}
+
+.tl-phead h3 {
+  margin: 0;
+  min-width: 0;
+  font-size: var(--t-md);
+  overflow-wrap: anywhere;
+}
+
+.tl-pbody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  padding: var(--s3);
+}
+
+.tl-sheet .tl-pbody {
+  padding: 0;
+}
+
+.tl-psub,
+.tl-word {
+  margin: 0;
+  font-size: var(--t-xs);
+}
+
+.tl-word {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+}
+
+.tl-pact {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.tl-evs {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--t-sm);
+}
+
+.tl-evs li {
+  display: flex;
+  gap: var(--s2);
+  padding: var(--s1) 6px;
+  border-radius: var(--r-sm);
+  overflow-wrap: anywhere;
+}
+
+.tl-evs li.hot {
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+
+.tl-evs time {
+  flex: none;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+@container tl (max-width: 899px) {
+  .tl-panel {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 4;
+    box-shadow: var(--shadow);
+  }
+}
+
+@container tl (max-width: 519px) {
+  .tl-panel {
+    width: 100%;
+    border-left: 0;
+  }
+}
+
+/* -- very narrow panes */
+@container tl (max-width: 299px) {
+  .tl-head {
+    gap: var(--s1);
+    padding: 6px;
+  }
+
+  .tl-head .tl-scope {
+    flex-basis: 5em;
+  }
+
+  .tl-head .btn,
+  .tl-seg > button {
+    min-width: 28px;
+    padding: 0 6px;
+  }
+
+  .tl-fit {
+    display: none;
+  }
+}
+
+/* -- the Feed: vertical, newest first ------------------------------------------------------ */
+.tl > .tl-main > .tl-feed {
+  display: none;
+  flex: 1;
+  min-width: 0;
+  overflow: auto;
+}
+
+.tl[data-tab='feed'] > .tl-main > .tl-feed {
+  display: block;
+}
+
+.tl[data-tab='feed'] .tl-lanes {
+  display: none;
+}
+
+.tl-fl {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tl-day {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 6px var(--s3);
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  font-size: var(--t-xs);
+  font-weight: 700;
+}
+
+.tl-fr {
+  display: flex;
+  align-items: stretch;
+  gap: var(--s2);
+  padding: 0 var(--s3);
+  border-bottom: 1px solid var(--border);
+}
+
+.tl-rail {
+  flex: none;
+  width: 4px;
+  margin: 4px 0;
+  border-radius: 2px;
+  background: var(--border);
+}
+
+.tl-rail[data-c='w'] {
+  background: var(--w-working);
+}
+.tl-rail[data-c='b'] {
+  background: var(--w-background);
+}
+.tl-rail[data-c='n'] {
+  background: var(--w-needs_permission);
+}
+.tl-rail[data-c='q'] {
+  background: var(--w-waiting_input);
+}
+.tl-rail[data-c='d'] {
+  background: var(--w-done);
+}
+.tl-rail[data-c='e'] {
+  background: var(--w-error);
+}
+.tl-rail[data-c='l'] {
+  background: var(--w-limited);
+}
+.tl-rail[data-c='i'] {
+  background: var(--w-idle);
+}
+
+.tl-frb {
+  display: flex;
+  flex: 1;
+  align-items: baseline;
+  gap: var(--s2);
+  min-width: 0;
+  min-height: 44px;
+  padding: 9px 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: var(--t-sm) / var(--lh-sm) var(--font-ui);
+  text-align: left;
+  cursor: pointer;
+}
+
+.tl-frb time {
+  flex: none;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.tl-ft {
+  display: -webkit-box;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.tl-sid {
+  align-self: center;
+  flex: none;
+  max-width: 40%;
+  min-height: 28px;
+  padding: 0 var(--s2);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--r-full);
+  background: var(--surface-2);
+  color: var(--muted);
+  font: 600 var(--t-xs) / var(--lh-xs) var(--font-ui);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.tl-feed .tl-more {
+  display: flex;
+  margin: var(--s3) auto;
+}
+
+@container tl (max-width: 519px) {
+  .tl-fr {
+    padding: 0 var(--s2);
+  }
+}
+
+/* -- the History tab of a chat ------------------------------------------------------------- */
+.phist {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+}
+
+.phist .tl-strip {
+  display: block;
+  width: 100%;
+  height: 32px;
+  cursor: pointer;
+}
+
+.tl-days {
+  position: relative;
+  height: 18px;
+  border-bottom: 1px solid var(--border);
+  color: var(--muted);
+  font-size: var(--t-xs);
+}
+
+.tl-days span {
+  position: absolute;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+.tl-hsum {
+  margin: 0;
+  padding: var(--s2) var(--s3);
+  color: var(--muted);
+  font-size: var(--t-xs);
+}
+
+.phist .tl-feed .tl-more {
+  display: flex;
+  margin: var(--s3) auto;
+}
+
+@media (max-width: 719px) {
+  .phist .tl-strip {
+    height: 24px;
+  }
+}

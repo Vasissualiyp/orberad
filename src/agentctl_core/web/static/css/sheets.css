@@ -1,0 +1,256 @@
+/* Sheets, menus, popovers and the rows of lists chosen from. */
+dialog.sheet {
+  width: min(var(--sheet), calc(100vw - 2 * var(--s4)));
+  max-width: none;
+  max-height: 80vh;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow);
+}
+
+dialog.sheet.wide {
+  width: min(var(--sheet-wide), calc(100vw - 2 * var(--s4)));
+}
+
+dialog.sheet[open] {
+  display: flex;
+  flex-direction: column;
+  animation: fade-in var(--dur) var(--ease);
+}
+
+dialog.sheet::backdrop {
+  background: var(--scrim);
+}
+
+.sheet-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--s2);
+  padding: var(--s2) var(--s2) var(--s2) var(--s4);
+  border-bottom: 1px solid var(--border);
+}
+
+.sheet-title {
+  min-width: 0;
+  margin: 0;
+  font-size: var(--t-lg);
+  line-height: var(--lh-lg);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.sheet-close {
+  margin-left: auto;
+}
+
+.sheet-handle {
+  display: none;
+}
+
+.sheet-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: var(--s4);
+}
+
+.sheet-body form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+}
+
+.sheet-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--s2);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1);
+}
+
+.field > label {
+  color: var(--muted);
+  font-size: var(--t-sm);
+}
+
+.field-hint,
+.field-error {
+  font-size: var(--t-xs);
+  line-height: var(--lh-xs);
+  color: var(--muted);
+}
+
+.field-error {
+  color: var(--danger);
+}
+
+.menu-pop,
+.popover {
+  position: fixed;
+  z-index: var(--z-menu);
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow);
+  animation: fade-in var(--dur) var(--ease);
+}
+
+.menu-pop {
+  min-width: 220px;
+  max-width: 320px;
+  margin: 0;
+  padding: var(--s1);
+}
+
+.popover {
+  max-width: calc(100vw - 2 * var(--s2));
+  padding: var(--s1);
+}
+
+.menu-rows {
+  display: flex;
+  flex-direction: column;
+}
+
+.menu-row {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--s3);
+  width: 100%;
+  min-height: var(--hit);
+  padding: 0 var(--s3);
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--text);
+  font: var(--t-md) / var(--lh-md) var(--font-ui);
+  text-align: left;
+  cursor: pointer;
+}
+
+.menu-row:focus-visible {
+  outline-offset: -2px;
+}
+
+@media (hover: hover) {
+  .menu-row:hover:not([aria-disabled]) {
+    background: var(--surface-2);
+  }
+}
+
+.menu-row.danger {
+  color: var(--danger);
+}
+
+.menu-row[aria-disabled] {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.menu-gap {
+  width: 18px;
+  flex: none;
+}
+
+.menu-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.menu-hint {
+  color: var(--muted);
+  font-size: var(--t-xs);
+}
+
+.menu-sep {
+  height: 1px;
+  margin: var(--s1) 0;
+  background: var(--border);
+}
+
+.listbox {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.listbox [role='option'] {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  min-height: var(--hit);
+  padding: 0 var(--s3);
+  border-radius: var(--r-sm);
+  cursor: pointer;
+}
+
+.listbox [role='option'][aria-selected='true'] {
+  background: var(--surface-2);
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (max-width: 719px) {
+  dialog.sheet,
+  dialog.sheet.wide {
+    width: 100%;
+    max-height: 90vh;
+    margin: auto 0 0;
+    padding-bottom: env(safe-area-inset-bottom);
+    border-width: 1px 0 0;
+    border-radius: var(--r-md) var(--r-md) 0 0;
+  }
+
+  dialog.sheet[open] {
+    animation: sheet-up var(--dur-sheet) ease-out;
+  }
+
+  .sheet-head {
+    position: relative;
+    padding-top: var(--s4);
+    touch-action: none;
+  }
+
+  .sheet-handle {
+    display: block;
+    position: absolute;
+    top: 6px;
+    left: calc(50% - 18px);
+    width: 36px;
+    height: 4px;
+    border-radius: var(--r-full);
+    background: var(--border-control);
+  }
+
+  .menu-sheet .menu-row {
+    min-height: var(--hit-lg);
+  }
+}
+
+@keyframes sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+}

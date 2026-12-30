@@ -1,0 +1,343 @@
+/* The message box and what goes with it. */
+.composer {
+  flex: none;
+  width: 100%;
+  max-width: calc(760px + 2 * var(--s4));
+  margin-inline: auto;
+  padding: var(--s2) var(--s4) var(--s4);
+}
+
+/* an ended agent with nothing put out needs no box at all */
+.composer:has(> .composer-row[hidden]):not(:has(.outbox-chip:not([hidden]))) {
+  display: none;
+}
+
+.composer-reason {
+  margin-bottom: var(--s2);
+  color: var(--muted);
+  font-size: var(--t-sm);
+  text-align: center;
+}
+
+.composer-top {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--s2);
+}
+
+.composer-top:has(> :not([hidden])) {
+  margin-bottom: var(--s2);
+}
+
+.composer-slots {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: var(--s1);
+}
+
+.composer-slots:has(> .slot:not(:empty)) {
+  margin-bottom: var(--s2);
+}
+
+.composer-row {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--s2);
+}
+
+.composer-actions,
+.composer-action {
+  display: flex;
+  flex: none;
+  gap: var(--s1);
+}
+
+.composer-actions:empty {
+  display: none;
+}
+
+.composer-attach {
+  min-height: calc(var(--hit) + 6px);
+  min-width: var(--hit);
+}
+
+.composer textarea {
+  display: block;
+  flex: 1;
+  min-width: 0;
+  min-height: calc(var(--hit) + 6px);
+  max-height: 168px;
+  padding: calc((var(--hit) + 4px - var(--lh-md)) / 2) var(--s3);
+  resize: none;
+}
+
+.composer .send {
+  flex: none;
+  min-height: calc(var(--hit) + 6px);
+  padding: 0 var(--s4);
+}
+
+/* -- references */
+.refs-pills {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  gap: var(--s1) var(--s2);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.composer .refs-pill {
+  min-height: var(--hit);
+  padding-right: 0;
+  padding-left: var(--s3);
+  border: 1px solid var(--border);
+}
+
+.refs-pill.unknown {
+  color: var(--muted);
+  border-style: dashed;
+}
+
+.pill-remove {
+  min-width: var(--hit);
+  min-height: var(--hit);
+  border: 0;
+  border-radius: var(--r-full);
+  background: transparent;
+  color: var(--muted);
+  font: var(--t-lg) / 1 var(--font-ui);
+  cursor: pointer;
+}
+
+.pill-remove:hover {
+  color: var(--text);
+}
+
+.refs-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 24ch;
+}
+
+.refs-hint {
+  color: var(--muted);
+  font-size: var(--t-xs);
+  white-space: nowrap;
+}
+
+.refs-swatch {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--g, var(--muted));
+}
+
+/* the list scrolls itself: its popover is measured again whenever something scrolls */
+.refs-list {
+  width: min(420px, calc(100vw - 4 * var(--s2)));
+  max-height: min(320px, 35vh);
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  list-style: none;
+}
+
+.refs-row {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  min-height: var(--hit);
+  padding: 0 var(--s2);
+  border-radius: var(--r-sm);
+  cursor: pointer;
+}
+
+.refs-row .refs-name {
+  flex: 1;
+  min-width: 0;
+  max-width: none;
+}
+
+.refs-row[aria-selected='true'],
+.refs-row:hover {
+  background: var(--surface-2);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+/* -- files to send */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+  max-height: 30vh;
+  margin: 0 0 var(--s2);
+  padding: 0;
+  overflow: auto;
+  list-style: none;
+}
+
+.chip-file {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  max-width: 100%;
+  padding-left: var(--s2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--surface);
+}
+
+.chip-file[data-state='failed'] {
+  border-color: var(--w-error);
+}
+
+.chip-file[data-state='failed'] .chip-file-note {
+  color: var(--w-error);
+}
+
+.chip-file-thumb {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--r-sm);
+  object-fit: cover;
+}
+
+.chip-file-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: var(--s1) 0;
+}
+
+.chip-file-name {
+  max-width: 22ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--t-sm);
+  line-height: var(--lh-sm);
+}
+
+.chip-file-note {
+  color: var(--muted);
+  font-size: var(--t-xs);
+  line-height: var(--lh-xs);
+}
+
+.chip-file-progress {
+  width: 100%;
+  height: 4px;
+  accent-color: var(--accent);
+}
+
+/* -- dropping onto the chat */
+.composer-drop {
+  position: relative;
+}
+
+.veil {
+  position: absolute;
+  inset: var(--s2);
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px dashed var(--accent);
+  border-radius: var(--r-md);
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  font-weight: 600;
+  pointer-events: none;
+}
+
+/* -- files the agent put out */
+.outbox-chip {
+  flex: none;
+  margin-left: auto;
+  border-radius: var(--r-full);
+}
+
+.outbox-list {
+  width: min(360px, calc(100vw - 4 * var(--s2)));
+  max-height: min(360px, 40vh);
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  list-style: none;
+}
+
+.outbox-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+  min-height: var(--hit);
+  padding: 0 var(--s2);
+  border-radius: var(--r-sm);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.outbox-row:hover {
+  background: var(--surface-2);
+}
+
+.outbox-row:focus-visible {
+  outline-offset: -2px;
+}
+
+.outbox-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.outbox-note {
+  flex: none;
+  color: var(--muted);
+  font-size: var(--t-xs);
+}
+
+@media (max-width: 719px) {
+  .composer {
+    padding: var(--s2);
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+  }
+
+  .composer textarea {
+    font-size: 1rem;
+    min-height: var(--hit-lg);
+  }
+
+  /* one line each, scrolled sideways: the conversation keeps the room */
+  .refs-pills,
+  .chips {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+
+  .refs-pills > li,
+  .chips > li {
+    flex: none;
+  }
+
+  .composer-attach {
+    min-width: var(--hit-lg);
+    min-height: var(--hit-lg);
+  }
+
+  .composer .send {
+    width: var(--hit-lg);
+    min-height: var(--hit-lg);
+    padding: 0;
+  }
+
+  .composer .send span {
+    display: none;
+  }
+}

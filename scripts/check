@@ -1,0 +1,146 @@
+#!/usr/bin/env bash
+# Repository checks.
+#   scripts/check lint         ruff format/check, size limits, JS lint (when JS files exist)
+#   scripts/check unit [ARGS]  pytest without real tmux and browsers
+#   scripts/check integration  pytest tests that need the real tmux
+#   scripts/check js           node --test for pure JS modules (when tests/js exists)
+#   scripts/check e2e [ARGS]   browser tests, one slot of a shared pool (ACTL_E2E_SLOTS, default 1)
+#   scripts/check size         size limits only
+#   scripts/check fast         lint + unit
+#   scripts/check full         lint + unit + integration + js + e2e
+#   scripts/check container    the container test with a real sshd (podman; not in full)
+# PYTHON overrides the interpreter (default .venv/bin/python, else python3).
+# Temporary files (TMPDIR, pytest's directories, node's compile cache) go into one private directory that is removed
+# when the run ends, however it ends. A nested run reuses its parent's directory and leaves the removal to it.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+check_tmp_own=""
+cleanup_tmp() {
+  if [[ -n "$check_tmp_own" && "$check_tmp_own" == /tmp/actl-ck.* && -d "$check_tmp_own" && ! -L "$check_tmp_own" ]]; then
+    rm -rf -- "$check_tmp_own"
+  fi
+}
+if [[ -n "${ACTL_CHECK_TMP:-}" && -d "$ACTL_CHECK_TMP" && -O "$ACTL_CHECK_TMP" ]]; then
+  check_tmp=$ACTL_CHECK_TMP   # a parent run's directory: used, never removed here
+else
+  check_tmp_own=$(mktemp -d /tmp/actl-ck.XXXXXX)   # short: Unix socket paths have a length limit
+  check_tmp=$check_tmp_own
+  trap 'rc=$?; cleanup_tmp; exit $rc' EXIT
+  trap 'exit 130' INT
+  trap 'exit 143' TERM
+fi
+export ACTL_CHECK_TMP=$check_tmp TMPDIR=$check_tmp NODE_COMPILE_CACHE=$check_tmp/node
+
+PY=${PYTHON:-}
+if [[ -z "$PY" ]]; then
+  if [[ -x .venv/bin/python ]]; then PY=.venv/bin/python; else PY=python3; fi
+fi
+
+# pytest empties --basetemp when it starts: each run gets a directory of its own.
+pytest_run() { "$PY" -m pytest --basetemp="$(mktemp -d "$check_tmp/p.XXXX")" "$@"; }
+
+js_files() {
+  git ls-files -co --exclude-standard | grep -E '\.(js|mjs)$' | grep -vE '^(node_modules|scripts/vendor)/' || true
+}
+
+need_node() {
+  if [[ ! -d node_modules ]] || [[ package-lock.json -nt node_modules/.package-lock.json ]]; then
+    npm ci --no-audit --no-fund --loglevel=error
+  fi
+}
+
+run_lint() {
+  "$PY" -m ruff format --check .
+  "$PY" -m ruff check .
+  "$PY" scripts/size_check.py
+  if [[ -n "$(js_files)" ]]; then
+    need_node
+    npx --no-install eslint .
+    npx --no-install prettier --check --log-level warn .
+    if js_files | grep -qE '^(src|tests/js)/'; then
+      npx --no-install tsc -p tsconfig.json
+    fi
+  fi
+}
+
+run_unit() { pytest_run -q -m "not real_tmux and not e2e and not integration and not container" "$@"; }
+
+run_integration() {
+  local rc=0
+  pytest_run -q -m "(real_tmux or integration) and not e2e and not container" "$@" || rc=$?
+  if [[ $rc -eq 5 ]]; then rc=0; fi   # no tests collected yet
+  return $rc
+}
+
+run_container() { ACTL_CONTAINER_REQUIRED=1 "$PY" -m pytest -q -m container "$@"; }
+
+run_js() {
+  if [[ -d tests/js ]] && [[ -n "$(find tests/js -name '*.test.mjs' -print -quit)" ]]; then
+    # a file that leaves a timer or a server open never ends; --test-force-exit would hide errors
+    local limit=()
+    if command -v timeout >/dev/null; then limit=(timeout -k 5 600); fi
+    "${limit[@]}" node --test "tests/js/*.test.mjs"
+  fi
+}
+
+with_slot() {
+  local n=${ACTL_E2E_SLOTS:-1} dir="${XDG_RUNTIME_DIR:-/tmp}/actl-e2e-slots-$(id -u)" i fd rc
+  mkdir -p "$dir"
+  chmod 700 "$dir"
+  for ((i = 0; i < n; i++)); do
+    exec {fd}>"$dir/slot.$i"
+    if flock -n "$fd"; then
+      rc=0
+      ACTL_E2E_SLOT=$i "$@" || rc=$?
+      exec {fd}>&-
+      return $rc
+    fi
+    exec {fd}>&-
+  done
+  echo "check: all $n browser slots are busy, waiting (at most 30 min)..." >&2
+  exec {fd}>"$dir/slot.0"
+  if ! flock -w 1800 "$fd"; then
+    echo "check: no browser slot became free" >&2
+    return 1
+  fi
+  rc=0
+  ACTL_E2E_SLOT=0 "$@" || rc=$?
+  exec {fd}>&-
+  return $rc
+}
+
+run_e2e() {
+  if [[ -z "${PLAYWRIGHT_BROWSERS_PATH:-}" ]] && command -v nix >/dev/null; then
+    echo "check: PLAYWRIGHT_BROWSERS_PATH is unset; run inside 'nix develop'" >&2
+  fi
+  local rc=0
+  with_slot pytest_run -q -m e2e "$@" || rc=$?
+  if [[ $rc -eq 5 ]]; then rc=0; fi
+  return $rc
+}
+
+mode=${1:-fast}
+shift || true
+case "$mode" in
+  lint) run_lint ;;
+  unit) run_unit "$@" ;;
+  integration) run_integration "$@" ;;
+  js) run_js ;;
+  e2e) run_e2e "$@" ;;
+  container) run_container "$@" ;;
+  size) "$PY" scripts/size_check.py ;;
+  fast)
+    run_lint
+    run_unit "$@"
+    ;;
+  full)
+    run_lint
+    run_unit
+    run_integration
+    run_js
+    run_e2e
+    ;;
+  *) echo "usage: scripts/check lint|unit|integration|js|e2e|container|size|fast|full [pytest args]" >&2; exit 2 ;;
+esac
+echo "check $mode: ok"

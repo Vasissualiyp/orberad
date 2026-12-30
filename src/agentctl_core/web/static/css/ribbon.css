@@ -1,0 +1,152 @@
+/* The ribbon of a phone, and its More sheet. */
+@media (max-width: 719px) {
+  .ribbon {
+    display: grid;
+    grid-column: 1;
+    grid-row: 3;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    padding-bottom: env(safe-area-inset-bottom);
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+  }
+}
+
+.ribbon-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  height: var(--ribbon);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: var(--t-xs) / var(--lh-xs) var(--font-ui);
+  cursor: pointer;
+}
+
+/* the bar is at the screen's edge, so the focus ring goes inside */
+.ribbon-slot:focus-visible {
+  outline-offset: -3px;
+}
+
+.ribbon-slot[aria-current],
+.ribbon-slot[aria-pressed='true'] {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.ribbon-slot[aria-disabled] {
+  color: var(--muted);
+  opacity: 0.45;
+  cursor: default;
+}
+
+.ribbon-icon {
+  position: relative;
+  display: flex;
+}
+
+.ribbon-icon .icon {
+  width: 20px;
+  height: 20px;
+}
+
+.ribbon-badge,
+.ribbon-dot {
+  position: absolute;
+  border-radius: var(--r-full);
+  background: var(--accent);
+}
+
+.ribbon-badge {
+  top: -5px;
+  left: 14px;
+  min-width: 16px;
+  padding: 0 4px;
+  color: var(--on-accent);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.ribbon-dot {
+  top: -2px;
+  right: -4px;
+  width: 8px;
+  height: 8px;
+}
+
+.more {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s4);
+}
+
+.more-pages {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: var(--s2);
+}
+
+.more-page {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s1);
+  min-height: 64px;
+  padding: var(--s2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  color: var(--text);
+  font-size: var(--t-sm);
+  text-align: center;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.more-page .icon {
+  width: 24px;
+  height: 24px;
+}
+
+.more-page[aria-current] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.more-count {
+  position: absolute;
+  top: var(--s1);
+  right: var(--s2);
+  color: var(--muted);
+  font-size: var(--t-xs);
+}
+
+.more-view {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s2);
+}
+
+.more-view h3 {
+  width: 100%;
+}
+
+/* About, Keyboard help, Sign out: plain rows */
+.more-item.btn {
+  justify-content: flex-start;
+  min-height: var(--hit-lg);
+  margin-block: calc(-1 * var(--s4) / 2);
+  padding-inline: 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+  border-radius: 0;
+  background: transparent;
+  font-weight: 400;
+}

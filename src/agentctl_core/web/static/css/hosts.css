@@ -1,0 +1,98 @@
+/* The board of machines. */
+.hosts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s5);
+}
+
+.hosts h2 {
+  margin-bottom: var(--s2);
+  color: var(--muted);
+  font-size: var(--t-sm);
+  font-weight: 600;
+}
+
+.host-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 160px);
+  gap: var(--s3);
+}
+
+.host-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s1);
+  min-height: 120px;
+  padding: var(--s3);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  color: var(--text);
+  font: var(--t-sm) / var(--lh-sm) var(--font-ui);
+  text-align: left;
+  cursor: pointer;
+}
+
+.host-tile:hover {
+  background: var(--surface-2);
+}
+
+.host-tile[data-state='down'] {
+  border: 2px solid var(--danger);
+}
+
+.host-badges {
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+
+.host-name,
+.host-state,
+.host-count,
+.host-counts {
+  display: flex;
+  align-items: center;
+  gap: var(--s1);
+}
+
+.host-name {
+  font-size: var(--t-md);
+  font-weight: 600;
+}
+
+.host-state,
+.host-counts {
+  flex-wrap: wrap;
+}
+
+.host-counts {
+  gap: var(--s2);
+  margin-top: auto;
+}
+
+.host-about {
+  font-size: var(--t-xs);
+}
+
+.host-swatch {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--r-full);
+  background: var(--g, var(--muted));
+}
+
+.hosts .visually-hidden {
+  position: absolute;
+  overflow: hidden;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  white-space: nowrap;
+}
+
+@media (max-width: 719px) {
+  .host-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

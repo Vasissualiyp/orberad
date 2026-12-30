@@ -1,0 +1,15 @@
+manifest = 1
+id = "hang"
+name = "Hang"
+version = "0.1.0"
+description = "Never finishes being imported."
+license = "AGPL-3.0-or-later"
+
+[requires]
+core = ">=1,<2"
+
+[python]
+dependencies = []
+
+[entry]
+python = "actl_hang:contributor"

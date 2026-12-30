@@ -1,0 +1,210 @@
+/* What is around the graph: the switch, the chat as a drawer over it, the legend and the
+ * controls. */
+
+.view-seg span {
+  min-height: var(--hit);
+  padding: 0 var(--s3);
+}
+
+/* -- the page */
+
+.agents-page[data-mode='graph'] > .pane:not(.pane-graph, .pane-chat),
+.agents-page[data-mode='list'] > .pane-graph,
+.drawer-edge,
+.drawer-close {
+  display: none;
+}
+
+.graph-filter > .filter {
+  padding: 0;
+  border: 0;
+}
+
+/* the switch and the filter stay beside the drawer */
+.pane-graph > .pane-head {
+  padding-right: calc(var(--cover, 0px) + var(--s3));
+}
+
+.graph-filter {
+  min-width: 0;
+}
+
+.pane-graph > .pane-head .graph-filter {
+  flex: 1;
+  max-width: 420px;
+  margin-left: auto;
+}
+
+.graph-holder {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+/* -- the chat as a drawer */
+
+.agents-page[data-mode='graph'] > .pane-chat {
+  position: absolute;
+  z-index: 5;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(var(--drawer, 520px), 100%);
+  border-left: 1px solid var(--border);
+  background: var(--bg);
+  box-shadow: var(--shadow);
+}
+
+.agents-page[data-mode='graph'][data-view='list'] > .pane-chat {
+  display: none;
+}
+
+.agents-page[data-mode='graph'] > .pane-chat > .drawer-close {
+  display: inline-flex;
+  position: absolute;
+  z-index: 3;
+  top: calc((var(--head) - var(--hit)) / 2);
+  right: var(--s2);
+}
+
+.agents-page[data-mode='graph'] .chat-head {
+  padding-right: calc(var(--hit) + var(--s4));
+}
+
+.agents-page[data-mode='graph'] > .pane-chat > .drawer-edge {
+  display: block;
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 8px;
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.drawer-edge:hover,
+.drawer-edge:focus-visible {
+  background: color-mix(in srgb, var(--accent) 30%, transparent);
+}
+
+@media (max-width: 1099px) {
+  .agents-page[data-mode='graph'] > .pane-chat {
+    width: min(560px, 92%);
+  }
+
+  .agents-page[data-mode='graph'] > .pane-chat > .drawer-edge {
+    display: none;
+  }
+}
+
+@media (max-width: 719px) {
+  .view-seg,
+  .view-graph,
+  .pane-graph > .pane-head,
+  .agents-page[data-mode='graph'] > .pane-chat > .drawer-edge,
+  .agents-page[data-mode='graph'] > .pane-chat > .drawer-close {
+    display: none;
+  }
+
+  .agents-page[data-mode='graph'] .chat-head {
+    padding-right: var(--s3);
+  }
+
+  .agents-page[data-mode='graph'] > .pane-chat {
+    width: 100%;
+    border: 0;
+  }
+
+  .agents-page[data-mode='graph'][data-view='list'] > .pane-chat {
+    display: flex;
+  }
+
+  .agents-page[data-mode='graph'][data-view='list'] > .pane-graph {
+    visibility: visible;
+  }
+
+  .agents-page[data-mode='graph'][data-view='chat'] > .pane-graph {
+    visibility: hidden;
+  }
+}
+
+/* -- what lies over the graph */
+
+.graph-legend ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.graph-legend li {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  font-size: var(--t-sm);
+}
+
+.graph > .graph-legend {
+  position: absolute;
+  top: var(--s3);
+  left: var(--s3);
+  max-height: calc(100% - var(--s5));
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+}
+
+.legend-toggle {
+  width: 100%;
+  border: 0;
+  background: transparent;
+}
+
+.legend-body {
+  padding: 0 var(--s3) var(--s2);
+}
+
+.legend-body .legend-hosts {
+  margin-bottom: var(--s2);
+}
+
+.graph-controls {
+  position: absolute;
+  right: calc(var(--cover, 0px) + var(--s3));
+  bottom: var(--s3);
+  display: flex;
+  gap: var(--s1);
+  padding: var(--s1);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.graph-controls [aria-pressed='true'] {
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  color: var(--accent);
+}
+
+.more-graph {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2);
+}
+
+.more-graph h3 {
+  width: 100%;
+}
+
+.more-graph > .check {
+  width: 100%;
+}
+
+.more-graph .graph-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2) var(--s5);
+  width: 100%;
+}

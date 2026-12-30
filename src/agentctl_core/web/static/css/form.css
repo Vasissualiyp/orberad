@@ -1,0 +1,110 @@
+/* The shared form controls: segmented choices and boxes to tick. */
+/* A segmented control of native radios. */
+.seg {
+  display: inline-flex;
+}
+
+.seg label {
+  position: relative;
+  flex: 1;
+}
+
+.seg input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.seg span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--hit);
+  padding: 0 var(--s3);
+  border: 1px solid var(--border-control);
+  font-size: var(--t-sm);
+  white-space: nowrap;
+}
+
+.seg label + label span {
+  border-left: 0;
+}
+
+.seg label:first-child span {
+  border-radius: var(--r-sm) 0 0 var(--r-sm);
+}
+
+.seg label:last-child span {
+  border-radius: 0 var(--r-sm) var(--r-sm) 0;
+}
+
+.seg input:checked + span {
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  color: color-mix(in srgb, var(--accent) 85%, var(--text));
+  font-weight: 600;
+}
+
+.seg input:focus-visible + span {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+/* A checkbox drawn small in a box big enough to hit. */
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  min-height: var(--hit);
+  min-width: var(--hit);
+  cursor: pointer;
+}
+
+/* drawn by us: the browser's own boxes look disabled in the dark theme */
+:where(input[type='checkbox'], input[type='radio']) {
+  display: inline-grid;
+  place-content: center;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  border: 1.5px solid var(--border-control);
+  border-radius: 4px;
+  background: var(--surface);
+  appearance: none;
+  cursor: pointer;
+}
+
+:where(input[type='radio']) {
+  border-radius: var(--r-full);
+}
+
+input:is([type='checkbox'], [type='radio']):checked {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+input[type='checkbox']:checked::before {
+  content: '';
+  width: 10px;
+  height: 5px;
+  border: solid var(--on-accent);
+  border-width: 0 0 2px 2px;
+  transform: translateY(-1px) rotate(-45deg);
+}
+
+input[type='radio']:checked::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: var(--r-full);
+  background: var(--on-accent);
+}
+
+input:is([type='checkbox'], [type='radio']):disabled {
+  opacity: 0.5;
+  cursor: default;
+}

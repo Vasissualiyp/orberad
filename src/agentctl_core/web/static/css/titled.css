@@ -1,0 +1,43 @@
+/* Sections that plugins add under their own titles. */
+.titled:has(> .slot:empty) {
+  display: none;
+}
+
+.titled {
+  min-width: 0;
+  padding: var(--s2) var(--s3);
+  overflow-wrap: anywhere;
+}
+
+.titled + .titled {
+  border-top: 1px solid var(--border);
+}
+
+.titled-head {
+  margin: 0 0 var(--s1);
+  color: var(--muted);
+  font-size: var(--t-sm);
+  font-weight: 600;
+}
+
+.list-sections {
+  flex: none;
+  max-height: 40%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-top: 1px solid var(--border);
+}
+
+.list-sections:not(:has(> .titled > .slot:not(:empty))) {
+  display: none;
+}
+
+/* in a group and in a project, on a line of their own */
+.grp-sections {
+  flex-basis: 100%;
+  width: 100%;
+}
+
+.grp-sections .titled {
+  padding-inline: 0;
+}

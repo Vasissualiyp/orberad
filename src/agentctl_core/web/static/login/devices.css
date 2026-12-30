@@ -1,0 +1,286 @@
+/* The Devices page (login/devices.js), its dialogs and "Confirm it is you". */
+@import './enrol.css';
+
+/* the page has its own heading, with the exposure beside it */
+.page:has(.devices-page) > .pane-head {
+  display: none;
+}
+
+.devices-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s4);
+  width: 100%;
+  max-width: 760px;
+  margin-inline: auto;
+  padding-bottom: var(--s5);
+}
+
+.devices-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2) var(--s3);
+}
+
+.devices-head h2 {
+  margin: 0;
+  font-size: var(--t-xl);
+  line-height: var(--lh-xl);
+  font-weight: 600;
+}
+
+.devices-head .url {
+  font-size: var(--t-sm);
+  overflow-wrap: anywhere;
+}
+
+.exposure {
+  padding: 2px var(--s3);
+  border: 1px solid var(--border);
+  border-radius: var(--r-full);
+  background: var(--surface-2);
+  font-size: var(--t-xs);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.exposure.public {
+  border-color: var(--w-limited);
+  color: var(--w-limited);
+}
+
+.notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--s2) var(--s3);
+  padding: var(--s3) var(--s4);
+  border: 1px solid var(--accent);
+  border-radius: var(--r-md);
+  background: color-mix(in srgb, var(--accent) 9%, var(--surface));
+}
+
+.notice.tone-warn {
+  border-color: var(--w-limited);
+  background: color-mix(in srgb, var(--w-limited) 11%, var(--surface));
+}
+
+.notice.tone-warn > .icon {
+  color: var(--w-limited);
+}
+
+.notice > p {
+  flex: 1 1 260px;
+  overflow-wrap: anywhere;
+}
+
+.notice > .icon {
+  align-self: flex-start;
+  margin-top: 1px;
+}
+
+.devices-card {
+  flex: none;
+  padding: var(--s4);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--surface);
+}
+
+.devices-card h3 {
+  margin: 0 0 var(--s2);
+  font-size: var(--t-lg);
+  line-height: var(--lh-lg);
+  font-weight: 600;
+}
+
+.devices-card h4 {
+  margin: 0 0 var(--s2);
+  font-size: var(--t-md);
+  font-weight: 600;
+}
+
+.rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--s2) var(--s3);
+  min-height: 44px;
+  padding: var(--s2) 0;
+}
+
+.row + .row {
+  border-top: 1px solid var(--border);
+}
+
+.row-main {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.row-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2);
+}
+
+.row-facts {
+  color: var(--muted);
+  font-size: var(--t-sm);
+  line-height: var(--lh-sm);
+}
+
+.row-facts.works {
+  display: flex;
+  align-items: center;
+  gap: var(--s1);
+  color: var(--w-done);
+}
+
+.row-facts.works .icon {
+  width: 14px;
+  height: 14px;
+}
+
+.row-buttons {
+  display: flex;
+  flex: none;
+  gap: var(--s2);
+}
+
+.devices-page .btn.danger-text {
+  color: var(--w-error);
+}
+
+.part-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+  margin-top: var(--s3);
+}
+
+.method-part {
+  padding: var(--s3) 0 var(--s4);
+  border-top: 1px solid var(--border);
+}
+
+.method-part > .hint {
+  margin-top: var(--s2);
+}
+
+.method-part > a,
+.method-part .hint a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--hit);
+}
+
+.hint.closing {
+  padding-top: var(--s3);
+  border-top: 1px solid var(--border);
+}
+
+.devices-page code,
+.dialog code {
+  font-size: var(--t-sm);
+}
+
+.ended > summary {
+  min-height: var(--hit);
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ended > summary::before {
+  content: '';
+  border-block: 5px solid transparent;
+  border-left: 7px solid var(--muted);
+}
+
+.ended[open] > summary::before {
+  transform: rotate(90deg);
+}
+
+.pair-result {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--s3);
+  text-align: center;
+}
+
+.pair-code {
+  font-family: var(--font-mono);
+  font-size: 1.75rem;
+  line-height: 2.25rem;
+  letter-spacing: 0.1em;
+  user-select: all;
+}
+
+.pair-link {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--s2);
+  text-align: left;
+}
+
+.pair-link .field {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--s1);
+  min-width: 0;
+  font-size: var(--t-sm);
+  font-weight: 600;
+}
+
+.pair-link input:not([type='checkbox']),
+.pair-link .btn {
+  min-height: 44px;
+  font-size: var(--t-md);
+}
+
+.pair-result.expired .qr,
+.pair-result.expired .pair-code,
+.pair-result.expired .pair-link {
+  opacity: 0.25;
+  filter: grayscale(1);
+}
+
+.stepup > .dialog-body {
+  margin-bottom: var(--s4);
+}
+
+.stepup .btn,
+.stepup .sheet-form .btn {
+  min-height: 44px;
+}
+
+/* the way out of a dialog on a phone, where there is no Esc */
+@media (max-width: 719px) {
+  .dialog-leave {
+    min-height: var(--hit);
+  }
+}
+
+@media (max-width: 719px) {
+  .page:has(.devices-page) > .page-body {
+    padding: var(--s3);
+  }
+
+  .devices-card {
+    padding: var(--s3);
+  }
+}

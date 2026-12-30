@@ -1,0 +1,363 @@
+/* The graph view. Loaded when it is first shown. */
+
+/* -- the drawing */
+
+.graph {
+  position: relative;
+  flex: 1;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.graph-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--bg);
+  touch-action: none;
+  user-select: none;
+}
+
+.graph-svg:focus-visible {
+  outline-offset: -2px;
+}
+
+.graph-svg text {
+  fill: var(--text);
+  text-anchor: middle;
+}
+
+.graph-empty {
+  position: absolute;
+  top: 45%;
+  right: 0;
+  left: 0;
+}
+
+.gc .disc {
+  fill: var(--g);
+  fill-opacity: 0.14;
+  stroke: var(--g);
+  stroke-width: 1.5px;
+  vector-effect: non-scaling-stroke;
+}
+
+[data-theme='dark'] .gc .disc {
+  fill-opacity: 0.1;
+}
+
+.gc.ungrouped .disc,
+.gc.empty .disc,
+.gc.temp .disc {
+  stroke-dasharray: 6 4;
+}
+
+.gc.ungrouped .disc {
+  stroke: var(--muted);
+  fill: var(--muted);
+}
+
+.gc.dim .disc {
+  fill-opacity: 0.03;
+}
+
+.graph-svg .circle-name {
+  font-weight: 600;
+  paint-order: stroke;
+  stroke: var(--bg);
+  stroke-width: calc(var(--name) / 4);
+  stroke-linejoin: round;
+}
+
+.graph-svg .circle-name.tucked {
+  visibility: hidden;
+}
+
+.graph-svg .circle-name.tucked.hover {
+  visibility: visible;
+}
+
+.graph-svg .circle-name.dim {
+  opacity: 0.4;
+}
+
+.count circle {
+  fill: var(--surface);
+  stroke: var(--muted);
+}
+
+.count text {
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.count.warn circle {
+  fill: var(--w-needs_permission);
+  stroke: var(--w-needs_permission);
+}
+
+.graph-svg .count.warn text {
+  fill: var(--bg);
+}
+
+.gc > .in > .count {
+  cursor: pointer;
+}
+
+.link {
+  stroke: var(--muted);
+  stroke-width: 1px;
+  opacity: 0.7;
+}
+
+.link.dim {
+  opacity: 0.15;
+}
+
+.new-circle {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2px;
+  stroke-dasharray: 6 4;
+}
+
+/* -- agents and projects */
+
+.nd,
+.pj {
+  cursor: pointer;
+  outline: none;
+}
+
+.halo {
+  fill: transparent;
+  stroke: transparent;
+  stroke-width: 2px;
+}
+
+.sel > .in > .halo,
+.picked > .in > .halo {
+  stroke: var(--accent);
+}
+
+.picked > .in > .halo {
+  fill: color-mix(in srgb, var(--accent) 22%, transparent);
+}
+
+.nd:focus-visible > .in > .halo,
+.pj:focus-visible > .in > .halo {
+  stroke: var(--accent);
+  stroke-width: 3px;
+}
+
+.nd .core,
+.pj.master .core {
+  stroke: var(--bg);
+  stroke-width: 1.5px;
+}
+
+.ring {
+  fill: none;
+  stroke: var(--w, transparent);
+  stroke-width: 2px;
+}
+
+.hollow {
+  display: none;
+  fill: var(--bg);
+}
+
+.w-working {
+  --w: var(--w-working);
+}
+
+.w-needs_permission {
+  --w: var(--w-needs_permission);
+}
+
+.w-waiting_input {
+  --w: var(--w-waiting_input);
+}
+
+.w-done {
+  --w: var(--w-done);
+}
+
+.w-error {
+  --w: var(--w-error);
+}
+
+.w-limited {
+  --w: var(--w-limited);
+}
+
+.w-background {
+  --w: var(--w-background);
+}
+
+.w-dead {
+  --w: var(--w-dead);
+}
+
+.w-working > .in > .ring {
+  stroke-dasharray: 6 4;
+  animation: turn 1.2s linear infinite;
+}
+
+@keyframes turn {
+  to {
+    stroke-dashoffset: -20;
+  }
+}
+
+.graph-svg.busy .ring {
+  animation-play-state: paused;
+}
+
+.w-needs_permission > .in > .ring {
+  stroke-width: 3px;
+}
+
+.w-waiting_input > .in > .ring {
+  stroke-dasharray: 4 3;
+}
+
+.w-limited > .in > .ring {
+  stroke-dasharray: 1.5 3;
+}
+
+.w-background > .in > .ring {
+  stroke-dasharray: 5 3;
+}
+
+.w-idle > .in > .core {
+  fill-opacity: 0.6;
+}
+
+.seen > .in > .hollow {
+  display: inline;
+}
+
+.graph-svg .seen > .in > .kind {
+  fill: var(--text);
+}
+
+.w-dead > .in > .core {
+  fill-opacity: 0.35;
+}
+
+.w-dead > .in > .ring {
+  stroke: transparent;
+}
+
+.stale > .in > .ring {
+  stroke: var(--muted);
+  stroke-dasharray: 3 3;
+}
+
+.stale > .in > .core {
+  fill-opacity: 0.5;
+}
+
+.badge {
+  fill: var(--w, transparent);
+  stroke: var(--w, transparent);
+  stroke-width: 1px;
+  pointer-events: none;
+}
+
+.w-dead > .in > .badge,
+.w-limited > .in > .badge {
+  fill: var(--surface);
+  stroke-width: 1.8px;
+}
+
+.graph-svg .kind {
+  display: none;
+  fill: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  pointer-events: none;
+}
+
+.graph-svg.k-big .kind {
+  display: inline;
+}
+
+.graph-svg .name,
+.graph-svg .project-name {
+  font-size: var(--name, 12px);
+  paint-order: stroke;
+  stroke: var(--bg);
+  stroke-width: calc(var(--name, 12px) / 4);
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.graph-svg .project-name {
+  fill: var(--muted);
+}
+
+.graph-svg.k-far .name,
+.graph-svg.k-far .project-name {
+  display: none;
+}
+
+.graph-svg.k-far .sel .name,
+.graph-svg.k-far .nd:hover .name,
+.graph-svg.k-far .pj:hover .name,
+.graph-svg.k-far .pj:hover .project-name,
+.graph-svg.k-far .sel .project-name {
+  display: inline;
+}
+
+/* a subagent's name, and one with no room, show when asked */
+.graph-svg .nd:is(.sub, .tucked):not(.sel, :hover) .name,
+.graph-svg .pj.tucked:not(.sel, :hover) :is(.name, .project-name) {
+  display: none;
+}
+
+.nd.sub > .in > .core,
+.nd.sub > .in > .ring {
+  opacity: 0.55;
+}
+
+.graph-svg .nd.dim,
+.graph-svg .pj.dim {
+  opacity: 0.2;
+}
+
+.pj:not(.master) .core {
+  stroke: var(--g);
+  stroke-width: 2px;
+}
+
+.pj-fold circle {
+  fill: var(--surface);
+  stroke: var(--muted);
+}
+
+.pj-fold text {
+  font-size: 13px;
+}
+
+.nd > .in,
+.pj > .in,
+.gc > .in {
+  animation: appear 220ms var(--ease) both;
+  transform-origin: 0 0;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+
+.graph-svg .leave {
+  opacity: 0;
+  transition: opacity 220ms;
+  pointer-events: none;
+}

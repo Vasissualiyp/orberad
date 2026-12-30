@@ -1,0 +1,295 @@
+#!/bin/sh
+# Plugins end to end, with real processes: write one, install it from git, use its command, its
+# fleet tool and its page, update it and go back, switch it off and on, remove it; then plugins
+# that are broken, hang, lack another, extend another, need a Python package, and one that takes
+# the web server down (safe mode and the way out). No network but loopback.
+#
+#   ACTL_HOME=$(mktemp -d) scripts/demo-plugins
+#
+# Needs git, python3 and an installed actl (ACTL names it, default the one on PATH) and tmux.
+# ACTL_HOME must be empty when set; without it a temporary directory is made. Everything the run
+# writes is in there, and stays there; its processes are ended. A person runs it: actl refuses
+# to change plugins for an agent. The page is checked in Chromium when PYTHON (default python3)
+# has Playwright, else with HTTP requests; the script says which.
+set -eu
+
+here=$(cd "$(dirname "$0")" && pwd)
+samples=$here/../tests/plugins_samples
+ACTL=$(command -v "${ACTL:-actl}") || {
+  echo "demo-plugins: no actl on PATH; set ACTL" >&2
+  exit 1
+}
+PYTHON=$(command -v "${PYTHON:-python3}")
+
+step=0
+what="getting ready"
+say() { echo "demo-plugins: $*"; }
+next() {
+  step=$((step + 1))
+  what=$*
+  say "$step. $what"
+}
+fail() {
+  echo "demo-plugins: FAILED at step $step ($what): $*" >&2
+  exit 1
+}
+
+if [ -n "${ACTL_HOME:-}" ]; then
+  mkdir -p "$ACTL_HOME"
+  [ -z "$(ls -A "$ACTL_HOME")" ] || fail "ACTL_HOME is not empty: $ACTL_HOME"
+else
+  ACTL_HOME=$(mktemp -d)
+fi
+ACTL_HOME=$(cd "$ACTL_HOME" && pwd)
+W=$ACTL_HOME/demo
+mkdir -p "$W/home" "$W/tmp" "$W/remotes" "$W/work" "$W/page"
+: "${PLAYWRIGHT_BROWSERS_PATH:=${HOME:-}/.cache/ms-playwright}"
+export ACTL_HOME PLAYWRIGHT_BROWSERS_PATH HOME="$W/home" TMPDIR="$W/tmp"
+unset ACTL_CONTRIB ACTL_SAFE TMUX TMUX_PANE XDG_CONFIG_HOME XDG_CACHE_HOME XDG_DATA_HOME
+export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
+export GIT_AUTHOR_NAME=alice GIT_AUTHOR_EMAIL=alice@example.com
+export GIT_COMMITTER_NAME=alice GIT_COMMITTER_EMAIL=alice@example.com
+# Python packages come from the directory below and nowhere else.
+export PIP_CONFIG_FILE=/dev/null PIP_NO_INDEX=1 PIP_FIND_LINKS="$W/wheels" PIP_CACHE_DIR="$W/pip"
+export UV_NO_CONFIG=1 UV_NO_INDEX=1 UV_FIND_LINKS="$W/wheels" UV_CACHE_DIR="$W/uv"
+export UV_PYTHON_DOWNLOADS=never
+
+helper() { "$PYTHON" -I -B "$here/demo_plugins_checks.py" "$@"; }
+a() { "$ACTL" "$@"; }
+has() {
+  case $1 in
+    *"$2"*) ;;
+    *) fail "expected '$2' in: $1" ;;
+  esac
+}
+# field PATH: of the list of plugins, e.g. plugins.sample.state
+field() { a plugin ls --json | helper get "$1"; }
+is() { [ "$(field "$1")" = "$2" ] || fail "$1 is '$(field "$1")', not '$2'"; }
+# refused CODE ARGS...: actl refuses (exit 3) with this error code
+refused() {
+  code=$1
+  shift
+  status=0
+  said=$("$ACTL" "$@" --json 2>&1) || status=$?
+  [ "$status" = 3 ] || fail "actl $* exited $status, not 3: $said"
+  has "$said" "\"$code\""
+}
+config() { # config TEXT: the demo's own config file; empty text clears it
+  mkdir -p "$ACTL_HOME/config/config.d"
+  printf '%s\n' "$1" >"$ACTL_HOME/config/config.d/50-demo.toml"
+}
+commit() { # commit DIR MESSAGE
+  git -C "$1" add -A
+  git -C "$1" commit -qm "$2"
+}
+publish() { # publish ID: the tree $W/actl-ID as a repository, and a bare one to install from
+  git -C "$W/actl-$1" init -q -b main
+  commit "$W/actl-$1" "$1 0.1.0"
+  git clone -q --bare "$W/actl-$1" "$W/remotes/$1.git"
+}
+sample() { # sample ID: one of the trees in tests/plugins_samples, published
+  cp -R "$samples/$1" "$W/actl-$1"
+  chmod -R u+w "$W/actl-$1"
+  publish "$1"
+}
+from() { echo "file://$W/remotes/$1.git"; }
+edit() { # edit FILE SED-SCRIPT
+  sed "$2" "$1" >"$W/edited"
+  cat "$W/edited" >"$1"
+}
+
+server=""
+agent=""
+socket=""
+url=""
+cleanup() {
+  status=$?
+  set +e
+  if [ -n "$agent" ]; then a kill "$agent" --yes >/dev/null 2>&1; fi
+  if [ -n "$server" ] && kill -0 "$server" 2>/dev/null; then
+    kill -TERM "$server"
+    tries=0
+    while kill -0 "$server" 2>/dev/null && [ "$tries" -lt 50 ]; do
+      tries=$((tries + 1))
+      sleep 0.2
+    done
+    kill -KILL "$server" 2>/dev/null
+  fi
+  # Only the program's own tmux server of this home, named by its socket.
+  if [ -n "$socket" ] && [ -S "$socket" ]; then
+    "${ACTL_TMUX_BIN:-tmux}" -S "$socket" kill-server 2>/dev/null
+    "$PYTHON" -I -c 'import os, sys; os.path.exists(sys.argv[1]) and os.unlink(sys.argv[1])' "$socket"
+  fi
+  if [ "$status" -ne 0 ]; then
+    say "what it wrote is in $ACTL_HOME" >&2
+    if [ -s "$W/server.err" ]; then tail -n 30 "$W/server.err" >&2; fi
+  fi
+  exit "$status"
+}
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
+port=$(helper port)
+start_server() {
+  : >"$W/server.out"
+  "$ACTL" web serve --port "$port" --json >"$W/server.out" 2>>"$W/server.err" &
+  server=$!
+  tries=0
+  while [ "$(wc -l <"$W/server.out")" -lt 1 ]; do
+    kill -0 "$server" 2>/dev/null || fail "the web server did not start"
+    tries=$((tries + 1))
+    [ "$tries" -lt 200 ] || fail "the web server did not say that it serves"
+    sleep 0.2
+  done
+  url=$(head -n 1 "$W/server.out" | helper get url)
+}
+restart() { a web restart >/dev/null || fail "the web server did not restart"; }
+# look LINK WANT: check the page; see demo_plugins_checks.py
+look() { helper page "$mode" "$W/page" "$url" "$1" "$2" || fail "the web page is wrong"; }
+
+if why=$(helper probe 2>&1); then
+  mode=browser
+  say "the page is checked in a real browser (Chromium)"
+else
+  mode=http
+  say "the page is checked with HTTP requests; no browser: $why"
+fi
+
+next "write a plugin with 'actl plugin new' and put it in git"
+a plugin new sample "$W/actl-sample" >/dev/null
+a plugin check "$W/actl-sample" >/dev/null || fail "the new plugin does not pass 'actl plugin check'"
+publish sample
+
+next "install it from git and use its command"
+a plugin add "$(from sample)" --yes >/dev/null
+is plugins.sample.state ok
+has "$(a sample hello alice)" "Hello, alice"
+
+next "call its fleet tool through 'actl mcp', as a fake agent"
+card=$(a new -k fake -C "$W/work" --json)
+agent=$(echo "$card" | helper get card.ref)
+[ -n "$agent" ] || fail "no agent was started: $card"
+socket=/tmp/actl-$(id -u)/$(helper get id <"$ACTL_HOME/state/instance.json").sock
+answer=$(ACTL_AGENT=${agent##*/} helper mcp "$ACTL" sample_hello '{"name": "alice"}')
+has "$answer" "Hello, alice"
+case $answer in *'"isError": true'*) fail "the tool failed: $answer" ;; esac
+a kill "$agent" --yes >/dev/null
+agent=""
+
+next "open its page on the real web server, paired as a person does"
+start_server
+link=$(head -n 1 "$W/server.out" | helper get pair.link)
+[ -n "$link" ] || fail "the server printed no pairing link"
+look "$link" 0.1.0
+
+next "publish 0.2.0, update, restart the server, roll back"
+edit "$W/actl-sample/plugin.toml" 's/version = "0.1.0"/version = "0.2.0"/'
+edit "$W/actl-sample/src/actl_sample/plugin.py" 's/Hello/Howdy/g'
+commit "$W/actl-sample" "sample 0.2.0"
+git -C "$W/actl-sample" push -q "$W/remotes/sample.git" main
+has "$(a plugin update sample --check)" "-> 0.2.0"
+is plugins.sample.version 0.1.0
+a plugin update sample --yes >/dev/null
+has "$(a sample hello alice)" "Howdy, alice"
+restart
+look "" 0.2.0
+a plugin rollback sample >/dev/null
+has "$(a sample hello alice)" "Hello, alice"
+restart
+look "" 0.1.0
+
+next "disable, enable, remove"
+a plugin disable sample >/dev/null
+if a sample hello alice >/dev/null 2>&1; then fail "a disabled plugin still has its command"; fi
+a plugin enable sample >/dev/null
+has "$(a sample hello alice)" "Hello, alice"
+a plugin remove sample --yes >/dev/null
+is plugins.sample.state pending # the server still runs it
+restart
+is plugins.sample ""
+if a sample hello alice >/dev/null 2>&1; then fail "a removed plugin still has its command"; fi
+
+next "a broken plugin is refused and nothing changes"
+sample broken
+refused trial_failed plugin add "$(from broken)" --yes
+is plugins.broken ""
+a ls >/dev/null
+
+next "a hanging plugin is refused; named in the config, it blocks nothing"
+sample hang
+config "[plugins]
+trial_timeout_s = 5"
+refused trial_failed plugin add "$(from hang)" --yes
+has "$said" "did not finish loading"
+config "[plugins]
+paths = [\"$W/actl-hang\"]"
+before=$(date +%s)
+is plugins.hang.version 0.1.0
+[ $(($(date +%s) - before)) -lt 60 ] || fail "'actl plugin ls' imported the plugin"
+ACTL_SAFE=1 "$ACTL" ls >/dev/null
+a plugin disable hang >/dev/null
+a ls >/dev/null
+config ""
+
+next "a plugin whose prerequisite is missing is refused"
+sample needs
+refused missing_prereq plugin add "$(from needs)" --yes
+has "$said" homebox
+
+next "a plugin that extends another; the other cannot go alone"
+sample good
+sample extender
+a plugin add "$(from good)" --yes >/dev/null
+a plugin add "$(from extender)" --yes >/dev/null
+has "$(a good hello alice)" "greetings from extender, alice"
+refused dependants plugin disable good
+has "$said" extender
+a plugin disable good --cascade >/dev/null
+is plugins.good.state disabled
+is plugins.extender.state disabled
+a plugin remove extender --yes >/dev/null
+
+next "an update that asks for a Python package, from a local wheel"
+helper wheel "$W/wheels"
+a plugin enable good >/dev/null
+edit "$W/actl-good/plugin.toml" 's/version = "0.1.0"/version = "0.2.0"/; s/dependencies = \[\]/dependencies = ["demo-wheel==1.0"]/'
+commit "$W/actl-good" "good 0.2.0"
+git -C "$W/actl-good" push -q "$W/remotes/good.git" main
+status=0
+said=$(a plugin update good --yes 2>&1) || status=$?
+if [ "$status" = 0 ]; then
+  has "$(a good hello alice)" "the wheel says lamp"
+else
+  has "$said" "install uv or pip"
+  say "skipped: actl has neither uv nor pip to install a package with"
+fi
+a plugin remove good --yes >/dev/null
+
+next "a plugin that ends the server: safe mode, and the way out"
+a plugin new crash "$W/actl-crash" >/dev/null
+a plugin add "$W/actl-crash" --yes >/dev/null
+restart
+is plugins.crash.state ok
+printf '\nimport os\n\nos._exit(9)\n' >>"$W/actl-crash/src/actl_crash/__init__.py"
+refused trial_failed web restart
+has "$said" "plugin crash stopped the process"
+kill -0 "$server" 2>/dev/null || fail "a refused restart stopped the server"
+if a web restart --no-trial >/dev/null 2>&1; then fail "the server survived the plugin"; fi
+wait "$server" 2>/dev/null || true
+server=""
+start_server
+is safe True
+look "" safe
+a plugin disable crash >/dev/null
+restart
+is safe False
+
+next "doctor, and the server stops"
+a doctor --json >/dev/null || fail "'actl doctor' reports a failure"
+kill -TERM "$server"
+wait "$server" || fail "the server exited with $?"
+server=""
+[ ! -e "$ACTL_HOME/state/web.json" ] || fail "web.json is left behind"
+say "what it wrote is in $ACTL_HOME"
+say "OK"

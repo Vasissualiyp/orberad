@@ -1,0 +1,201 @@
+/* Settings and the keyboard map. */
+.settings,
+.keymap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s5);
+  max-width: var(--sheet-wide);
+  margin: 0 auto;
+}
+
+.setting-part {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--s4);
+  padding: var(--s4);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--surface);
+}
+
+.setting-part h2 {
+  font-size: var(--t-lg);
+  line-height: var(--lh-lg);
+}
+
+.setting-part h2 + p {
+  margin-top: calc(-1 * var(--s3));
+  font-size: var(--t-xs);
+}
+
+.setting-part fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+}
+
+.setting-part .field-name {
+  color: var(--muted);
+  font-size: var(--t-sm);
+}
+
+.setting-part select {
+  min-height: var(--hit);
+  border: 1px solid var(--border-control);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+
+.setting-part .seg {
+  flex-wrap: wrap;
+  align-self: flex-start;
+}
+
+/* a long choice wraps: each part keeps its own left edge, one pixel over its neighbour's */
+.setting-part .seg label + label {
+  margin-left: -1px;
+}
+
+.setting-part .seg label + label span {
+  border-left: 1px solid var(--border-control);
+}
+
+/* a locked choice: its radios stay out of sight, and it looks locked */
+.setting-part .seg input:disabled {
+  opacity: 0;
+  cursor: default;
+}
+
+.setting-part .seg input:disabled + span {
+  opacity: 0.7;
+}
+
+.setting-part .seg span {
+  align-items: center;
+  min-height: var(--hit);
+  padding: 0 var(--s3);
+}
+
+.setting-part textarea.mono {
+  font-family: var(--font-mono);
+}
+
+.setting-part .btn {
+  align-self: flex-start;
+}
+
+.setting-switch .switch {
+  appearance: none;
+  position: relative;
+  align-self: flex-start;
+  width: 40px;
+  height: 24px;
+  margin: 0;
+  border: 1px solid var(--border-control);
+  border-radius: var(--r-full);
+  background: var(--surface-2);
+  cursor: pointer;
+}
+
+.setting-switch .switch::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: var(--r-full);
+  background: var(--muted);
+  transition: transform var(--dur) var(--ease);
+}
+
+.setting-switch .switch:checked {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+.setting-switch .switch:checked::after {
+  background: var(--on-accent);
+  transform: translateX(16px);
+}
+
+.setting-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+@media (min-width: 900px) {
+  .setting-part {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--s5);
+  }
+
+  /* short fields take one column; headings and long ones take the row */
+  .setting-part > :not(.setting-switch, .setting-number, .setting-select, .setting-segmented) {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 719px) {
+  .setting-actions .btn {
+    align-self: stretch;
+    flex: 1;
+    min-height: var(--hit-lg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .setting-switch .switch::after {
+    transition: none;
+  }
+}
+
+.keymap-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.keymap-table caption {
+  padding-bottom: var(--s2);
+  font-weight: 600;
+  text-align: left;
+}
+
+.keymap-table th,
+.keymap-table td {
+  padding: var(--s1) var(--s2);
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+.keymap-table th {
+  color: var(--muted);
+  font-size: var(--t-xs);
+  font-weight: 600;
+}
+
+.keymap-table th:nth-child(3) {
+  width: 24%;
+}
+
+.keymap-table kbd {
+  display: inline-block;
+  min-width: 1.6em;
+  margin: 0 var(--s1) var(--s1) 0;
+  padding: 0 var(--s1);
+  border: 1px solid var(--border-control);
+  border-radius: var(--r-sm);
+  text-align: center;
+}
+
+.keymap-clash {
+  color: var(--danger);
+}

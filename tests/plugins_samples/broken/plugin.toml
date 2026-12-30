@@ -1,0 +1,15 @@
+manifest = 1
+id = "broken"
+name = "Broken"
+version = "0.1.0"
+description = "Raises while it is imported."
+license = "AGPL-3.0-or-later"
+
+[requires]
+core = ">=1,<2"
+
+[python]
+dependencies = []
+
+[entry]
+python = "actl_broken:contributor"

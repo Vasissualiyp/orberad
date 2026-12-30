@@ -1,0 +1,36 @@
+// The page of {{name}}: it shows what its route answers.
+
+export function register(sdk) {
+  sdk.points.contribute('core.pages', {
+    id: '{{id}}',
+    title: '{{name}}',
+    icon: 'grid',
+    section: 'other',
+    route: '/app/{{id}}',
+    load: async () => view,
+  });
+}
+
+function view(el, _state, api) {
+  const { sdk } = api;
+  const line = el.ownerDocument.createElement('p');
+  line.setAttribute('data-testid', '{{id}}-hello');
+  el.append(line);
+  let gone = false;
+  sdk.api.get('/api/x/{{id}}/hello').then(
+    (answer) => {
+      if (!gone) sdk.ui.text(line, answer.hello);
+    },
+    () => {
+      if (!gone) sdk.ui.text(line, '{{name}} did not answer.');
+    },
+  );
+  return {
+    update() {},
+    focus() {},
+    destroy() {
+      gone = true;
+      line.remove();
+    },
+  };
+}

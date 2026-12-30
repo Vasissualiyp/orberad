@@ -1,0 +1,15 @@
+manifest = 1
+id = "exits"
+name = "Exits"
+version = "0.1.0"
+description = "Ends the process while it is imported."
+license = "AGPL-3.0-or-later"
+
+[requires]
+core = ">=1,<2"
+
+[python]
+dependencies = []
+
+[entry]
+python = "actl_exits:contributor"

@@ -1,0 +1,342 @@
+/* The Agents page and its list. */
+.agents-page {
+  flex-direction: row;
+}
+
+.pane {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.pane-list {
+  flex: none;
+  width: var(--col);
+  border-right: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.pane:not(.pane-list) {
+  flex: 1;
+}
+
+.list {
+  height: 100%;
+  container: list / inline-size;
+}
+
+.list-count {
+  color: var(--muted);
+  font-size: var(--t-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.list-select[aria-pressed='true'],
+.icon-choice [aria-pressed='true'] {
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  color: var(--accent);
+}
+
+.list-filter,
+.inbox-filter {
+  flex: none;
+}
+
+/* a phone filters in the sheet behind the ribbon's Filter; a pill shows what is set */
+@media (max-width: 719px) {
+  .list-filter,
+  .inbox-filter {
+    display: none;
+  }
+}
+
+/* order and fold, as icons in the header */
+.list-tools {
+  display: flex;
+  gap: var(--s1);
+  margin-left: auto;
+}
+
+.icon-choice {
+  display: flex;
+}
+
+/* a narrow list shows the current choice only; pressing it goes on to the next */
+@container list (max-width: 340px) {
+  .icon-choice [aria-pressed='false'] {
+    display: none;
+  }
+}
+
+@media (max-width: 719px) {
+  .icon-choice [aria-pressed='false'] {
+    display: none;
+  }
+}
+
+.list > .scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-anchor: none;
+  overscroll-behavior: contain;
+}
+
+.list-foot {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--s3);
+  padding: var(--s1) var(--s3);
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: var(--t-sm);
+}
+
+/* Group sections: a header that stays while its cards scroll under it. */
+.sec {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: stretch;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-2);
+  box-shadow: inset 3px 0 0 var(--g, transparent);
+}
+
+.sec-head {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--s2);
+  min-width: 0;
+  min-height: 32px;
+  padding: 0 var(--s3) 0 var(--s2);
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: 600 var(--t-sm) / var(--lh-sm) var(--font-ui);
+  text-align: left;
+  cursor: pointer;
+}
+
+.sec-head:focus-visible {
+  outline-offset: -2px;
+}
+
+.sec-mark {
+  display: inline-flex;
+  color: var(--muted);
+}
+
+.sec-swatch {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--g);
+}
+
+.sec-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sec-needs {
+  padding: 0 6px;
+  border-radius: var(--r-full);
+  background: color-mix(in srgb, var(--w-needs_permission) 14%, transparent);
+  color: color-mix(in srgb, var(--w-needs_permission) 85%, var(--text));
+  font-size: var(--t-xs);
+  line-height: var(--lh-xs);
+}
+
+.sec-total {
+  color: var(--muted);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.sec-tools:empty {
+  display: none;
+}
+
+.list-line {
+  display: flex;
+  justify-content: center;
+  border-bottom: 1px solid var(--border);
+}
+
+.list-rest {
+  width: 100%;
+  min-height: var(--hit);
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font: var(--t-sm) / var(--lh-sm) var(--font-ui);
+  cursor: pointer;
+}
+
+.list-hidden {
+  margin: var(--s2);
+  cursor: pointer;
+}
+
+.list-ghost {
+  height: var(--row);
+  border-bottom: 1px solid var(--border);
+  background: linear-gradient(var(--surface-2), var(--surface-2)) no-repeat var(--s3) 50% / 60% 14px;
+}
+
+/* The bar of a selection. */
+.bulkbar {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s1) var(--s2);
+  padding: var(--s2) var(--s3) calc(var(--s2) + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--border-control);
+  background: var(--surface);
+}
+
+.bulk-count {
+  margin-right: auto;
+  font-size: var(--t-sm);
+  font-weight: 600;
+}
+
+.bulk-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+  width: 100%;
+}
+
+.bulk-cancel {
+  order: 0;
+}
+
+/* The buttons behind a card that was swiped aside. */
+.tray {
+  position: absolute;
+  inset: 0 0 0 auto;
+  display: flex;
+  width: 216px;
+}
+
+.tray-btn {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  border: 0;
+  border-left: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  font: var(--t-xs) / var(--lh-xs) var(--font-ui);
+  cursor: pointer;
+}
+
+.tray-btn:disabled {
+  color: var(--muted);
+  opacity: 0.45;
+}
+
+.ptr {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: var(--t-xs);
+}
+
+/* The sheets of what cannot be taken back. */
+.kill-facts {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--s1) var(--s3);
+  margin: 0;
+  font-size: var(--t-sm);
+  overflow-wrap: anywhere;
+}
+
+.kill-facts dt {
+  color: var(--muted);
+}
+
+.kill-facts dd {
+  margin: 0;
+}
+
+.kill-why {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--t-sm);
+}
+
+.kill-why:empty {
+  display: none;
+}
+
+.rename-auto {
+  margin-right: auto;
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s3);
+  padding: var(--s6) var(--s4);
+  color: var(--muted);
+  text-align: center;
+}
+
+.copy-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s2);
+  max-width: 100%;
+}
+
+.copy-line code {
+  max-width: 100%;
+  padding: var(--s2) var(--s3);
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: var(--t-code);
+  line-height: var(--lh-code);
+  overflow-wrap: anywhere;
+}
+
+/* A phone shows one of the two at a time. Both stay laid out, so the list keeps its place. */
+@media (max-width: 719px) {
+  .agents-page > .pane {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    border: 0;
+  }
+
+  .agents-page[data-view='list'] > .pane:not(.pane-list),
+  .agents-page[data-view='chat'] > .pane-list {
+    visibility: hidden;
+  }
+
+  .pane-list .pane-head h1 {
+    font-size: var(--t-xl);
+    line-height: var(--lh-xl);
+  }
+}

@@ -1,0 +1,145 @@
+/* The steps of setting a password, shown on the login page (setup) and in dialogs. */
+.sheet-form,
+.recovery {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+}
+
+.sheet-form .field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1);
+}
+
+.sheet-form .field label {
+  font-size: var(--t-sm);
+  font-weight: 600;
+}
+
+.sheet-form input:not([type='checkbox']) {
+  min-height: 44px;
+  font-size: 1rem;
+}
+
+.sheet-form .btn,
+.recovery .btn {
+  min-height: 44px;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  min-height: var(--hit);
+  cursor: pointer;
+}
+
+.check input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.hint {
+  color: var(--muted);
+  font-size: var(--t-sm);
+  line-height: var(--lh-sm);
+}
+
+.form-error {
+  color: var(--w-error);
+  font-size: var(--t-sm);
+  line-height: var(--lh-sm);
+}
+
+.form-error:empty {
+  display: none;
+}
+
+/* a white quiet zone in both themes, or cameras cannot read it */
+.qr {
+  align-self: center;
+  width: 200px;
+  height: 200px;
+  padding: var(--s2);
+  border-radius: var(--r-sm);
+  background: #fff;
+}
+
+.secret {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+  padding: var(--s2) var(--s2) var(--s2) var(--s3);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+}
+
+.secret code {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.secret .btn {
+  flex: none;
+}
+
+.recovery h3 {
+  margin: 0;
+  font-size: var(--t-md);
+}
+
+.recovery-codes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s2) var(--s3);
+  margin: 0;
+  padding: var(--s3);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+  font-family: var(--font-mono);
+  font-size: var(--t-md);
+  list-style: none;
+  text-align: center;
+}
+
+.row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+}
+
+.row-actions > * {
+  flex: 1;
+}
+
+.sheet-form input.code-input:not([type='checkbox']) {
+  font-family: var(--font-mono);
+  font-size: var(--t-xl);
+  letter-spacing: 0.12em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.or {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  margin: var(--s4) 0;
+  color: var(--muted);
+  font-size: var(--t-sm);
+}
+
+.or::before,
+.or::after {
+  content: '';
+  flex: 1;
+  border-top: 1px solid var(--border);
+}

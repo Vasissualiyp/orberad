@@ -1,0 +1,16 @@
+{
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": true,
+    "noEmit": true,
+    "strict": false,
+    "target": "ES2022",
+    "module": "ES2022",
+    "moduleResolution": "bundler",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "skipLibCheck": true,
+    "baseUrl": ".",
+    "paths": { "@actl/sdk": ["src/agentctl_core/web/static/sdk/index.js"] }
+  },
+  "include": ["src/agentctl_core/**/static/**/*.js", "tests/js/**/*.mjs"]
+}

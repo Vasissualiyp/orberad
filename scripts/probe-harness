@@ -1,0 +1,216 @@
+#!/usr/bin/env python3
+"""Check by hand that a real harness still works with this program.
+
+Starts a real agent, which uses the account's allowance, so it is never run by CI or by a test and
+has no default harness. It works in fresh temporary directories, which it leaves behind, and only
+hashes the settings files of the kind it probes to see that they did not change (not
+~/.claude.json, which every running Claude rewrites). A person runs it from their own terminal:
+inside a coding agent it starts nothing and exits 2.
+
+    scripts/probe-harness KIND [KIND...] [--model KIND=MODEL] [--env K=V] [--timeout 120] [--yes]
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+LABELS = {"claude": "Claude Code", "codex": "Codex", "opencode": "opencode"}
+# The files of each harness that the probe must leave alone. Claude Code's own state file,
+# ~/.claude.json, is left out on purpose: every running Claude rewrites it.
+GLOBAL_FILES = {
+    "claude": ("~/.claude/settings.json",),
+    "codex": ("~/.codex/config.toml", "~/.codex/hooks.json"),
+    "opencode": ("~/.config/opencode/opencode.json", "~/.config/opencode/opencode.jsonc"),
+}
+COLUMNS = ("kind", "version", "hooks", "session", "transcript", "done in", "global files unchanged")
+TRANSCRIPT = """
+import json, sys
+from agentctl_core import agents
+from agentctl_core.harness import registry
+rec = agents.get(sys.argv[1])
+page = registry.get(rec.kind).transcript(rec)
+print(json.dumps({"session": bool(rec.session_id), "source": page.source,
+                  "assistant": any(t.role == "assistant" for t in page.turns)}))
+"""
+
+
+ATTACH = """
+import sys
+from agentctl_core import agents
+rec = agents.get(sys.argv[1])
+print(f"answer it in its terminal: tmux -S {rec.tmux.socket} attach -t {rec.tmux.session}")
+"""
+
+
+class Failed(Exception):
+    pass
+
+
+def stats(kind: str) -> dict[str, str | None]:
+    """The content hash of each global file of this kind (not its mtime), None if it is absent."""
+    found: dict[str, str | None] = {}
+    for name in GLOBAL_FILES[kind]:
+        try:
+            found[name] = hashlib.sha256(Path(name).expanduser().read_bytes()).hexdigest()
+        except OSError:
+            found[name] = None
+    return found
+
+
+def changed(before: dict[str, str | None], after: dict[str, str | None]) -> list[str]:
+    """The names, never the content, of the files that differ."""
+    return [name for name in before if before[name] != after.get(name)]
+
+
+def inside_agent() -> bool:
+    """Whether this script runs under a coding agent, which the kill rail would then refuse."""
+    sys.path.insert(0, str(ROOT / "src"))
+    from agentctl_core.agents import rails
+
+    return rails.inside_agent({}) is not None
+
+
+class Instance:
+    """One temporary ACTL_HOME and project directory, and the `actl` that uses them."""
+
+    def __init__(self, extra_env: list[str]) -> None:
+        base = Path(tempfile.mkdtemp(prefix="actl-probe-"))
+        self.project = base / "project"
+        self.project.mkdir()
+        config = base / "actl" / "config" / "config.toml"
+        config.parent.mkdir(parents=True)
+        pairs = [item.partition("=") for item in extra_env]
+        lines = [f"{json.dumps(key)} = {json.dumps(value)}" for key, _, value in pairs]
+        config.write_text("\n".join(["[agents.env]", *lines, ""]))
+        venv = ROOT / ".venv" / "bin" / "python"
+        self.python = str(venv) if venv.exists() else sys.executable
+        kept = {k: v for k, v in os.environ.items() if not k.startswith(("ACTL_", "TMUX"))}
+        self.env = {**kept, "ACTL_HOME": str(base / "actl"), "PYTHONPATH": str(ROOT / "src")}
+
+    def run(self, *args: str) -> str:
+        done = subprocess.run(
+            [self.python, *args],
+            env=self.env,
+            cwd=self.project,
+            capture_output=True,
+            text=True,
+            timeout=60,
+            check=False,
+        )
+        if done.returncode:
+            raise Failed(done.stderr.strip()[-500:] or f"exit {done.returncode}")
+        return done.stdout
+
+    def actl(self, *args: str) -> dict:
+        return json.loads(self.run("-m", "agentctl_core", "--json", *args))
+
+    def wait_done(self, ref: str, timeout: float, after: str = "") -> dict:
+        """The card once it is done with a state newer than `after`."""
+        deadline = time.monotonic() + timeout
+        told = False
+        while time.monotonic() < deadline:
+            cards = self.actl("ls", "-a")["cards"]
+            card = next((c for c in cards if c["ref"] == ref), None)
+            if card is None or card["state"] in ("dead", "error", "limited"):
+                raise Failed(f"agent is {card['state'] if card else 'gone'}")
+            if card["state"] == "done" and card["state_since"] != after:
+                return card
+            if card["state"] in ("waiting_input", "needs_permission") and not told:
+                told = True
+                print(f"the agent asks: {card.get('attention')}")
+                print(self.run("-c", ATTACH, ref).strip(), flush=True)
+            time.sleep(1)
+        raise Failed(f"not done within {timeout:.0f} s")
+
+
+def probe(kind: str, args: argparse.Namespace) -> dict[str, str]:
+    row = dict.fromkeys(COLUMNS, "FAIL")
+    row["kind"] = kind
+    binary = shutil.which(kind)
+    if binary is None:
+        print(f"{kind}: not installed")
+        return row
+    version = subprocess.run(
+        [binary, "--version"], capture_output=True, text=True, timeout=60, check=False
+    )
+    row["version"] = (version.stdout.strip().splitlines() or ["FAIL"])[0]
+    before = stats(kind)
+    instance = Instance(args.env)
+    ref = ""
+    try:
+        model = dict(item.partition("=")[::2] for item in args.model).get(kind)
+        chosen = ["--model", model] if model else []
+        started = time.monotonic()
+        new = ["new", "-k", kind, "-C", str(instance.project), *chosen]
+        ref = instance.actl(*new, "Reply with the single word ready.")["card"]["ref"]
+        card = instance.wait_done(ref, args.timeout)
+        row["hooks"] = "ok"
+        row["done in"] = f"{time.monotonic() - started:.0f} s"
+        read = json.loads(instance.run("-c", TRANSCRIPT, ref))
+        row["session"] = "ok" if read["session"] else "FAIL"
+        if read["assistant"] and read["source"] != "screen":
+            row["transcript"] = "ok"
+        instance.actl("send", ref, "Reply with the single word again.")
+        instance.wait_done(ref, args.timeout, after=card["state_since"])
+    except (Failed, ValueError, KeyError, subprocess.TimeoutExpired) as error:
+        print(f"{kind}: {error}")
+        row["hooks"] = "FAIL"
+    finally:
+        if ref:
+            try:
+                instance.actl("kill", ref, "--yes")
+            except (Failed, ValueError, subprocess.TimeoutExpired) as error:
+                print(f"{kind}: the agent was not killed: {error}")
+                row["hooks"] = "FAIL"
+    moved = changed(before, stats(kind))
+    row["global files unchanged"] = "FAIL" if moved else "ok"
+    if moved:
+        print(f"{kind}: global files changed: {', '.join(moved)}")
+    return row
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(prog="probe-harness", description=__doc__.splitlines()[0])
+    parser.add_argument("kinds", nargs="+", metavar="KIND", choices=sorted(LABELS))
+    parser.add_argument("--model", action="append", default=[], metavar="KIND=MODEL")
+    parser.add_argument("--env", action="append", default=[], metavar="K=V", help="for the agent")
+    parser.add_argument("--timeout", type=float, default=120, help="seconds per turn")
+    parser.add_argument("--yes", action="store_true", help="do not ask before starting")
+    args = parser.parse_args()
+    for kind in args.kinds:
+        label = LABELS[kind]
+        print(f"This starts a real {label} session and uses your account's allowance.", flush=True)
+    if not args.yes and not sys.stdin.isatty():
+        print("refusing without --yes: there is no terminal to ask on", file=sys.stderr)
+        return 2
+    if inside_agent():
+        print(
+            "this runs inside a coding agent, whose `kill` is refused, so the test agent would stay"
+            " running: a person has to run it from their own terminal. Nothing was started.",
+            file=sys.stderr,
+        )
+        return 2
+    wanted = [k for k in args.kinds if args.yes or input(f"Start {k}? [y/N] ").lower() == "y"]
+    if not wanted:
+        return 2
+    rows = [probe(kind, args) for kind in wanted]
+    table = [dict(zip(COLUMNS, COLUMNS, strict=True)), *rows]
+    widths = [max(len(row[name]) for row in table) for name in COLUMNS]
+    for row in table:
+        cells = (row[name].ljust(width) for name, width in zip(COLUMNS, widths, strict=True))
+        print(" | ".join(cells).rstrip())
+    return 1 if any("FAIL" in row.values() for row in rows) else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

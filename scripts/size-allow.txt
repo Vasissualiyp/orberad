@@ -1,0 +1,2 @@
+# Items allowed above the hard size limit: "<path> <max lines>" or "<path>::<function> <max lines>".
+# This list may only shrink. scripts/size_check.py fails on an entry that is no longer needed.

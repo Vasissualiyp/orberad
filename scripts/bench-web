@@ -1,0 +1,259 @@
+#!/usr/bin/env python3
+"""How big and how fast the web app is, measured on fixture servers of its own.
+
+    scripts/bench-web [--budget] [--only NAME[,NAME]] [--json] [--keep]
+
+Prints each measure beside its budget; with --budget it exits 1 when one is over (or could not be
+taken). The timings need a quiet machine. Run inside the development environment.
+"""
+
+from __future__ import annotations
+
+import argparse
+import gzip
+import json
+import os
+import re
+import shutil
+import sys
+import tempfile
+from collections.abc import Iterator
+from contextlib import contextmanager
+from pathlib import Path
+from typing import Any
+
+ROOT = Path(__file__).resolve().parent.parent
+if (venv := ROOT / ".venv" / "bin" / "python").exists() and sys.prefix != str(ROOT / ".venv"):
+    os.execv(venv, [str(venv), __file__, *sys.argv[1:]])
+
+from agentctl_core.testing import browser, web  # noqa: E402
+from agentctl_core.web.fixture import agent_refs  # noqa: E402
+
+KB = 1024
+# name -> (what, budget, unit)
+MEASURES: dict[str, tuple[str, float, str]] = {
+    "shell": ("shell modules, styles and icons, gzip", 120, "KB"),
+    "payload": ("fleet of about 50 agents, gzip", 30, "KB"),
+    "delta": ("event of one changed agent", 2, "KB"),
+    "transcript": ("40 turns of a long conversation, gzip", 64, "KB"),
+    "warm": ("first useful paint, shell cached, cellular", 1.5, "s"),
+    "cold": ("first useful paint, empty cache, cellular", 3, "s"),
+    "repeat": ("requests that reach the server on a reload", 3, ""),
+    "graph": ("graph of 200 agents, switch to all drawn", 1.5, "s"),
+    "zoom": ("30 wheel steps at 200 agents", 1.6, "s"),
+}
+# 150 ms away, 4 Mbit/s down, 1.5 Mbit/s up
+CELLULAR = {
+    "offline": False,
+    "latency": 150,
+    "downloadThroughput": 4_000_000 / 8,
+    "uploadThroughput": 1_500_000 / 8,
+}
+LONG_TASK_MS = 200
+_LONG_TASKS = """window.__long = [];
+new PerformanceObserver((list) => {
+  for (const entry of list.getEntries()) window.__long.push(entry.duration);
+}).observe({entryTypes: ['longtask']});"""
+_FIRST_USEFUL = "() => performance.getEntriesByName('first-useful')[0]?.startTime"
+_NEXT_FRAME = "() => new Promise(done => requestAnimationFrame(() => setTimeout(done, 0)))"
+
+
+def size(data: bytes) -> float:
+    return len(gzip.compress(data, 9)) / KB
+
+
+@contextmanager
+def served(work: Path, crowd: int) -> Iterator[Any]:
+    """A fixture server with `crowd` extra agents, its home inside `work`."""
+    env = {"ACTL_HOME": str(work / f"home-{crowd}"), "ACTL_HOST_NAME": "box1"}
+    args = ("--fixture", "--seed", "0", "--clock", "manual", "--crowd", str(crowd))
+    with web.ServerProcess(*args, env=env) as server:
+        yield server
+
+
+def shell_size(session: Any) -> float:
+    """Everything the page of the app names: its modules, scripts, styles and icons."""
+    page = session.get("/app/agents").body.decode()
+    # the shell's own: the modules preloaded for the first screen (`data-first`) are not
+    tags = re.findall(r"<(?:link|script)[^>]*>", page)
+    found = (
+        re.search(r'(?:href|src)="(/static/[^"]+)"', tag) for tag in tags if "data-first" not in tag
+    )
+    linked = {match[1] for match in found if match}
+    build = next(url for url in linked if url.startswith("/static/b/")).split("/")[3]
+    linked.add(f"/static/b/{build}/icons.svg")
+    total = 0.0
+    for url in linked:
+        reply = session.get(url)
+        assert reply.status == 200, (url, reply.status)
+        total += size(reply.body)
+    return total
+
+
+def delta_size(session: Any) -> float:
+    """The bytes of one state change: the answer's arrival, after a message to a quiet agent."""
+    stream = session.stream("/api/events?tab=bench")
+
+    def fleet_frame() -> bytes:
+        lines = b""
+        while (line := stream.readline()) != b"":
+            if line != b"\n":
+                lines += line
+            elif b"event: fleet" in lines:
+                return lines
+            else:
+                lines = b""
+        raise AssertionError("the stream ended")
+
+    try:
+        fleet_frame()
+        ref = agent_refs()["marked"]
+        assert session.post(f"/api/agents/{ref}/send", {"text": "hello"}).status == 200
+        fleet_frame()  # the message itself, which also moves the counts of groups and machines
+        assert session.post("/api/x/fixture/step", {"seconds": 3}).status == 200
+        return len(fleet_frame()) / KB
+    finally:
+        stream.connection.close()
+
+
+def open_app(server: Any, page: Any) -> None:
+    """Paired, on the list, which this device has chosen."""
+    page.add_init_script("localStorage.setItem('actl.view', JSON.stringify('list'))")
+    browser.paired_page(server, page)
+    page.locator(".card").first.wait_for()
+
+
+def load_times(server: Any) -> dict[str, float]:
+    with browser.browser_page("chromium") as page:
+        open_app(server, page)
+        cdp = page.context.new_cdp_session(page)
+        cdp.send("Network.enable")
+        cdp.send("Network.clearBrowserCache")
+        cdp.send("Network.emulateNetworkConditions", CELLULAR)
+        found = {}
+        for name in ("cold", "warm"):
+            page.goto(server.url + "app/agents")
+            found[name] = page.wait_for_function(_FIRST_USEFUL).json_value() / 1000
+        return found
+
+
+def repeat_requests(server: Any) -> float:
+    with browser.browser_page("chromium") as page:
+        open_app(server, page)
+        page.wait_for_timeout(500)
+        cdp = page.context.new_cdp_session(page)
+        cdp.send("Network.enable")
+        cached: set[str] = set()
+        answered: dict[str, str] = {}
+
+        def response(event: dict[str, Any]) -> None:
+            found = event["response"]
+            if not (found.get("fromDiskCache") or found.get("fromPrefetchCache")):
+                answered[event["requestId"]] = found["url"]
+
+        cdp.on("Network.requestServedFromCache", lambda e: cached.add(e["requestId"]))
+        cdp.on("Network.responseReceived", response)
+        page.reload()
+        page.locator(".card").first.wait_for()
+        page.wait_for_timeout(1500)
+        return len([1 for ident, url in answered.items() if ident not in cached and "http" in url])
+
+
+def graph_times(server: Any) -> dict[str, float | None]:
+    """None where there is no graph view to measure."""
+    with browser.browser_page("chromium") as page:
+        page.add_init_script(_LONG_TASKS)
+        open_app(server, page)
+        start = page.evaluate("() => performance.now()")
+        page.keyboard.press("g")
+        page.keyboard.press("v")
+        try:
+            page.wait_for_function(
+                "() => document.querySelectorAll('.graph-svg [data-ref]').length >= 180",
+                timeout=10_000,
+            )
+        except Exception:  # playwright's timeout: no view, or not all of it
+            return {"graph": None, "zoom": None}
+        graph = (page.evaluate("() => performance.now()") - start) / 1000
+        box = page.locator(".graph-svg").bounding_box()
+        page.mouse.move(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
+        page.evaluate("() => (window.__long.length = 0)")
+        start = page.evaluate("() => performance.now()")
+        for step in range(30):
+            page.mouse.wheel(0, -100 if step % 2 else 100)
+        page.evaluate(_NEXT_FRAME)
+        zoom = (page.evaluate("() => performance.now()") - start) / 1000
+        if page.evaluate(f"() => window.__long.some(ms => ms > {LONG_TASK_MS})"):
+            print(f"zoom: a task took over {LONG_TASK_MS} ms", file=sys.stderr)
+            zoom = max(zoom, MEASURES["zoom"][1] + 0.001)  # over, whatever the total
+        return {"graph": graph, "zoom": zoom}
+
+
+def measure(work: Path, wanted: list[str]) -> dict[str, float | None]:
+    found: dict[str, float | None] = {}
+    if set(wanted) - {"graph", "zoom"}:
+        with served(work, 34) as server:
+            session = web.pair(server.url, server.pair_link)
+
+            def link() -> Any:
+                made = session.post("/api/pair", {"via": "click", "name": "bench"}).json()
+                server.pair_link = made["link"]
+                return server
+
+            if "shell" in wanted:
+                found["shell"] = shell_size(session)
+            if "payload" in wanted:
+                found["payload"] = size(session.get("/api/fleet").body)
+            if "transcript" in wanted:
+                ref = agent_refs()["long"]
+                reply = session.get(f"/api/agents/{ref}/transcript?limit=40")
+                assert reply.status == 200, reply.status
+                found["transcript"] = size(reply.body)
+            if "delta" in wanted:
+                found["delta"] = delta_size(session)
+            if {"warm", "cold"} & set(wanted):
+                found.update(load_times(link()))
+            if "repeat" in wanted:
+                found["repeat"] = repeat_requests(link())
+    if {"graph", "zoom"} & set(wanted):
+        with served(work, 180) as server:
+            found.update(graph_times(server))
+    return {name: found[name] for name in wanted}
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__.partition("\n")[0])
+    parser.add_argument("--budget", action="store_true", help="exit 1 when a measure is over")
+    parser.add_argument("--only", action="append", help=f"of: {', '.join(MEASURES)}")
+    parser.add_argument("--json", action="store_true")
+    parser.add_argument(
+        "--keep", action="store_true", help="keep and print the temporary directory"
+    )
+    args = parser.parse_args()
+    wanted = [n for given in args.only or [",".join(MEASURES)] for n in given.split(",")]
+    if unknown := [name for name in wanted if name not in MEASURES]:
+        parser.error(f"unknown measure: {', '.join(unknown)}")
+
+    work = Path(tempfile.mkdtemp(prefix="actl-bench-"))
+    try:
+        found = measure(work, wanted)
+    finally:
+        if args.keep:
+            print(f"kept: {work}", file=sys.stderr)
+        else:
+            shutil.rmtree(work)
+    over = [n for n, value in found.items() if value is None or value > MEASURES[n][1]]
+    if args.json:
+        rows = {n: {"value": v, "budget": MEASURES[n][1]} for n, v in found.items()}
+        print(json.dumps({"measures": rows, "over": over}))
+    else:
+        for name, value in found.items():
+            what, budget, unit = MEASURES[name]
+            shown = "not measured" if value is None else f"{value:.2f} {unit}"
+            verdict = "OVER" if name in over else "ok"
+            print(f"{name:<11}{what:<46}{shown:>13}  <= {budget:g} {unit:<3}{verdict}")
+    return 1 if args.budget and over else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,106 @@
+/* Dragging in the graph. Loaded with its pointer handling. */
+
+.graph-svg.drop-over {
+  outline: none;
+}
+
+.graph-svg .gc[data-drop] .disc {
+  stroke: var(--accent);
+  stroke-width: 3px;
+  fill-opacity: 0.22;
+}
+
+.graph-svg :is(.nd, .pj)[data-drop] .halo {
+  display: inline;
+  stroke: var(--accent);
+  stroke-width: 3px;
+}
+
+.graph-svg :is(.gc, .pj)[data-armed] :is(.disc, .core) {
+  stroke: var(--accent);
+  stroke-width: 4px;
+  animation: armed 0.6s ease-in-out 3 alternate;
+}
+
+@keyframes armed {
+  to {
+    stroke-width: 7px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .graph-svg :is(.gc, .pj)[data-armed] :is(.disc, .core) {
+    animation: none;
+  }
+}
+
+.graph-svg-ghost {
+  display: block;
+  overflow: visible;
+}
+
+.graph-svg-ghost text {
+  fill: var(--text);
+  text-anchor: middle;
+}
+
+.graph-svg-ghost :is(.name, .project-name) {
+  font-size: var(--name, 11px);
+}
+
+.graph-svg-ghost :is(.tucked .name, .circle-name.tucked) {
+  visibility: hidden;
+}
+
+.box-select {
+  position: absolute;
+  border: 1.5px solid var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  pointer-events: none;
+}
+
+.qzone {
+  --zone: var(--accent);
+  position: absolute;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  overflow: hidden;
+  padding: 4px;
+  border: 1.5px solid var(--zone);
+  border-radius: 12px;
+  background:
+    linear-gradient(
+      color-mix(in srgb, var(--zone) 22%, transparent),
+      color-mix(in srgb, var(--zone) 22%, transparent)
+    ),
+    var(--bg);
+  font-size: 13px;
+  line-height: 1.2;
+  text-align: center;
+  transition: transform 0.12s;
+}
+
+.qzone.danger {
+  --zone: var(--danger);
+}
+
+.qzone.drop-over {
+  background:
+    linear-gradient(
+      color-mix(in srgb, var(--zone) 45%, transparent),
+      color-mix(in srgb, var(--zone) 45%, transparent)
+    ),
+    var(--bg);
+  outline: none;
+  transform: scale(1.04);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .qzone {
+    transition: none;
+  }
+}

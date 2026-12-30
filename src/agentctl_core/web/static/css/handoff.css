@@ -1,0 +1,72 @@
+/* The sheets of handing off, duplicating and asking. */
+.handoff {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s4);
+}
+
+.handoff select {
+  width: 100%;
+  min-height: var(--hit);
+  padding: 0 var(--s2);
+  border: 1px solid var(--border-control);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  color: var(--text);
+  font: var(--t-md) / var(--lh-md) var(--font-ui);
+}
+
+.handoff h3 {
+  margin: 0;
+  font-size: var(--t-sm);
+  color: var(--muted);
+}
+
+.field-label {
+  color: var(--muted);
+  font-size: var(--t-sm);
+}
+
+.handoff .field[hidden] {
+  display: none;
+}
+
+.model-line,
+.handoff-line,
+.ask-presets {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2);
+}
+
+.model-value {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+
+.brief {
+  max-height: 16em;
+  margin: 0;
+  padding: var(--s3);
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+  font: var(--t-code) / var(--lh-code) var(--font-mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.warnings {
+  margin: 0;
+  color: var(--w-waiting_input);
+}
+
+.warnings:empty {
+  display: none;
+}
+
+.ask-presets .chip {
+  cursor: pointer;
+}
