@@ -1,5 +1,10 @@
 # Orberad
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/logo/logo-dark.svg">
+  <img src="docs/logo/logo-light.svg" width="360" alt="Orberad: a hand-drawn circle with a smaller circle and a green orb inside">
+</picture>
+
 Run your coding agents (Claude Code, Codex, opencode) in one place. Start them, see what each one is
 doing, answer and message them, from the command line, a web page or your phone.
 

@@ -9,7 +9,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 STATIC = Path(__file__).resolve().parent.parent / "src/orberad/web/static"
-SQUARE = "#2563d9"  # the favicon's own background
+SQUARE = "#f4ecdb"  # the favicon's own background
 # file, size, share of the square that the drawing takes (the rest is the safe zone)
 ICONS = (
     ("app-192.png", 192, 1.0),
