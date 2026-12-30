@@ -130,7 +130,7 @@ export function attachTouch(scroller, acts) {
     drag.dx = x - drag.x;
     drag.dy = y - drag.y;
     if (drag.axis === 'x' && drag.link) {
-      event.preventDefault();
+      if (event.cancelable) event.preventDefault(); // not once the page scrolls
       const dx = drag.dx > 0 && !acts.canDone(drag.ref) ? 0 : Math.max(-TRAY_PX, drag.dx);
       drag.link.parentElement.classList.toggle('swiping', dx > 0);
       slide(drag.link, dx);
