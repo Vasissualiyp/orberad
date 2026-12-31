@@ -130,7 +130,7 @@ def test_the_lines_of_the_audit_log(world) -> None:
 
 def test_a_new_agent_may_have_any_model_that_is_not_denied(world) -> None:
     http = world.session()
-    body = {"kind": "opencode", "cwd": "~/src/demo-project"}
+    body = {"kind": "opencode", "cwd": "~/src/demo-project", "via": "click"}
     assert http.post("/api/new", body | {"model": "my-own"}).json()["card"]["model"] == "my-own"
     assert code(http.post("/api/new", body | {"model": "open-1-pro"})) == "denied_model"
     assert code(http.post("/api/new", body | {"kind": "fake", "resume": "x"})) == "unsupported"
@@ -139,7 +139,7 @@ def test_a_new_agent_may_have_any_model_that_is_not_denied(world) -> None:
 def test_new_in_a_group(world) -> None:
     http = world.session()
     gid = http.get("/api/groups").json()["groups"][0]["id"]
-    body = {"kind": "claude", "cwd": "~/src/demo-project", "group": gid}
+    body = {"kind": "claude", "cwd": "~/src/demo-project", "group": gid, "via": "click"}
     assert http.post("/api/new", body).json()["card"]["group_id"] == gid
     assert http.post("/api/new", body | {"group": "g-none"}).status == 404
 

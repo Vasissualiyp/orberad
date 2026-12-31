@@ -61,6 +61,7 @@ export function attachTouch(scroller, acts) {
   let swallowUntil = 0;
   let lastPull = 0;
   let lastTouch = 0;
+  let spent = false; // the hold of this finger opened a menu, and no other has come down yet
 
   const slide = (link, dx) => {
     if (dx) link.style.setProperty('transform', `translateX(${dx}px)`);
@@ -115,11 +116,13 @@ export function attachTouch(scroller, acts) {
     drag = { x, y, dx: 0, dy: 0, link, ref, axis: null, top: scroller.scrollTop <= 0 };
     lock.start(x, y);
     if (!link) return;
-    long.start(x, y, () => {
+    const hold = () => {
       navigator.vibrate?.(12);
       swallowUntil = Date.now() + SWALLOW_MS;
+      spent = true;
       acts.menu(ref, { x, y });
-    });
+    };
+    long.start(x, y, hold, event.timeStamp);
   }
 
   function move(event) {
@@ -145,12 +148,12 @@ export function attachTouch(scroller, acts) {
     const held = drag;
     drag = null;
     lastTouch = Date.now();
-    const fired = long.end(); // stays true until the next hold starts
+    const done = event.type === 'touchend';
+    const fired = long.end(done ? event.timeStamp : undefined); // true until the next hold starts
     if (!held) return;
     // no click after a hold
     if (fired && held.link) return event.cancelable && event.preventDefault();
     spinner.hidden = true;
-    const done = event.type === 'touchend';
     if (held.axis === 'x' && held.link) {
       swallowUntil = Date.now() + SWALLOW_MS;
       const row = held.link.parentElement;
@@ -180,7 +183,23 @@ export function attachTouch(scroller, acts) {
     event.stopPropagation();
   };
 
+  // The menu may lie under the finger that opened it. Where the browser still makes a click of that
+  // finger (its end could not be cancelled), the click is no choice from the menu.
+  const ownClick = (event) => {
+    if (!spent || !event.detail) return; // a key's click has no `detail`
+    spent = false;
+    event.preventDefault();
+    event.stopPropagation();
+  };
+
+  const anyDown = (event) => {
+    spent = false;
+    if (!event.isPrimary) long.cancel(); // two fingers hold nothing, wherever the second one is
+  };
+
   const stops = [
+    on(window, 'pointerdown', anyDown, true),
+    on(window, 'click', ownClick, true),
     on(scroller, 'touchstart', start, { passive: true }),
     on(scroller, 'touchmove', move, { passive: false }),
     on(scroller, 'touchend', end),

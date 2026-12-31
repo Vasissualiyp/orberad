@@ -125,7 +125,7 @@ def routes() -> list[Route]:
         _post("/api/watch", "fleet:watch", "viewer", rate="watch", own_rate=True),
         _post("/api/continue", "fleet:continue_limited", rate="control"),
         *_agents(),
-        _post("/api/new", "new:start", rate="start", audit="agent.start"),
+        _post("/api/new", "new:start", human=True, rate="start", audit="agent.start"),
         _get("/api/new/choices", "new:choices", "owner"),
         _get("/api/new/complete", "new:complete", "owner"),
         _get("/api/models", "new:models"),

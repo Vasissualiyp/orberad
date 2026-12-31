@@ -1,6 +1,6 @@
 # Orberad interfaces
 
-Interface version **1.18**. This document is the contract between the parts of the base and between the base and its
+Interface version **1.19**. This document is the contract between the parts of the base and between the base and its
 plugins. Code blocks marked `# file: <path>` are normative declarations: the named file holds exactly these classes,
 fields, defaults and signatures (after `ruff format`). Prose under them is normative too.
 
@@ -2647,7 +2647,9 @@ core's own surfaces keep.
 
 `rails.started_by(actor)`: a surface `plugin:<id>` gives that; else an actor that names an agent gives `"agent"`
 (`"unknown"` when nobody can name it); else `cli` gives `"cli"` (not seen inside an agent, which proves no person); else
-`web` with `human` and a device gives `"person"`; anything else `"unknown"`. A start, handoff or duplicate that another
+`web` with `human` and a device gives `"person"`; anything else `"unknown"`. `human` is set by a route that asks for the
+mark of a click or a key: hand-off, duplicate, revive and, since 1.19, `POST /api/new` (before, a start from the New form
+was recorded `"unknown"`). A start, handoff or duplicate that another
 machine relays is `"agent"` or `"unknown"` when its actor names an agent, else always `"cli"`, also for a person's click or
 a plugin there: what this machine sees is the command line `orberad node call`, which any process can run with any request.
 So a plugin that starts an agent on another machine keeps the ref in its own store. The card of another machine's agent
@@ -4522,7 +4524,7 @@ data: {"snapshot":false,"upsert":[...],"remove":[],"rev":42,"hidden_count":0}
 
 | Event | Data | When |
 |---|---|---|
-| `hello` | `{"epoch", "interface": "1.18", "version", "license", "build", "device": {"id", "role"}, "server_time"}` | first frame of an opening sequence |
+| `hello` | `{"epoch", "interface": "1.19", "version", "license", "build", "device": {"id", "role"}, "server_time"}` | first frame of an opening sequence |
 | `fleet` | `{"snapshot": bool, "same"?: true, "upsert": [Card], "remove": [ref], "rev", "hidden_count", "groups"?: [GroupRow], "groups_changed"?: [GroupRow], "hosts"?: [HostRow], "hosts_changed"?: [HostRow], "projects"?: [Project], "projects_rev"?, "layout"?: {...}, "layout_rev"?, "x"?: {...}}` | snapshot; then deltas from `agent.*`, `group.changed`, `host.*` events and a 5 s reconcile poll. Without `all=1`, non-main cards are left out and a card that stops being main is sent in `remove`. A delta whose groups (hosts) keep their ids (names) and order sends only the changed rows as `groups_changed` (`hosts_changed`), to replace by id (name); otherwise the whole list |
 | `turns` | `{"agent": ref, "turns": [Turn], "cursor", "reset"?: true, "first"?, "truncated_before"?}`; the last two as in `TurnPage`, in opening and reset frames | watched agents: on open; then new or changed turns (polled every second and at once after `agent.changed`) |
 | `brief` | `{"agent": ref, "brief": Brief}` | planned |
@@ -4572,7 +4574,7 @@ or key also resolves). Errors: `{"error", "code", ...}` (4.3). Every non-GET nee
 | `GET /login/{provider}/callback` | public | query from the IdP | the login page | available |
 | `POST /login/{provider}/begin` | public, rate authfail, max_body 65536 | provider-defined | provider-defined (`attempt` + options for passkey, `{"redirect"}` for redirect providers) | available |
 | `POST /login/{provider}/verify` | public, rate authfail, max_body 65536 | provider-defined | `{"ok": true}` + session cookie (and the cleared signed-out marker); 403 `denied`, or `new_machine` (10.4; `confirm_machine` in the body as for pairing); 429 with `Retry-After` | available |
-| `GET /api/session` | viewer | | `{"device": Device, "role", "csrf", "instance", "version", "build", "interface": "1.18", "host", "public_url", "epoch", "read_only": bool, "features": {name: bool}, "license": "AGPL-3.0-or-later", "source": url or null, "about": {"licence": "/about/licence", "source": "/about/source.tar.gz"}, "insecure": bool, "exposure": str}` | available |
+| `GET /api/session` | viewer | | `{"device": Device, "role", "csrf", "instance", "version", "build", "interface": "1.19", "host", "public_url", "epoch", "read_only": bool, "features": {name: bool}, "license": "AGPL-3.0-or-later", "source": url or null, "about": {"licence": "/about/licence", "source": "/about/source.tar.gz"}, "insecure": bool, "exposure": str}` | available |
 | `GET /about/licence` | public | | the licence, `text/plain` | available |
 | `GET /about/source.tar.gz` | viewer | | the running program's source, `application/gzip`, attachment | available |
 | `POST /api/session/logout` | viewer | `{}` | `{"ok": true}` + cleared cookie; revokes with reason `logout`, never blocks a device hint, and sets the signed-out marker cookie | available |
@@ -4592,7 +4594,7 @@ or key also resolves). Errors: `{"error", "code", ...}` (4.3). Every non-GET nee
 | `POST /api/agents/{ref}/upload?name=&dir=` | owner, rate upload, audit agent.upload, body bytes (<= 100 MB) | raw bytes, `Content-Type: application/octet-stream`, `Content-Length` | `Upload` | available |
 | `GET /api/agents/{ref}/outbox` | viewer | | `{"files": [OutboxFile]}` | available |
 | `GET /api/agents/{ref}/outbox/{name}` | viewer, rate outbox, audit agent.outbox | | bytes, `application/octet-stream`, `Content-Disposition: attachment` | available |
-| `POST /api/new` | owner, rate start, audit agent.start | `{"kind", "cwd", "host"?, "prompt"?, "model"?, "name"?, "tmux_session"?, "resume"?, "worktree"?, "join_project"?, "group"?, "tools"?}` (`group`: a group id, the new agent is assigned by hand; unknown is 404); a `prompt` over 100 000 bytes is 400 `bad_request` | `{"card"}` | available |
+| `POST /api/new` | owner, human, rate start, audit agent.start | `{"via" (or the header `x-orberad-via`), "kind", "cwd", "host"?, "prompt"?, "model"?, "name"?, "tmux_session"?, "resume"?, "worktree"?, "join_project"?, "group"?, "tools"?}` (`group`: a group id, the new agent is assigned by hand; unknown is 404); a `prompt` over 100 000 bytes is 400 `bad_request` | `{"card"}` | available |
 | `GET /api/new/choices?host=&kind=&group=` | owner | | `StartOptions` (with `sources`, 5.1) | available |
 | `GET /api/new/complete?host=&path=` | owner | | `DirListing` | available |
 | `GET /api/models?kind=&host=` | viewer | | `{"models": [ModelInfo]}` | available |
@@ -4658,6 +4660,15 @@ or key also resolves). Errors: `{"error", "code", ...}` (4.3). Every non-GET nee
 | `GET /`, `GET /app/...` | viewer (pages redirect to /login without a session) | | shell page | available |
 | `GET /static/b/<build>/<path>` | public | | build-hashed asset, `Cache-Control: private, max-age=31536000, immutable` | available |
 | `GET /static/<path>` | public | | same file, `no-cache` + ETag | available |
+
+**Changed rule since 1.19:** whoever posts to `/api/new` must send the mark of a person's click or key press, `"via":
+"click"` or `"via": "key"` in the body or the header `x-orberad-via`. Without it, or with any other value, the answer is
+403 `{"error": "this needs a click or a key press", "code": "human_only"}` and nothing is started. A page takes the mark
+from the person's own event (`event.isTrusted`), never from a `submit` event, which a script can bring about. The command
+line, MCP and plugins do not use this route and are as before; a slot of `prompt-action` that calls `submit(via)` passes
+the `via` of the person's event, or the start is refused. Section 18 gives a tightened rule a new major version; this one
+is 1.19, because it only makes the route keep what 8.4 already said of `"person"`. A start from the New form is now a
+person's everywhere: where `[harness.claude] pretrust` is on, its trust dialog is answered too (8.3).
 
 Notes: each turn's `html` covers its text only (tool diffs are not rendered into it; text of role `tool` that looks like
 a diff is coloured as one, and a capture with marker `screen` is rendered as terminal text, not markdown).
@@ -5737,7 +5748,7 @@ every change of the card; a slot that leaves `el` empty is hidden. The place `co
 | `focusComposer(): bool` | the key focus to the box | yes |
 | `insert(text, {focus = true}?)` | `text` at the caret. From a slot of `composer-action`, `composer-top` and `prompt-action` it is set apart from the words around it with spaces (as a reference token); from the other places it replaces the selection as it is. `focus: false` leaves the focus where it is (no keyboard on a phone) | yes |
 | `text(): {value, start, end}` | what the box holds and the selection in it; empty strings and zeros where there is no box | yes |
-| `submit(via)` | what the Send button does (in the form: Start); `via` is `'click'`, `'key'` or nothing | yes |
+| `submit(via)` | what the Send button does (in the form: Start); `via` is `'click'`, `'key'` or nothing (in the form, since 1.19, a start without one is refused) | yes |
 | `beforeSend(fn): () => void` | `fn()` may return a promise; the composer awaits it before it reads the box, so that a dictation can finish and insert. Returns what takes it away again | yes |
 | `attach(files: [{rel, bytes, mime, name}])` | files that a plugin's server has put on the agent's machine become chips of the next message, as uploaded ones; an entry with a missing or odd field, and a `rel` that is attached already, is passed over | no |
 | `openTab(id)`, `scrollToTurn(id)` | the tabs and turns of the chat | no |

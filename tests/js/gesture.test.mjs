@@ -59,6 +59,69 @@ test('a long press fires unless the finger moves 11 pixels or lifts first', () =
   assert.equal(fired, 1);
 });
 
+test('a hold counts by the times of its events when the page was busy', () => {
+  let queued = null;
+  const press = createLongPress({
+    timers: { set: (fn) => (queued = fn), clear: () => (queued = null) },
+  });
+  let fired = 0;
+  const hold = (from, to, step = () => {}) => {
+    press.start(0, 0, () => (fired += 1), from);
+    step();
+    return press.end(to);
+  };
+  assert.equal(hold(1000, 1520), true, 'the timer had not run yet');
+  assert.equal(fired, 1);
+  assert.equal(queued, null, 'and does not run any more');
+  assert.equal(hold(1000, 1519), false);
+  assert.equal(
+    hold(1000, 1600, () => press.move(0, 11)),
+    false,
+    'the finger moved',
+  );
+  assert.equal(hold(1000), false, 'the browser took the touch away');
+  assert.equal(
+    hold(1000, 1600, () => /** @type {any} */ (queued)()),
+    true,
+  );
+  assert.equal(fired, 2, 'once, by the timer');
+  assert.equal(press.end(9000), true, 'nothing is held');
+  assert.equal(fired, 2);
+  assert.equal(hold(0, 9000), false, 'an event without a time');
+  assert.equal(hold(5000, 1000), false, 'times of two clocks');
+  assert.equal(
+    hold(1000, 1600, () => press.cancel()),
+    false,
+    'a second finger',
+  );
+  assert.equal(fired, 2);
+});
+
+test('a timer that a busy page ran late waits for the end of a tap that is next in line', () => {
+  let queued = null;
+  let time = 0;
+  const press = createLongPress({
+    timers: { set: (fn) => (queued = fn), clear: () => (queued = null) },
+    now: () => time,
+  });
+  const run = () => /** @type {any} */ (queued)();
+  let fired = 0;
+  press.start(0, 0, () => (fired += 1), 1000);
+  time = 900;
+  run();
+  assert.equal(press.end(1300), false, 'the finger was down for 300 ms');
+  assert.equal(fired, 0);
+  assert.equal(queued, null);
+  press.start(0, 0, () => (fired += 1), 3000);
+  time = 1800;
+  run();
+  assert.equal(fired, 0);
+  run();
+  assert.equal(fired, 1, 'a finger that is still down is held');
+  assert.equal(press.end(4500), true);
+  assert.equal(fired, 1);
+});
+
 test('a pull refreshes once per five seconds', () => {
   assert.ok(pullOutcome(81, 0, 5000));
   assert.ok(!pullOutcome(80, 0, 5000));

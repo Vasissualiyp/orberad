@@ -256,8 +256,8 @@ export function installInteract(view) {
   function up(event) {
     if (!points.delete(event.pointerId) || !gesture || points.size) return;
     const { thing, moved, mode, armKey } = gesture;
-    const held = press.end();
     const cancelled = event.type === 'pointercancel';
+    const held = press.end(cancelled ? undefined : event.timeStamp);
     if (event.pointerType === 'touch' && !cancelled) {
       const circle = thing.kind === 'circle';
       arming.up(armKey, event.clientX, event.clientY, event.timeStamp, moved, circle);
@@ -302,10 +302,11 @@ export function installInteract(view) {
     if (ground && event.pointerType === 'touch') arming.release();
     if (thing.kind === 'node' && event.pointerType === 'touch') {
       arming.release();
-      press.start(from.x, from.y, () => {
+      const pick = () => {
         buzz();
         togglePick(sdk, thing.ref);
-      });
+      };
+      press.start(from.x, from.y, pick, event.timeStamp);
     }
   }
 

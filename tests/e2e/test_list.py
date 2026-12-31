@@ -20,6 +20,7 @@ from .conftest import (
     choose,
     fault,
     get,
+    hold_on_a_busy_page,
     long_press,
     menu_item,
     phone_page,
@@ -439,6 +440,78 @@ def test_a_phone_swipes_holds_and_pulls(app: App) -> None:
         swipe(page, row, 0, 200)
         wait_idle(page)
         assert len(asked) == 1, asked
+
+
+def test_a_hold_opens_the_menu_on_a_busy_page_too_and_a_tap_does_not(app: App) -> None:
+    """The page hears late of the finger: what counts is how long the finger was down."""
+    with phone_page(app) as (page, _):
+        by_rank(page, tap=True)
+        row = card(page, agent_refs()["background"])
+        row.scroll_into_view_if_needed()
+        address = page.url
+        hold_on_a_busy_page(page, row, busy_ms=300, held_ms=650)
+        expect(sheet(page).get_by_role("menuitem", name="Kill agent…")).to_be_visible()
+        assert page.url == address, "the hold did not open the agent"
+        page.keyboard.press("Escape")
+        expect(sheet(page)).to_have_count(0)
+        hold_on_a_busy_page(page, row, busy_ms=300, held_ms=350)
+        page.wait_for_url(lambda url: url != address)
+        expect(sheet(page)).to_have_count(0)
+
+
+def test_a_tap_whose_end_the_busy_page_hears_late_is_no_hold(app: App) -> None:
+    with phone_page(app) as (page, _):
+        by_rank(page, tap=True)
+        row = card(page, agent_refs()["background"])
+        row.scroll_into_view_if_needed()
+        address = page.url
+        hold_on_a_busy_page(page, row, busy_ms=900, held_ms=300, busy_first=False)
+        page.wait_for_url(lambda url: url != address)
+        expect(sheet(page)).to_have_count(0)
+
+
+def test_the_finger_that_opened_the_menu_chooses_nothing_from_it(app: App) -> None:
+    """The menu can lie under the finger, and a click of its own may still come."""
+    with phone_page(app) as (page, _):
+        by_rank(page, tap=True)
+        row = card(page, agent_refs()["background"])
+        row.scroll_into_view_if_needed()
+        asked = []
+        page.on("request", lambda r: asked.append(r.url) if r.method == "POST" else None)
+        hold_on_a_busy_page(page, row, busy_ms=300, held_ms=650)
+        kill = menu_item(page, "Kill agent…")
+        expect(kill).to_be_visible()
+        kill.evaluate("e => e.dispatchEvent(new MouseEvent('click', {bubbles: true, detail: 1}))")
+        expect(kill).to_be_visible()
+        assert asked == []
+        kill.tap()  # a finger that comes down on it does choose
+        expect(kill).to_have_count(0)
+
+
+@pytest.mark.parametrize("second", ["on the list", "beside it"])
+def test_two_fingers_hold_nothing(app: App, second: str) -> None:
+    with phone_page(app) as (page, _):
+        by_rank(page, tap=True)
+        row = card(page, agent_refs()["background"])
+        row.scroll_into_view_if_needed()
+        address = page.url
+        box = row.bounding_box()
+        beside = page.locator(".ribbon").bounding_box()
+        other = (box["x"] + 160, box["y"] + 20)
+        if second == "beside it":
+            other = (beside["x"] + 2, beside["y"] + 2)
+        fingers = [
+            {"x": box["x"] + 60, "y": box["y"] + 10, "id": 0},
+            {"x": other[0], "y": other[1], "id": 1},
+        ]
+        session = page.context.new_cdp_session(page)
+        for kind, down in (("touchStart", fingers[:1]), ("touchStart", fingers)):
+            session.send("Input.dispatchTouchEvent", {"type": kind, "touchPoints": down})
+        page.evaluate("() => new Promise(done => setTimeout(done, 700))")
+        session.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+        page.evaluate("() => new Promise(done => setTimeout(done, 100))")
+        expect(sheet(page)).to_have_count(0)
+        assert page.url == address
 
 
 class TestPlugin:

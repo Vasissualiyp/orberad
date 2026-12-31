@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+import time
 from collections.abc import Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass, field
@@ -164,6 +165,30 @@ def long_press(page: Any, locator: Any, ms: int = 600) -> None:
     session = page.context.new_cdp_session(page)
     _touch(session, "touchStart", x, y)
     page.evaluate("ms => new Promise(done => setTimeout(done, ms))", ms)
+    _touch(session, "touchEnd")
+    session.detach()
+
+
+BUSY = """ms => { setTimeout(() => {
+  const from = performance.now();
+  while (performance.now() - from < ms);
+}, 0); }"""
+
+
+def hold_on_a_busy_page(
+    page: Any, locator: Any, *, busy_ms: int, held_ms: int, busy_first: bool = True
+) -> None:
+    """A finger held by this process's clock, on a page that is busy when the finger comes, or
+    (`busy_first` false) that gets busy right after it."""
+    x, y = _centre(locator)
+    session = page.context.new_cdp_session(page)
+    if busy_first:
+        page.evaluate(BUSY, busy_ms)
+    lift = time.monotonic() + held_ms / 1000
+    _touch(session, "touchStart", x, y)
+    if not busy_first:
+        page.evaluate(BUSY, busy_ms)
+    time.sleep(max(0.0, lift - time.monotonic()))
     _touch(session, "touchEnd")
     session.detach()
 

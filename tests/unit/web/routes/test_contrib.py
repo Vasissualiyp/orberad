@@ -37,7 +37,7 @@ POST /api/agents/{ref}/name owner - control -
 POST /api/agents/{ref}/upload owner - upload agent.upload
 GET /api/agents/{ref}/outbox viewer - - -
 GET /api/agents/{ref}/outbox/{name} viewer - outbox agent.outbox
-POST /api/new owner - start agent.start
+POST /api/new owner human start agent.start
 GET /api/new/choices owner - - -
 GET /api/new/complete owner - - -
 GET /api/models viewer - - -

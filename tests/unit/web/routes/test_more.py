@@ -81,6 +81,7 @@ def world():
 
 def test_new(world):
     body = {"kind": "fake", "cwd": "~", "prompt": "go", "name": "n", "model": None, "junk": 1}
+    body["via"] = "click"
     reply = world.http.post("/api/new", body)
     assert reply.status == 200 and reply.json()["card"]["ref"] == "box1/fake-a"
     spec = world.backend.calls[0]
@@ -94,11 +95,33 @@ def test_new(world):
     assert spec.actor.surface == "web"
     for bad in ({"kind": "fake"}, {"cwd": "~"}, {"kind": "fake", "cwd": "~", "prompt": 3}):
         http = world.server.session()  # starting is rate limited per device
-        assert http.post("/api/new", bad).status == 400
+        assert http.post("/api/new", bad | {"via": "click"}).status == 400
+
+
+def test_a_start_needs_a_click_or_a_key(world):
+    body = {"kind": "fake", "cwd": "~", "prompt": "go"}
+    for more, headers in (({}, {}), ({"via": "script"}, {}), ({}, {"x-orberad-via": "api"})):
+        http = world.server.session()  # starting is rate limited per device
+        reply = http.post("/api/new", body | more, headers)
+        assert (reply.status, reply.json()["code"]) == (403, "human_only"), (more, headers)
+    assert world.backend.calls == []
+    marks = (({"x-orberad-via": "key"}, {}, "key"), ({}, {"via": "click"}, "click"))
+    for headers, more, via in marks:
+        assert world.server.session().post("/api/new", body | more, headers).status == 200
+        actor = world.backend.calls[-1].actor
+        assert (actor.human, actor.via, bool(actor.device)) == (True, via, True)
+
+
+def test_a_viewer_and_a_foreign_page_start_nothing(world):
+    body = {"kind": "fake", "cwd": "~", "via": "click"}
+    assert world.server.session(role="viewer").post("/api/new", body).status == 403
+    foreign = {"origin": "https://example.com"}
+    assert world.server.session().post("/api/new", body, foreign).status == 403
+    assert world.backend.calls == []
 
 
 def test_a_prompt_has_a_limit(world):
-    body = {"kind": "fake", "cwd": "~", "prompt": "é" * 50_000}
+    body = {"kind": "fake", "cwd": "~", "prompt": "é" * 50_000, "via": "click"}
     assert world.http.post("/api/new", body).status == 200
     body["prompt"] += "x"
     reply = world.http.post("/api/new", body)

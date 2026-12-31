@@ -190,7 +190,7 @@ def test_version_text(capsys: pytest.CaptureFixture, monkeypatch: pytest.MonkeyP
     monkeypatch.setattr(version, "source_url", lambda: None)
     assert version.run(as_json=False) == 0
     first, licence, source = capsys.readouterr().out.splitlines()
-    assert first == "orberad 0.1.0.dev0 (interface 1.18)"
+    assert first == "orberad 0.1.0.dev0 (interface 1.19)"
     assert "AGPL-3.0-or-later" in licence and "no warranty" in licence
     assert source == "Source: run `orberad web serve` and open /about/source.tar.gz"
 
@@ -216,7 +216,7 @@ def test_the_source_url_comes_from_the_package(
     version.run(as_json=True, out=out)
     assert json.loads(out.getvalue()) == {
         "version": "0.1.0.dev0",
-        "interface": "1.18",
+        "interface": "1.19",
         "license": "AGPL-3.0-or-later",
         "source": found,
     }

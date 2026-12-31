@@ -19,7 +19,7 @@ from orberad import web
 from orberad.testing import browser
 from orberad.web.fixture import agent_refs
 
-from .conftest import App, node, post
+from .conftest import App, hold_on_a_busy_page, node, post
 
 REFS = agent_refs()
 INTERACT = Path(web.__file__).parent / "static" / "graph" / "interact.js"
@@ -220,6 +220,20 @@ def test_a_tap_on_a_phone(app: App) -> None:
         page.go_back()
         expect(page.locator(".graph-svg")).to_be_visible()
         assert camera(page) == before
+
+
+def test_a_hold_picks_an_agent_on_a_busy_page_too_and_a_tap_does_not(app: App) -> None:
+    """The page hears late of the finger: what counts is how long the finger was down."""
+    with opened(app, browser.PHONE) as page:
+        target = node(page, REFS["long"])
+        address = page.url
+        hold_on_a_busy_page(page, target, busy_ms=300, held_ms=650)
+        expect(target).to_have_class(re.compile(r"\bpicked\b"))
+        assert page.url == address, "the hold did not open the agent"
+        hold_on_a_busy_page(page, target, busy_ms=300, held_ms=650)
+        expect(target).not_to_have_class(re.compile(r"\bpicked\b"))
+        hold_on_a_busy_page(page, target, busy_ms=300, held_ms=350)
+        page.wait_for_url(re.compile(re.escape(REFS["long"]) + "$"))
 
 
 def test_two_hundred_agents_render_at_once(crowd_app: App) -> None:

@@ -73,7 +73,7 @@ def test_session(world):
     data = world.http.get("/api/session").json()
     assert data["role"] == "owner" and data["host"] == "box1" and data["read_only"] is False
     assert data["csrf"] == csrf.token_for(world.http.token)
-    assert data["epoch"] == "a1b2c3" and data["interface"] == "1.18"
+    assert data["epoch"] == "a1b2c3" and data["interface"] == "1.19"
     assert data["license"] == "AGPL-3.0-or-later" and data["features"] == {}
     assert data["about"] == {"licence": "/about/licence", "source": "/about/source.tar.gz"}
     assert data["device"]["id"] and data["instance"] and data["version"]

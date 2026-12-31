@@ -379,7 +379,11 @@ something, a message sent in a person's name) only from these two, together with
 
 On another machine a start you or a person asked for is `"cli"` (or `"agent"`): it arrives there as a command line. Keep
 the ref your start returned in your own store. Never decide from `refs`, `origin`, `spawned_by` or `handoff_from` alone. A card has `started_by` too. Set
-`requires.core = ">=1.14"` to rely on it.
+`requires.core = ">=1.14"` to rely on it, and `">=1.19"` to rely on `"person"` for a start from the New form.
+
+**Changed in 1.19:** `POST /api/new` wants the mark of a person's click or key press (`via`, or the header
+`x-orberad-via`); without it the answer is 403 `human_only`, "this needs a click or a key press". A test of yours that
+posts to it adds `"via": "click"`.
 
 When your plugin starts an agent for an agent, pass the actor that names it and set `origin` and refs in your own
 namespace (`<id>`, `<id>_...`); refs that no installed plugin's namespace holds pass too. Another plugin's namespace

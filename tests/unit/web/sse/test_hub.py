@@ -167,7 +167,7 @@ def test_opening_sequence():
         assert hello["event"] == "hello" and "id" not in hello and "id" not in snapshot
         assert hello["data"] == {
             "epoch": "5f3a9c",
-            "interface": "1.18",
+            "interface": "1.19",
             "version": "1.2",
             "license": "AGPL-3.0-or-later",
             "build": "abcdef0123",

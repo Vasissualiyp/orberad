@@ -248,15 +248,17 @@ def test_a_slow_host_does_not_hold_the_answer(world, monkeypatch):
 
 def test_questions_nobody_waits_for_any_more_are_not_asked(world, monkeypatch):
     monkeypatch.setattr(remote, "WAIT_S", 0.3)
-    monkeypatch.setattr(remote, "_slots", threading.Semaphore(1))
-    world.slow["box2"] = gate = threading.Event()
-    page(scope="host:box2")  # its question holds the only slot
-    world.calls.clear()
-    threads = threading.active_count()
+    # the only slot is taken here, not by a slow machine's thread: under load that one can start
+    # after its own wait has ended, gives the slot back at once, and box3 is asked after all
+    slot = threading.Semaphore(0)
+    monkeypatch.setattr(remote, "_slots", slot)
+    before = set(threading.enumerate())  # not a count: a thread of an earlier test may end now
     found = page(scope="host:box3")
-    time.sleep(0.05)
-    assert threading.active_count() == threads  # it gave up waiting for the slot
-    gate.set()  # the slot is free again; a late question would be asked now
+    until = time.monotonic() + 10
+    while (late := set(threading.enumerate()) - before) and time.monotonic() < until:
+        time.sleep(0.01)
+    assert not late  # it gave up waiting for the slot
+    slot.release()  # the slot is free; a late question would be asked now
     time.sleep(0.3)
     assert found.stale == ("box3",) and world.calls == []
 

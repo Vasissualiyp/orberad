@@ -1,11 +1,13 @@
 // The prompt of the New agent form: a box with `@` completion and the Enter rule of the message
 // box, and what plugins put beside it (`core.chat_slots`, place `prompt-action`).
 
+import { viaOf } from '../../actions/errors.js';
 import { h } from '../../kernel/dom.js';
 import { enterAction, touchOnly } from '../../kernel/enter.js';
 
 /**
- * @param {any} sdk @param {() => void} submit starts what the form says
+ * @param {any} sdk @param {(via: 'click'|'key'|null) => void} submit starts what the form says,
+ *   with the mark of the event that asked for it
  */
 export async function promptField(sdk, submit) {
   const [{ createRefs }, compose, { createHooks }, { mountSlots }, taking] = await Promise.all([
@@ -31,7 +33,7 @@ export async function promptField(sdk, submit) {
     const empty = !box.value.trim() && !hooks.size;
     const what = enterAction(event, { touch: touchOnly(), empty });
     if (what === 'send' || what === 'swallow') event.preventDefault();
-    if (what === 'send') submit();
+    if (what === 'send') submit(viaOf(event));
   });
   const put = (token, { focus = true } = {}) => {
     const at = box.selectionStart ?? box.value.length;
@@ -60,7 +62,7 @@ export async function promptField(sdk, submit) {
       start: box.selectionStart ?? box.value.length,
       end: box.selectionEnd ?? box.value.length,
     }),
-    submit: () => submit(),
+    submit: (via) => submit(via === 'click' || via === 'key' ? via : null),
     beforeSend: (fn) => hooks.add(fn),
   };
   const ctx = { sdk, phone: sdk.state.get().ui.phone, chat };

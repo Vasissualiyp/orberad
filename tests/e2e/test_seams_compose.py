@@ -81,6 +81,7 @@ def test_a_start_source_fills_the_form_and_the_prompt_takes_a_slot(size: str) ->
         page.get_by_role("button", name="Start agent").click()
         page.wait_for_url(re.compile(r"/app/agents/box1/"))
         assert sent[0]["prompt"] == "my own words spoken words"
+        assert sent[0]["via"] == "click"  # the mark outlives the wait for the hook
 
 
 def test_a_late_answer_for_no_group_does_not_put_back_its_start_chips() -> None:

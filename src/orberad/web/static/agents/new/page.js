@@ -1,7 +1,7 @@
 // The form that starts an agent. It can be filled in from the query string of its address, which
 // is how other views (and plugins) preselect things.
 
-import { explain } from '../../actions/errors.js';
+import { explain, viaOf } from '../../actions/errors.js';
 import { openModelPicker } from '../../actions/models.js';
 import { loadCss } from '../../kernel/css.js';
 import { h, set } from '../../kernel/dom.js';
@@ -28,8 +28,8 @@ const NOT_STARTED =
   'to start without that part.';
 
 /** Start it, remember where, and show it in the fleet before the next poll does. */
-async function startAgent(sdk, body, used) {
-  const { card } = await sdk.api.post('/api/new', body);
+async function startAgent(sdk, body, used, via) {
+  const { card } = await sdk.api.post('/api/new', body, { via });
   // the server's own spelling of the directory, so that "~" and the full path count as one
   const entry = { ...used, cwd: card.cwd || used.cwd };
   save(RECENT, logic.record(load(RECENT, []), entry, Date.now()));
@@ -38,10 +38,16 @@ async function startAgent(sdk, body, used) {
   return card;
 }
 
-/** Start what the form says, once at a time, and go to the new agent. */
+/**
+ * Start what the form says, once at a time, and go to the new agent. The server takes a start
+ * only with the mark of the person's own click or key press: it is read from that event, never
+ * from `submit`, which a script can bring about.
+ * @returns {(via: 'click'|'key'|null) => Promise<void>} starts with the mark of an event of
+ *   another element
+ */
 function onSubmit(sdk, parts, { read, started }) {
   let starting = false;
-  async function start() {
+  async function start(via) {
     const { hooks } = read().prompt;
     // what is still adding to the prompt finishes first; a resume sends no prompt
     if (read().mode !== 'resume' && hooks.size && !(await hooks.run())) {
@@ -52,7 +58,7 @@ function onSubmit(sdk, parts, { read, started }) {
     if (problem) return parts.fail(problem);
     parts.fail('');
     try {
-      const card = await startAgent(sdk, body, used);
+      const card = await startAgent(sdk, body, used, via);
       for (const box of [parts.name, parts.worktree]) box.value = '';
       started();
       sdk.ui.toast('Agent started');
@@ -61,21 +67,29 @@ function onSubmit(sdk, parts, { read, started }) {
       parts.fail(explain(error, 'Start', { host: used.host }) || 'Start failed.');
     }
   }
-  async function submit() {
+  async function submit(via) {
     if (starting) return;
     starting = true;
     set(parts.start, 'disabled', true);
     try {
-      await start();
+      await start(via);
     } finally {
       starting = false;
       set(parts.start, 'disabled', false);
     }
   }
+  // The click on Start, also the one a browser makes on it for Enter in a field, starts with its
+  // own mark and does not submit the form as well: no mark is kept for anything that comes later.
+  parts.start.addEventListener('click', (event) => {
+    event.preventDefault();
+    submit(viaOf(event));
+  });
+  // a submit that no click led to: a script, which has no mark
   parts.form.addEventListener('submit', (event) => {
     event.preventDefault();
-    submit();
+    submit(null);
   });
+  return submit;
 }
 
 /** @type {import('../../sdk/types.js').ViewFactory} */
@@ -112,7 +126,8 @@ export function createNewPage(el, initial, api) {
 
   async function build() {
     const features = session().features ?? {};
-    const prompt = await promptField(sdk, () => form.requestSubmit());
+    let submitAs = (_via) => {}; // set below, before the form is on the page
+    const prompt = await promptField(sdk, (via) => submitAs(via));
     let choices = { hosts: [], kinds: [], projects: [], recent: [], tmux_sessions: [] };
     let [host, kind, mode] = ['', '', 'new'];
     let wanted = {}; // what the address asked for and the choices have yet to offer
@@ -234,7 +249,7 @@ export function createNewPage(el, initial, api) {
       return words && typed ? `Filled in from ${option.label}. Your prompt was kept.` : '';
     }
 
-    onSubmit(sdk, parts, {
+    submitAs = onSubmit(sdk, parts, {
       read: () => ({ mode, host, kind, chosen: sessions.chosen, prompt, path }),
       started() {
         prompt.change('');

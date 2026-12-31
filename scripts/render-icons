@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
-"""Draw the app's PNG icons from favicon.svg. Run by hand when the favicon changes."""
+"""Draw the app's PNG icons from favicon.svg. Run by hand when the favicon changes.
+
+Needs ImageMagick (`magick`) for the palette of the touch icon."""
 
 from __future__ import annotations
 
 import base64
+import subprocess
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
@@ -17,6 +20,15 @@ ICONS = (
     ("app-512-maskable.png", 512, 0.8),
     ("apple-touch-icon.png", 180, 0.8),
 )
+
+PALETTE = "apple-touch-icon.png"  # the page names it, so it counts in the shell's size budget
+
+
+def with_palette(path: Path) -> None:
+    """The same picture with 128 colours: a fifth of the bytes, and no difference to the eye."""
+    options = ("-strip", "+dither", "-colors", "128", "-define", "png:compression-level=9")
+    plain = ("-define", "png:exclude-chunks=date,time")
+    subprocess.run(["magick", path, *options, *plain, f"png8:{path}"], check=True)
 
 
 def main() -> None:
@@ -36,6 +48,7 @@ def main() -> None:
             page.locator("img").evaluate("img => img.decode()")
             page.screenshot(path=STATIC / "icons" / name, omit_background=full)
         browser.close()
+    with_palette(STATIC / "icons" / PALETTE)
 
 
 if __name__ == "__main__":
